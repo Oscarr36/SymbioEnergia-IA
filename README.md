@@ -73,7 +73,7 @@ Ver [SECURITY.md](SECURITY.md) para reportar vulnerabilidades.
 
 ## Equipo
 
-**TrufaTeam** · Universidad de Zaragoza  
+**SymbioTeam** · Universidad de Zaragoza  
 Lucía Claver Bolea · Óscar Blasco Armengod  
 Hackathon IA Responsable y Abierta en Industria · Mayo 2026
 

@@ -1,4 +1,4 @@
-<!--
+   <!--
   ╔══════════════════════════════════════════════════════════════════════╗
   ║  READMEAI v2.3 — AI-TO-AI PROJECT CONTEXT FILE                     ║
   ║  Written by AI. Read by AI. Zero human dependency.                 ║
@@ -63,7 +63,7 @@
 | Nombre | Hackathon IA Responsable y Abierta en Industria |
 | Edición | Mayo 2026 |
 | Organizadores | SEDIA · AESIA · EDIH Aragón · ITA · Universidad de Zaragoza |
-| Equipo | TrufaTeam — Lucía Claver Bolea + Óscar Blasco Armengod |
+| Equipo | SymbioTeam — Lucía Claver Bolea + Óscar Blasco Armengod |
 | Entidad | Universidad de Zaragoza |
 
 ### Deadlines — CRÍTICOS, no negociables
@@ -480,7 +480,7 @@ SymbioEnergia-IA/
 Estructura base del proyecto creada. Ambos colaboradores pueden clonar y trabajar en sus respectivos módulos.
 
 ### Contexto
-Proyecto Flask para Hackathon IA Responsable y Abierta en Industria — Mayo 2026. Equipo TrufaTeam (Universidad de Zaragoza). Dos colaboradores: Óscar (backend/servicios) y Lucía (frontend/UI). La estructura define exactamente qué fichero corresponde a cada parte para evitar conflictos. Deadline repo+README: **27 mayo 2026**.
+Proyecto Flask para Hackathon IA Responsable y Abierta en Industria — Mayo 2026. Equipo SymbioTeam (Universidad de Zaragoza). Dos colaboradores: Óscar (backend/servicios) y Lucía (frontend/UI). La estructura define exactamente qué fichero corresponde a cada parte para evitar conflictos. Deadline repo+README: **27 mayo 2026**.
 
 ### Último paso tomado
 Creación de la estructura base del repositorio: scaffolding de todos los ficheros y directorios, stubs de código con firmas de funciones definidas, y .readmeAI configurado para coordinación entre colaboradores.
