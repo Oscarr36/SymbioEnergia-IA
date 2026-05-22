@@ -1,2 +1,30 @@
-/* Página: análisis financiero */
-/* TODO */
+/* ── Página: Agente Financiero — tema claro ── */
+
+.financing-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1.25rem;
+}
+
+.financing-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.financing-item__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.financing-item__value {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}

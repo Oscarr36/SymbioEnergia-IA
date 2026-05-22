@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}SymbioEnergia IA{% endblock %}</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500&f[]=general-sans@600,500,400&f[]=jetbrains-mono@500,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base/reset.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base/variables.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base/typography.css') }}">
@@ -12,8 +13,9 @@
   {% block styles %}{% endblock %}
 </head>
 <body>
+  <div class="aurora-bg"></div>
   {% include 'components/navbar.html' %}
-  <main class="main">
+  <main class="main" style="position:relative;z-index:1;">
     {% block content %}{% endblock %}
   </main>
   {% include 'components/footer.html' %}

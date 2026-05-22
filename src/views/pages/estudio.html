@@ -1,16 +1,221 @@
 {% extends 'layout.html' %}
-{% block title %}Estudio del edificio · SymbioEnergia IA{% endblock %}
+{% block title %}Estudio LiDAR y Simbiosis · SymbioEnergia IA{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/estudio.css') }}">
 {% endblock %}
 {% block content %}
-<!-- TODO: 3D viewer (scene3d.js) + sidebar con resultados de los 5 agentes -->
-<div id="viewer-3d" class="viewer-3d"></div>
-<aside class="analysis-sidebar">
-  <!-- Resultados de geo, clima, simbiosis, normativa y financiero -->
-</aside>
+<div class="estudio-container">
+  <!-- Área Izquierda: Visor 3D y Modos -->
+  <div class="viewer-section">
+    <div id="viewer-3d" class="viewer-3d"></div>
+    
+    <!-- Selector flotante de modos 3D -->
+    <div class="viewer-modes glassmorphic">
+      <button class="mode-btn active" data-mode="general">Modelo</button>
+      <button class="mode-btn" data-mode="irradiacion">Solar</button>
+      <button class="mode-btn" data-mode="sombras">Sombras</button>
+      <button class="mode-btn" data-mode="paneles">Paneles</button>
+      <button class="mode-btn" data-mode="lidar">LiDAR</button>
+    </div>
+
+    <!-- Coordenadas del estudio actual -->
+    <div class="coordinates-badge glassmorphic">
+      📍 Lat: <span id="badge-lat">--</span> | Lon: <span id="badge-lon">--</span>
+    </div>
+  </div>
+
+  <!-- Área Derecha: Sidebar de Análisis Agéntico -->
+  <aside class="analysis-sidebar glassmorphic">
+    <!-- Encabezado de la Nave -->
+    <div class="sidebar-header">
+      <h1 id="building-name" class="sidebar-header__title">Escaneando tejado...</h1>
+      <div class="transparency-badge">
+        <span class="badge-label">Trazabilidad:</span>
+        <span id="transparency-source" class="badge-value">Overpass / PNOA</span>
+        <span id="transparency-confidence" class="badge-confidence">--</span>
+      </div>
+    </div>
+
+    <!-- Pestañas de los 5 Agentes de IA -->
+    <nav class="agent-tabs">
+      <button class="tab-btn active" data-tab="geo">Geo</button>
+      <button class="tab-btn" data-tab="clima">Clima</button>
+      <button class="tab-btn" data-tab="simbiosis">Simbiosis</button>
+      <button class="tab-btn" data-tab="normativa">Normas</button>
+      <button class="tab-btn" data-tab="financiero">Finanzas</button>
+    </nav>
+
+    <!-- Contenedor de Contenidos de Pestañas -->
+    <div class="tab-content-container">
+      
+      <!-- Pestaña 1: Agente Geo-Scanner -->
+      <section class="tab-pane active" id="pane-geo">
+        <h3 class="pane-title">Análisis Geométrico de Cubierta</h3>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-label">Superficie Total</span>
+            <span class="kpi-value" id="geo-total-area">-- m²</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Superficie Útil (82%)</span>
+            <span class="kpi-value" id="geo-usable-area">-- m²</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Pendiente Media</span>
+            <span class="kpi-value" id="geo-slope">--°</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Capacidad Solar Estimada</span>
+            <span class="kpi-value" id="geo-capacity">-- kWp</span>
+          </div>
+        </div>
+        <div class="details-card">
+          <h4>Detalles del escaneo LiDAR procedimental:</h4>
+          <ul>
+            <li>Altura del alero: <span id="geo-height">--</span> metros.</li>
+            <li>Orientación del tejado: <span id="geo-orientation">--</span> (Sur óptimo).</li>
+            <li>Densidad de puntos LiDAR simulados: <b>8 puntos/m²</b>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Pestaña 2: Agente Clima -->
+      <section class="tab-pane" id="pane-clima">
+        <h3 class="pane-title">Radiación y Microclima Local</h3>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-label">Rendimiento Anual</span>
+            <span class="kpi-value" id="climate-yield">-- kWh/kWp</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Horas de Sol / Año</span>
+            <span class="kpi-value" id="climate-hours">-- h</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Temperatura Media</span>
+            <span class="kpi-value" id="climate-temp">-- °C</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Días de Lluvia / Año</span>
+            <span class="kpi-value" id="climate-rain">-- días</span>
+          </div>
+        </div>
+        
+        <!-- Contenedor del Gráfico de Irradiación -->
+        <div class="chart-container">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Pestaña 3: Agente Simbiosis (Comunidades Energéticas + HRIA) -->
+      <section class="tab-pane" id="pane-simbiosis">
+        <h3 class="pane-title">Comunidades Energéticas Compartidas</h3>
+        <p class="pane-description">Según el <b>RD-ley 7/2026</b>, puedes compartir energía sobrante con naves industriales en un radio de hasta <b>5 km</b>.</p>
+        
+        <div class="mini-kpi-bar glassmorphic">
+          <span>Potencial de Compartición Anual:</span>
+          <strong id="simbiosis-shared-potential">-- kWh</strong>
+        </div>
+
+        <div class="neighbors-section">
+          <h4>Empresas vecinas compatibles detectadas:</h4>
+          <div id="neighbors-list" class="neighbors-list">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Reporte Ético HRIA -->
+        <div class="hria-report-card">
+          <div class="hria-header">
+            <h4>📋 Evaluación de Impacto Ético (HRIA)</h4>
+            <span id="hria-score" class="hria-score">--/100</span>
+          </div>
+          <div id="hria-risks" class="hria-risks">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Pestaña 4: Agente Normativo (Subvenciones) -->
+      <section class="tab-pane" id="pane-normativa">
+        <h3 class="pane-title">Subvenciones y Marco Normativo</h3>
+        <div class="mini-kpi-bar glassmorphic">
+          <span>CCAA Detectada:</span>
+          <strong id="regulatory-status">--</strong>
+        </div>
+        
+        <div class="details-card">
+          <h4>Tope máximo de ayudas estimadas:</h4>
+          <h2 class="subsidy-amount" id="regulatory-max-cap">-- €</h2>
+        </div>
+
+        <div class="subsidies-section">
+          <h4>Convocatorias activas y compatibles:</h4>
+          <div id="subsidies-list" class="subsidies-list">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Pestaña 5: Agente Financiero -->
+      <section class="tab-pane" id="pane-financiero">
+        <h3 class="pane-title">Retorno Financiero y Sizing</h3>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-label">Sizing Recomendado</span>
+            <span class="kpi-value" id="fin-sizing">-- kWp</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Inversión Bruta</span>
+            <span class="kpi-value" id="fin-investment">-- €</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Subvención Estimada</span>
+            <span class="kpi-value" id="fin-subsidy">-- €</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Inversión Neta</span>
+            <span class="kpi-value" id="fin-net-investment">-- €</span>
+          </div>
+        </div>
+
+        <div class="financial-details">
+          <div class="kpi-item kpi-item--highlight">
+            <span class="kpi-label">Payback con Ayuda</span>
+            <span class="kpi-value" id="fin-payback-with">-- años</span>
+          </div>
+          <div class="kpi-item kpi-item--highlight">
+            <span class="kpi-label">Payback sin Ayuda</span>
+            <span class="kpi-value" id="fin-payback-without">-- años</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">VAN (Ahorro 15a)</span>
+            <span class="kpi-value" id="fin-npv">-- €</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">TIR Estimada</span>
+            <span class="kpi-value" id="fin-irr">-- %</span>
+          </div>
+        </div>
+
+        <!-- Simulación de Financiación -->
+        <div class="details-card">
+          <h4>Escenario de Financiación Bancaria (70%):</h4>
+          <ul>
+            <li>Capital propio requerido: <span id="fin-own-cap">--</span> €</li>
+            <li>Préstamo solicitado: <span id="fin-loan-amount">--</span> €</li>
+            <li>Cuota anual (7 años al <span id="fin-loan-rate">--</span>%): <span id="fin-annual-pay">--</span> €/año</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+</div>
 {% endblock %}
 {% block scripts %}
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script type="module" src="{{ url_for('static', filename='js/pages/estudio.js') }}"></script>
 {% endblock %}
+

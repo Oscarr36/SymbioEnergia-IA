@@ -1,6 +1,295 @@
-// dashboard.js — Controlador del mapa Leaflet
-// Flujo: inicializar mapa OSM → búsqueda Nominatim → cargar edificios Overpass → click → /estudio
+// dashboard.js — Controlador del mapa Leaflet interactivo
+// Flujo: inicializar mapa OSM/CartoDB → cargar KPIs → cargar edificios Overpass → búsqueda /api/geocode → click → /estudio
 
 document.addEventListener('DOMContentLoaded', () => {
-  // TODO: inicializar mapa Leaflet, añadir búsqueda, cargar edificios
+  // 1. Inicializar Mapa (Centrado por defecto en Polígono Industrial Teruel Norte)
+  const defaultLat = 40.364;
+  const defaultLon = -1.102;
+  const map = L.map('map', {
+    zoomControl: false // Lo posicionaremos en otro sitio o lo ocultamos para estética premium
+  }).setView([defaultLat, defaultLon], 16);
+
+  // Posicionar control de zoom en la esquina inferior derecha
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+  // Capa de mapa oscuro premium (CartoDB DarkMatter)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 20
+  }).addTo(map);
+
+  // Marcador especial brillante en el centro inicial
+  const marker = L.circleMarker([defaultLat, defaultLon], {
+    color: '#00d4ff',
+    fillColor: '#7c3aed',
+    fillOpacity: 0.8,
+    radius: 8,
+    weight: 3,
+    className: 'pulsing-marker'
+  }).addTo(map).bindPopup('<b>Polígono Industrial Teruel Norte</b><br>Centro del área demo.').openPopup();
+
+  // 2. Cargar KPIs del Dashboard
+  async function loadDashboardKPIs() {
+    try {
+      const response = await fetch('/api/dashboard');
+      if (response.ok) {
+        const data = await response.json();
+        document.getElementById('kpi-companies').textContent = data.total_companies_analyzed;
+        document.getElementById('kpi-potencial').textContent = `${data.total_solar_potential_mwp} MWp`;
+        document.getElementById('kpi-co2').textContent = `${data.co2_emissions_saved_tons_year} t/año`;
+        
+        // Formatear dinero
+        const eurFormatter = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+        document.getElementById('kpi-step').textContent = eurFormatter.format(data.step_aragon_funds_granted_eur);
+      }
+    } catch (error) {
+      console.error('Error al cargar KPIs del dashboard:', error);
+    }
+  }
+  loadDashboardKPIs();
+
+  // Helpers para popup de edificios
+  function polygonCentroid(latlngs) {
+    const n = latlngs.length;
+    let lat = 0, lng = 0;
+    latlngs.forEach(pt => { lat += pt[0]; lng += pt[1]; });
+    return [lat / n, lng / n];
+  }
+
+  function openBuildingPopup(centroid, tags) {
+    const lat = centroid[0].toFixed(6);
+    const lon = centroid[1].toFixed(6);
+    const name = (tags && (tags.name || tags['addr:street'])) || 'Edificio';
+
+    const loadingHTML = `
+      <div class="building-popup">
+        <div class="building-popup__header">
+          <span class="building-popup__name">${name}</span>
+          <span class="building-popup__area">Analizando...</span>
+        </div>
+        <div class="building-popup__loading">
+          <div class="building-popup__spinner"></div>
+          <span class="building-popup__loading-text">Calculando potencial solar...</span>
+        </div>
+      </div>`;
+
+    const popup = L.popup({ maxWidth: 300 })
+      .setLatLng(centroid)
+      .setContent(loadingHTML)
+      .openOn(map);
+
+    fetch(`/api/building-summary?lat=${lat}&lon=${lon}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) throw new Error(data.error);
+        const fmt = n => new Intl.NumberFormat('es-ES').format(n);
+        const fmtEur = n => new Intl.NumberFormat('es-ES', {
+          style: 'currency', currency: 'EUR', maximumFractionDigits: 0
+        }).format(n);
+        popup.setContent(`
+          <div class="building-popup">
+            <div class="building-popup__header">
+              <span class="building-popup__name">${data.building_name}</span>
+              <span class="building-popup__area">${fmt(Math.round(data.total_area_m2))} m²</span>
+            </div>
+            <div class="building-popup__metrics">
+              <div class="building-popup__metric">
+                <span class="building-popup__metric-label">Potencial solar</span>
+                <span class="building-popup__metric-value">${fmt(data.solar_kwh_year)} kWh/año</span>
+              </div>
+              <div class="building-popup__metric">
+                <span class="building-popup__metric-label">Paneles estimados</span>
+                <span class="building-popup__metric-value">${fmt(data.panel_count)} uds.</span>
+              </div>
+              <div class="building-popup__metric">
+                <span class="building-popup__metric-label">Ahorro CO₂/año</span>
+                <span class="building-popup__metric-value">${data.co2_savings_t} t CO₂</span>
+              </div>
+              <div class="building-popup__metric">
+                <span class="building-popup__metric-label">Subvención máx.</span>
+                <span class="building-popup__metric-value">${fmtEur(data.subsidy_max_eur)}</span>
+              </div>
+            </div>
+            <div class="building-popup__footer">
+              <a href="/estudio?lat=${lat}&lon=${lon}" class="building-popup__cta">
+                Ver análisis completo →
+              </a>
+            </div>
+          </div>`);
+      })
+      .catch(() => {
+        popup.setContent(`
+          <div class="building-popup">
+            <div class="building-popup__error">
+              Error al cargar análisis.
+              <a href="/estudio?lat=${lat}&lon=${lon}">Ir a estudio →</a>
+            </div>
+          </div>`);
+      });
+  }
+
+  // 3. Cargar Edificios en tiempo real desde Overpass API
+  let buildingLayers = L.layerGroup().addTo(map);
+  let loadedBoundingBoxes = [];
+
+  async function loadBuildingsInView() {
+    const zoom = map.getZoom();
+    if (zoom < 15) return; // Evitar consultas masivas a niveles de zoom bajos
+
+    const bounds = map.getBounds();
+    const south = bounds.getSouth();
+    const west = bounds.getWest();
+    const north = bounds.getNorth();
+    const east = bounds.getEast();
+
+    // Comprobar si este bounding box ya está cubierto aproximadamente
+    const bboxStr = `${south.toFixed(3)},${west.toFixed(3)},${north.toFixed(3)},${east.toFixed(3)}`;
+    if (loadedBoundingBoxes.includes(bboxStr)) return;
+    loadedBoundingBoxes.push(bboxStr);
+
+    try {
+      const overpassUrl = 'https://overpass-api.de/api/interpreter';
+      const query = `[out:json][timeout:10];
+        (
+          way(${south},${west},${north},${east})["building"];
+          relation(${south},${west},${north},${east})["building"];
+        );
+        out geom;`;
+
+      const response = await fetch(`${overpassUrl}?data=${encodeURIComponent(query)}`);
+      if (response.ok) {
+        const data = await response.json();
+        const elements = data.elements || [];
+
+        elements.forEach(el => {
+          const geom = el.geometry || [];
+          if (geom.length >= 3) {
+            const latlngs = geom.map(pt => [pt.lat, pt.lon]);
+            const tags = el.tags || {};
+            const centroid = polygonCentroid(latlngs);
+
+            const polygon = L.polygon(latlngs, {
+              color: '#00d4ff',
+              weight: 1.5,
+              fillColor: '#00d4ff',
+              fillOpacity: 0.15,
+              className: 'interactive-building-mesh'
+            });
+
+            polygon.on('mouseover', () => {
+              polygon.setStyle({
+                color: '#7c3aed',
+                fillColor: '#7c3aed',
+                fillOpacity: 0.35,
+                weight: 2.5
+              });
+            });
+
+            polygon.on('mouseout', () => {
+              polygon.setStyle({
+                color: '#00d4ff',
+                fillColor: '#00d4ff',
+                fillOpacity: 0.15,
+                weight: 1.5
+              });
+            });
+
+            polygon.on('click', (e) => {
+              L.DomEvent.stopPropagation(e);
+              openBuildingPopup(centroid, tags);
+            });
+
+            polygon.addTo(buildingLayers);
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error al cargar edificios de Overpass:', error);
+    }
+  }
+
+  // Cargar al finalizar el arrastre o cambio de zoom
+  map.on('moveend', loadBuildingsInView);
+  loadBuildingsInView(); // Carga inicial
+
+  // 4. Clic en punto sin edificio → popup de análisis rápido
+  map.on('click', (e) => {
+    openBuildingPopup([e.latlng.lat, e.latlng.lng], {});
+  });
+
+  // 5. Motor de Búsqueda — usa /api/geocode (server-side, con Google API key protegida)
+  const searchInput = document.getElementById('search-input');
+  const searchBtn = document.getElementById('search-btn');
+  const searchResults = document.getElementById('search-results');
+
+  async function performSearch() {
+    const query = searchInput.value.trim();
+    if (!query || query.length < 3) return;
+
+    searchBtn.disabled = true;
+    searchBtn.textContent = '...';
+
+    try {
+      // Llamada al endpoint server-side — la API key nunca sale al cliente
+      const response = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
+      if (response.ok) {
+        const result = await response.json();
+        searchResults.innerHTML = '';
+
+        if (result.source === 'error' || result.lat === null) {
+          searchResults.innerHTML = '<div class="search-result-item">No se encontraron resultados</div>';
+          searchResults.classList.remove('hidden');
+          return;
+        }
+
+        const lat = result.lat;
+        const lon = result.lon;
+        const displayName = result.formatted_address || query;
+
+        const div = document.createElement('div');
+        div.className = 'search-result-item';
+        div.textContent = displayName;
+        div.addEventListener('click', () => {
+          map.flyTo([lat, lon], 17);
+
+          // Colocar marcador temporal
+          L.circleMarker([lat, lon], {
+            color: '#7c3aed',
+            fillColor: '#00d4ff',
+            radius: 6,
+            weight: 2
+          }).addTo(map).bindPopup(`<b>${displayName}</b><br>Haz clic en el mapa para estudiar.`).openPopup();
+
+          searchResults.classList.add('hidden');
+        });
+        searchResults.appendChild(div);
+        searchResults.classList.remove('hidden');
+      }
+    } catch (error) {
+      console.error('Error al realizar búsqueda de geocodificación:', error);
+    } finally {
+      searchBtn.disabled = false;
+      searchBtn.textContent = 'Buscar';
+    }
+  }
+
+  searchBtn.addEventListener('click', performSearch);
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') performSearch();
+  });
+
+  // Cerrar resultados al hacer clic fuera
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-box')) {
+      searchResults.classList.add('hidden');
+    }
+  });
+
+  // 6. Botón de Demo Directo a Teruel Norte
+  document.getElementById('btn-demo-teruel').addEventListener('click', (e) => {
+    L.DomEvent.stopPropagation(e);
+    map.flyTo([defaultLat, defaultLon], 16);
+  });
 });
+

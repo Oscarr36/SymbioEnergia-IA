@@ -1,3 +1,108 @@
 {% extends 'layout.html' %}
-{% block title %}Análisis financiero · SymbioEnergia IA{% endblock %}
-{% block content %}<!-- TODO -->{% endblock %}
+{% block title %}Agente Financiero · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/financial.css') }}">
+{% endblock %}
+{% block content %}
+<div class="agent-page">
+
+  <header class="agent-header">
+    <span class="agent-header__badge">Agente Financiero</span>
+    <h1 class="agent-header__title">Viabilidad Financiera</h1>
+    <p class="agent-header__subtitle">ROI, payback, VAN a 15 años y TIR. Calcula el tamaño óptimo de instalación y el impacto de las subvenciones STEP Aragón. Precios pool basados en OMIE.</p>
+    <span class="agent-header__coords" id="coords-display"></span>
+  </header>
+
+  <div id="loading" class="agent-loading">
+    <div class="agent-loading__spinner"></div>
+    <p>Calculando viabilidad financiera...</p>
+  </div>
+
+  <div id="error" class="agent-error hidden"></div>
+
+  <section id="results" class="agent-section hidden">
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Instalación Recomendada</h2>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--warning">
+            <span class="kpi-item__label">Capacidad óptima</span>
+            <span class="kpi-item__value" id="capacity">--</span>
+            <span class="kpi-item__unit">kWp</span>
+          </div>
+          <div class="kpi-item kpi-item--accent">
+            <span class="kpi-item__label">Producción anual</span>
+            <span class="kpi-item__value" id="generation">--</span>
+            <span class="kpi-item__unit">kWh/año</span>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span class="kpi-item__label">Inversión total</span>
+            <span class="kpi-item__value" id="investment">--</span>
+            <span class="kpi-item__unit">€</span>
+          </div>
+          <div class="kpi-item kpi-item--success">
+            <span class="kpi-item__label">Subvención STEP</span>
+            <span class="kpi-item__value" id="subsidy">--</span>
+            <span class="kpi-item__unit">€</span>
+          </div>
+          <div class="kpi-item kpi-item--purple">
+            <span class="kpi-item__label">Inversión neta</span>
+            <span class="kpi-item__value" id="net-investment">--</span>
+            <span class="kpi-item__unit">€</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card">
+        <h2 class="agent-card__title">Retorno de Inversión</h2>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--success">
+            <span class="kpi-item__label">Payback sin ayuda</span>
+            <span class="kpi-item__value" id="payback-gross">--</span>
+            <span class="kpi-item__unit">años</span>
+          </div>
+          <div class="kpi-item kpi-item--accent">
+            <span class="kpi-item__label">Payback con ayuda</span>
+            <span class="kpi-item__value" id="payback-net">--</span>
+            <span class="kpi-item__unit">años</span>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--success">
+            <span class="kpi-item__label">VAN 15 años</span>
+            <span class="kpi-item__value" id="npv">--</span>
+            <span class="kpi-item__unit">€</span>
+          </div>
+          <div class="kpi-item kpi-item--warning">
+            <span class="kpi-item__label">TIR 15 años</span>
+            <span class="kpi-item__value" id="irr">--</span>
+            <span class="kpi-item__unit">%</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Ahorro neto/año</span>
+            <span class="kpi-item__value" id="savings">--</span>
+            <span class="kpi-item__unit">€/año</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Escenario de Financiación Bancaria</h2>
+        <div class="financing-row" id="financing-detail"></div>
+      </div>
+    </div>
+
+    <footer class="agent-footer" id="data-footer"></footer>
+
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/financial.js') }}"></script>
+{% endblock %}

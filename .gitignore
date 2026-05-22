@@ -6,6 +6,8 @@ instance/
 *.db
 *.sqlite3
 .env
+config/.env
+**/.env
 .DS_Store
 Thumbs.db
 .pytest_cache/

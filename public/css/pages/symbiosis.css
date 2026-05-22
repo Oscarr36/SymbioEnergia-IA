@@ -1,2 +1,33 @@
-/* Página: simbiosis energética */
-/* TODO */
+/* ── Página: Agente Simbiosis — tema claro ── */
+
+.hria-score-display {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.hria-score-display__value {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--leaf);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.hria-score-display__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.35rem;
+}
+
+.hria-score-display__note {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}

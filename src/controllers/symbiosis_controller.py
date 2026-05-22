@@ -1,5 +1,10 @@
 from src.services import symbiosis_service
 
 def find_symbiosis(lat: float, lon: float) -> dict:
-    # TODO: llamar a symbiosis_service.find_compatible_companies(lat, lon)
-    return {"status": "not_implemented", "lat": lat, "lon": lon}
+    """
+    Retorna el informe del Agente Simbiosis (Comunidades Energéticas y HRIA) delegando en symbiosis_service.
+    """
+    try:
+        return symbiosis_service.find_compatible_companies(lat, lon)
+    except Exception as e:
+        return {"status": "error", "message": str(e), "lat": lat, "lon": lon}

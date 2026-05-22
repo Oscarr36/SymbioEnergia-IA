@@ -1,3 +1,114 @@
 {% extends 'layout.html' %}
-{% block title %}Análisis climático · SymbioEnergia IA{% endblock %}
-{% block content %}<!-- TODO -->{% endblock %}
+{% block title %}Agente Clima · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/climate.css') }}">
+{% endblock %}
+{% block content %}
+<div class="agent-page">
+
+  <header class="agent-header">
+    <span class="agent-header__badge">Agente Clima</span>
+    <h1 class="agent-header__title">Potencial Solar y Climático</h1>
+    <p class="agent-header__subtitle">Irradiación solar real via PVGIS (Comisión Europea) y caracterización climática de la ubicación. Condiciona el cálculo del Agente Financiero.</p>
+    <span class="agent-header__coords" id="coords-display"></span>
+  </header>
+
+  <div id="weather-widget" class="agent-card hidden" style="margin-bottom:1.5rem;">
+    <h2 class="agent-card__title">Condiciones Actuales</h2>
+    <div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1rem;margin-top:1rem;">
+      <div class="kpi-item">
+        <span class="kpi-item__label">Temperatura</span>
+        <span class="kpi-item__value" id="w-temp">--</span>
+        <span class="kpi-item__unit">°C</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-item__label">Humedad</span>
+        <span class="kpi-item__value" id="w-humidity">--</span>
+        <span class="kpi-item__unit">%</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-item__label">Nubosidad</span>
+        <span class="kpi-item__value" id="w-cloud">--</span>
+        <span class="kpi-item__unit">%</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-item__label">Radiación</span>
+        <span class="kpi-item__value" id="w-radiation">--</span>
+        <span class="kpi-item__unit">W/m²</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-item__label">Viento</span>
+        <span class="kpi-item__value" id="w-wind">--</span>
+        <span class="kpi-item__unit">m/s</span>
+      </div>
+    </div>
+    <div id="w-description" style="margin-top:0.75rem;font-size:0.85rem;color:var(--ink-soft);"></div>
+  </div>
+
+  <div id="loading" class="agent-loading">
+    <div class="agent-loading__spinner"></div>
+    <p>Consultando PVGIS y datos climáticos...</p>
+  </div>
+
+  <div id="error" class="agent-error hidden"></div>
+
+  <section id="results" class="agent-section hidden">
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Irradiación Solar</h2>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--warning">
+            <span class="kpi-item__label">Producción anual</span>
+            <span class="kpi-item__value" id="solar-annual">--</span>
+            <span class="kpi-item__unit">kWh/kWp·año</span>
+          </div>
+          <div class="kpi-item kpi-item--accent">
+            <span class="kpi-item__label">Horas de sol</span>
+            <span class="kpi-item__value" id="hours-sun">--</span>
+            <span class="kpi-item__unit">h/año</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card">
+        <h2 class="agent-card__title">Condiciones Climáticas</h2>
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span class="kpi-item__label">Temperatura media</span>
+            <span class="kpi-item__value" id="avg-temp">--</span>
+            <span class="kpi-item__unit">°C</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Días lluvia</span>
+            <span class="kpi-item__value" id="rain-days">--</span>
+            <span class="kpi-item__unit">días/año</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Viento medio</span>
+            <span class="kpi-item__value" id="wind-speed">--</span>
+            <span class="kpi-item__unit">m/s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Producción Solar Mensual · kWh/kWp</h2>
+        <div class="chart-container">
+          <canvas id="solar-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <footer class="agent-footer" id="data-footer"></footer>
+
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/pages/climate.js') }}"></script>
+{% endblock %}

@@ -1,12 +1,57 @@
 {% extends 'layout.html' %}
-{% block title %}Mapa · SymbioEnergia IA{% endblock %}
+{% block title %}Mapa Interactivo · SymbioEnergia IA{% endblock %}
 {% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
 {% endblock %}
 {% block content %}
-<!-- TODO: mapa Leaflet OSM fullscreen + búsqueda Nominatim + edificios Overpass -->
-<div id="map" class="map--fullscreen"></div>
+<div class="dashboard-container">
+  <!-- Mapa Fullscreen -->
+  <div id="map" class="map--fullscreen"></div>
+
+  <!-- Panel de control flotante izquierdo: Buscador y Estado -->
+  <div class="floating-panel floating-panel--left glassmorphic">
+    <h2 class="floating-panel__title">🔍 Asesor Energético IA</h2>
+    <p class="floating-panel__subtitle">Haz clic en cualquier edificio industrial en el mapa o busca su dirección para realizar el estudio LiDAR y de simbiosis energética.</p>
+    
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Buscar dirección o polígono (ej. Teruel)..." autocomplete="off" class="search-box__input">
+      <button id="search-btn" class="search-box__btn">Buscar</button>
+      <div id="search-results" class="search-box__results hidden"></div>
+    </div>
+
+    <div class="demo-coordinates">
+      <span class="demo-coordinates__title">📍 Ubicación Demo Recomendada:</span>
+      <button id="btn-demo-teruel" class="demo-coordinates__btn">Polígono Teruel Norte (Demo)</button>
+    </div>
+  </div>
+
+  <!-- Panel de control flotante derecho: KPIs de Aragón -->
+  <div class="floating-panel floating-panel--right glassmorphic">
+    <h3 class="floating-panel__section-title">⚡ Transición Energética Aragón</h3>
+    <div class="dashboard-kpis">
+      <div class="mini-kpi">
+        <span class="mini-kpi__label">Naves Analizadas</span>
+        <span class="mini-kpi__value" id="kpi-companies">--</span>
+      </div>
+      <div class="mini-kpi">
+        <span class="mini-kpi__label">Potencial Solar Detectado</span>
+        <span class="mini-kpi__value" id="kpi-potencial">-- MWp</span>
+      </div>
+      <div class="mini-kpi">
+        <span class="mini-kpi__label">Ahorro CO₂ Estimado</span>
+        <span class="mini-kpi__value" id="kpi-co2">-- t/año</span>
+      </div>
+      <div class="mini-kpi">
+        <span class="mini-kpi__label">Fondos STEP Otorgados</span>
+        <span class="mini-kpi__value" id="kpi-step">-- €</span>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 {% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
 {% endblock %}
+

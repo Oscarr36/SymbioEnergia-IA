@@ -1,3 +1,48 @@
 {% extends 'layout.html' %}
-{% block title %}Normativa y subvenciones · SymbioEnergia IA{% endblock %}
-{% block content %}<!-- TODO -->{% endblock %}
+{% block title %}Agente Normativa · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/regulatory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="agent-page">
+
+  <header class="agent-header">
+    <span class="agent-header__badge">Agente Normativa</span>
+    <h1 class="agent-header__title">Subvenciones y Marco Regulatorio</h1>
+    <p class="agent-header__subtitle">Ayudas aplicables según ubicación: STEP Aragón (hasta 500.000 €), MOVES III, ICO y fondos NextGen. Actualizado con BOE, BOA e IDAE.</p>
+    <span class="agent-header__coords" id="coords-display"></span>
+  </header>
+
+  <div id="loading" class="agent-loading">
+    <div class="agent-loading__spinner"></div>
+    <p>Consultando BOE, BOA e IDAE...</p>
+  </div>
+
+  <div id="error" class="agent-error hidden"></div>
+
+  <section id="results" class="agent-section hidden">
+
+    <div class="max-subsidy-banner">
+      <div>
+        <div class="max-subsidy-banner__label">Ayuda máxima acumulable</div>
+        <div class="max-subsidy-banner__value" id="max-subsidy">--</div>
+      </div>
+      <div class="regional-status-badge" id="regional-status">--</div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Subvenciones Aplicables</h2>
+        <div class="subsidy-list" id="subsidy-list"></div>
+      </div>
+    </div>
+
+    <footer class="agent-footer" id="data-footer"></footer>
+
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/regulatory.js') }}"></script>
+{% endblock %}

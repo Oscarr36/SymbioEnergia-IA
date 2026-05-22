@@ -8,3 +8,4 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///symbioenergia.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     AEMET_API_KEY = os.getenv('AEMET_API_KEY', '')
+    GOOGLE_GEOCODING_API_KEY = os.getenv('GOOGLE_GEOCODING_API_KEY', '')

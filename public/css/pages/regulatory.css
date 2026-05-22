@@ -1,2 +1,43 @@
-/* Página: normativa y subvenciones */
-/* TODO */
+/* ── Página: Agente Normativa — tema claro ── */
+
+.max-subsidy-banner {
+  background: rgba(31, 210, 122, 0.08);
+  border: 1px solid rgba(31, 210, 122, 0.25);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.max-subsidy-banner__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.3rem;
+}
+
+.max-subsidy-banner__value {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--leaf-deep);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.regional-status-badge {
+  background: rgba(31, 210, 122, 0.1);
+  border: 1px solid rgba(31, 210, 122, 0.3);
+  color: var(--leaf-deep);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-base);
+}

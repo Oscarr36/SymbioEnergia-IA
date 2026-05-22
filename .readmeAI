@@ -477,27 +477,25 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Estructura base del proyecto creada. Ambos colaboradores pueden clonar y trabajar en sus respectivos módulos.
+App funcional con los 5 agentes operativos, diseño profesional aplicado y datos reales. Deadline demo: 29 mayo 2026.
 
 ### Contexto
-Proyecto Flask para Hackathon IA Responsable y Abierta en Industria — Mayo 2026. Equipo SymbioTeam (Universidad de Zaragoza). Dos colaboradores: Óscar (backend/servicios) y Lucía (frontend/UI). La estructura define exactamente qué fichero corresponde a cada parte para evitar conflictos. Deadline repo+README: **27 mayo 2026**.
+Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grotesk + General Sans, paleta --bg/#f5f3ee). Google Geocoding API guardada en config/.env (server-side, rate limit 50/día). climate_service usa Open-Meteo ERA5 (fallback AEMET Aragón si la red bloquea). Próxima prioridad: scene3d.js (viewer 3D) y dashboard.js (integración navegación agentes desde el mapa).
 
 ### Último paso tomado
-Creación de la estructura base del repositorio: scaffolding de todos los ficheros y directorios, stubs de código con firmas de funciones definidas, y .readmeAI configurado para coordinación entre colaboradores.
+3 agentes paralelos ejecutados: (1) diseño profesional aplicado a todos los CSS, (2) climate_service.py reemplazado con Open-Meteo Archive API + fallback real AEMET Aragón, (3) geocoding_service.py creado con rate limit + fallback Nominatim, /api/geocode y /api/reverse-geocode añadidos, dashboard.js actualizado para usar el endpoint server-side.
 
 ### Próximo paso inmediato
-Cada colaborador debe:
-1. Clonar: `git clone https://github.com/Oscarr36/SymbioEnergia-IA.git`
-2. Crear rama: `git checkout -b feature/nombre-modulo`
-3. Trabajar en su módulo
-4. PR a main cuando esté listo
+1. Implementar `scene3d.js` — Three.js viewer 3D con footprint OSM (bloquea /estudio)
+2. Conectar dashboard.js → navegar a `/geo?lat=X&lon=Y` al hacer clic en edificio del mapa
+3. Implementar `estudio.js` — orquestar los 5 agentes desde la página de estudio
 
 ### Bloqueantes
-- `AEMET_API_KEY` necesaria para datos climáticos reales (registro gratuito en opendata.aemet.es)
-- Three.js scene3d.js — implementación 3D completa es la tarea de mayor complejidad
+- Open-Meteo puede estar bloqueado en redes restrictivas (VPN/firewall) — el fallback AEMET funciona correctamente
+- scene3d.js es un stub vacío — bloquea toda la página /estudio
 
 ### Preguntas abiertas
-- ¿Quién trabaja en qué módulo? (ver PROGRESS para asignar tareas)
+- Ninguna. Siguiente sesión: iniciar con /inicio y empezar por scene3d.js.
 
 ---
 
@@ -510,6 +508,9 @@ Cada colaborador debe:
 | 2026-05-22 | SQLite para desarrollo, URL configurable para producción | PostgreSQL directo | SQLite sin dependencias externas para hackathon; fácil upgrade |
 | 2026-05-22 | ES modules para JS con importmap | Bundler (webpack/vite) | Sin build step; más simple para hackathon; Three.js 0.163 lo soporta bien |
 | 2026-05-22 | Estructura skeleton (stubs) en repo base | Subir código ya escrito | Coordinación: los dos colaboradores parten del mismo punto y trabajan en paralelo sin conflictos |
+| 2026-05-23 | Open-Meteo Archive API (ERA5) para clima | PVGIS, AEMET directo | Gratuita, sin clave, cubre cualquier coordenada, 3 años de datos reales |
+| 2026-05-23 | Google Geocoding API server-side con rate limit 50/día | Nominatim directo en JS | La clave nunca se expone al cliente; Nominatim como fallback transparente |
+| 2026-05-23 | Diseño claro (--bg: #f5f3ee) con Cabinet Grotesk | Dark glassmorphic anterior | Sistema profesional para hackathon; tipografía de impacto sin emojis |
 
 ---
 
@@ -517,8 +518,9 @@ Cada colaborador debe:
 
 | ID | Estado | Descripción | Workaround | Causa raíz |
 |----|--------|-------------|-----------|------------|
-| #1 | open | Todos los servicios devuelven NotImplementedError | Datos simulados en controllers | Implementación pendiente |
-| #2 | open | scene3d.js es un stub vacío | No hay viewer 3D todavía | Implementación Three.js pendiente |
+| #1 | closed | Servicios devolvían NotImplementedError | — | Todos implementados en sesión 2026-05-23 |
+| #2 | open | scene3d.js es un stub vacío | Página /estudio no renderiza 3D | Implementación Three.js pendiente |
+| #3 | open | Open-Meteo bloqueado en redes restrictivas | Fallback AEMET Aragón activo | Firewall/VPN bloquea archive-api.open-meteo.com |
 
 ---
 
@@ -529,23 +531,27 @@ Cada colaborador debe:
 - [x] 2026-05-22 — Estructura base: todos los directorios y ficheros stub creados
 - [x] 2026-05-22 — .readmeAI configurado con T&C hackathon, convenciones y SYMBOL INDEX
 - [x] 2026-05-22 — Flask app factory (`create_app`), rutas web y API definidas, modelos SQLAlchemy
+- [x] 2026-05-23 — 5 agentes implementados: geo, clima, simbiosis, normativa, financiero (HTML + JS + CSS)
+- [x] 2026-05-23 — lidar_service.py — OSM Overpass + nube puntos LiDAR procedimental
+- [x] 2026-05-23 — climate_service.py — Open-Meteo Archive API (ERA5) + fallback AEMET Aragón
+- [x] 2026-05-23 — symbiosis_service.py — matching vecinos OSM + evaluación HRIA
+- [x] 2026-05-23 — regulatory_service.py — STEP Aragón + MOVES III + ICO con geocerca
+- [x] 2026-05-23 — financial_service.py — ROI/payback/VAN/TIR + escenario bancario
+- [x] 2026-05-23 — geocoding_service.py — Google API server-side + rate limit 50/día + fallback Nominatim
+- [x] 2026-05-23 — /api/geocode + /api/reverse-geocode endpoints
+- [x] 2026-05-23 — Diseño profesional: Cabinet Grotesk + General Sans + paleta claro (#f5f3ee)
+- [x] 2026-05-23 — API key Google guardada en config/.env (excluido del repo)
 
 ### En progreso
-- [ ] Implementación servicios (lidar, climate, symbiosis, regulatory, financial)
+- [ ] scene3d.js — Three.js viewer 3D (PRIORIDAD — bloquea /estudio)
 
 ### Backlog
-- [ ] lidar_service.py — descargar y parsear datos PNOA LiDAR
-- [ ] climate_service.py — integrar AEMET OpenData + PVGIS
-- [ ] symbiosis_service.py — motor matching empresas vecinas RD 7/2026
-- [ ] regulatory_service.py — scraper BOE/BOA/IDAE subvenciones
-- [ ] financial_service.py — precios OMIE + cálculo ROI/payback
-- [ ] scene3d.js — implementar Three.js viewer 3D con footprint OSM
-- [ ] dashboard.js — mapa Leaflet + búsqueda Nominatim + Overpass buildings
-- [ ] estudio.js — renderizar resultados en sidebar
-- [ ] CSS completo (variables, componentes, páginas)
+- [ ] scene3d.js — implementar Three.js viewer 3D con footprint OSM + modos (irradiación, sombras, paneles, lidar)
+- [ ] estudio.js — orquestar los 5 agentes desde /estudio con sidebar de resultados
+- [ ] dashboard.js — al clicar edificio en mapa, navegar a /geo?lat=X&lon=Y
 - [ ] Tests unitarios
-- [ ] Vídeo demo (deadline 29 mayo)
-- [ ] Evaluación HRIA en hria.eu (deadline 29 mayo)
+- [ ] Vídeo demo (deadline 29 mayo 2026)
+- [ ] Evaluación HRIA en hria.eu (deadline 29 mayo 2026)
 
 ---
 
@@ -564,3 +570,4 @@ Cada colaborador debe:
 | Fecha | Actor | Resumen |
 |-------|-------|---------|
 | 2026-05-22 | AI | Estructura base del repositorio creada. Scaffolding completo con stubs. .readmeAI configurado. Flask app factory + rutas + modelos operativos. |
+| 2026-05-23 | AI | 5 agentes implementados (HTML+JS+CSS). climate_service → Open-Meteo ERA5. geocoding_service → Google API server-side + rate limit. Diseño profesional (Cabinet Grotesk, paleta claro). Google API key en config/.env, protegida. |

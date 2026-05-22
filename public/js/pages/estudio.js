@@ -3,20 +3,315 @@
 
 import { SymbioScene } from '../components/scene3d.js';
 
-const lat = new URLSearchParams(window.location.search).get('lat');
-const lon = new URLSearchParams(window.location.search).get('lon');
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Obtener coordenadas de la URL y establecer fallbacks
+  const params = new URLSearchParams(window.location.search);
+  let lat = parseFloat(params.get('lat'));
+  let lon = parseFloat(params.get('lon'));
 
-const scene = new SymbioScene('viewer-3d');
+  if (isNaN(lat) || isNaN(lon) || lat === 0.0 || lon === 0.0) {
+    lat = 40.364000;
+    lon = -1.102000;
+  }
 
-async function loadAnalysis() {
-  const [geo, climate, symbiosis, regulatory, financial] = await Promise.all([
-    fetch(`/api/geo?lat=${lat}&lon=${lon}`).then(r => r.json()),
-    fetch(`/api/climate?lat=${lat}&lon=${lon}`).then(r => r.json()),
-    fetch(`/api/symbiosis?lat=${lat}&lon=${lon}`).then(r => r.json()),
-    fetch(`/api/regulatory?lat=${lat}&lon=${lon}`).then(r => r.json()),
-    fetch(`/api/financial?lat=${lat}&lon=${lon}`).then(r => r.json()),
-  ]);
-  // TODO: renderizar resultados en la sidebar
-}
+  // Actualizar badges de coordenadas
+  document.getElementById('badge-lat').textContent = lat.toFixed(6);
+  document.getElementById('badge-lon').textContent = lon.toFixed(6);
 
-loadAnalysis();
+  // 2. Inicializar la Escena 3D
+  const scene = new SymbioScene('viewer-3d');
+
+  // Helper de formateo de moneda en Euros
+  const eurFormatter = new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0
+  });
+
+  // Helper de formateo de números genéricos
+  const numFormatter = new Intl.NumberFormat('es-ES');
+
+  // 3. Orquestador de peticiones en paralelo
+  async function loadAnalysis() {
+    try {
+      // Estado de carga inicial
+      document.getElementById('building-name').textContent = 'Escaneando cubierta...';
+      document.getElementById('transparency-confidence').textContent = 'Analizando...';
+
+      const fetchJson = url => fetch(url).then(r => {
+        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
+        return r.json();
+      }).catch(e => {
+        console.error(`Error cargando API en ${url}:`, e);
+        return { status: "error", message: e.message };
+      });
+
+      // Peticiones en paralelo a los 5 Agentes de IA
+      const [geo, climate, symbiosis, regulatory, financial] = await Promise.all([
+        fetchJson(`/api/geo?lat=${lat}&lon=${lon}`),
+        fetchJson(`/api/climate?lat=${lat}&lon=${lon}`),
+        fetchJson(`/api/symbiosis?lat=${lat}&lon=${lon}`),
+        fetchJson(`/api/regulatory?lat=${lat}&lon=${lon}`),
+        fetchJson(`/api/financial?lat=${lat}&lon=${lon}`)
+      ]);
+
+      // 4. Renderizar Agente 1: Geo / LiDAR
+      if (geo.status !== 'error') {
+        document.getElementById('building-name').textContent = geo.building_name || 'Nave Industrial (Teruel)';
+        document.getElementById('transparency-source').textContent = geo.data_source || 'Overpass API';
+        
+        const confidenceBadge = document.getElementById('transparency-confidence');
+        confidenceBadge.textContent = geo.confidence_level || 'alta';
+        if (geo.confidence_level && geo.confidence_level.includes('simul')) {
+          confidenceBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+          confidenceBadge.style.color = 'var(--color-warning)';
+        } else {
+          confidenceBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+          confidenceBadge.style.color = 'var(--color-success)';
+        }
+
+        document.getElementById('geo-total-area').textContent = `${numFormatter.format(geo.total_area_m2)} m²`;
+        document.getElementById('geo-usable-area').textContent = `${numFormatter.format(geo.usable_area_m2)} m²`;
+        document.getElementById('geo-slope').textContent = `${geo.roof_slope_deg}°`;
+        document.getElementById('geo-capacity').textContent = `${numFormatter.format(geo.solar_capacity_kwp)} kWp`;
+        document.getElementById('geo-height').textContent = geo.building_height_m;
+        
+        let orientacionText = 'Sur';
+        if (geo.roof_orientation_deg !== 180) {
+          orientacionText = `${geo.roof_orientation_deg}°`;
+        }
+        document.getElementById('geo-orientation').textContent = `${orientacionText} (Óptimo)`;
+
+        // Construir modelo 3D y cargar Nube LiDAR
+        if (geo.footprint_coords && geo.footprint_coords.length >= 3) {
+          scene.buildFromFootprint(geo.footprint_coords, geo.building_height_m, lat, lon);
+        }
+        if (geo.lidar_point_cloud) {
+          scene.loadLidarPointCloud(geo.lidar_point_cloud);
+        }
+      } else {
+        document.getElementById('building-name').textContent = 'Nave Industrial (Error)';
+        document.getElementById('transparency-confidence').textContent = 'Error';
+      }
+
+      // 5. Renderizar Agente 2: Clima
+      if (climate.status !== 'error') {
+        document.getElementById('climate-yield').textContent = `${numFormatter.format(climate.solar_annual_kwh_per_kwp)} kWh/kWp`;
+        document.getElementById('climate-hours').textContent = `${numFormatter.format(climate.annual_hours_sun)} h`;
+        document.getElementById('climate-temp').textContent = `${climate.avg_temp_c} °C`;
+        document.getElementById('climate-rain').textContent = `${climate.precipitation_days} días`;
+
+        // Renderizar gráfico de irradiación mensual
+        if (climate.solar_monthly_kwh_per_kwp) {
+          const ctx = document.getElementById('monthlyChart').getContext('2d');
+          if (window.myMonthlyChart) {
+            window.myMonthlyChart.destroy();
+          }
+          window.myMonthlyChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+              datasets: [{
+                label: 'Radiación (kWh/kWp)',
+                data: climate.solar_monthly_kwh_per_kwp,
+                borderColor: '#00d4ff',
+                backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true,
+                pointBackgroundColor: '#7c3aed',
+                pointBorderColor: '#00d4ff',
+                pointHoverRadius: 6,
+                pointRadius: 4
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: 'rgba(10, 14, 26, 0.9)',
+                  titleColor: '#00d4ff',
+                  bodyColor: '#e2e8f0',
+                  borderColor: 'rgba(255, 255, 255, 0.08)',
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                  ticks: { color: '#94a3b8', font: { family: 'General Sans, system-ui, sans-serif' } }
+                },
+                y: {
+                  grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                  ticks: { color: '#94a3b8', font: { family: 'General Sans, system-ui, sans-serif' } }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 6. Renderizar Agente 3: Simbiosis
+      if (symbiosis.status !== 'error') {
+        document.getElementById('simbiosis-shared-potential').textContent = `${numFormatter.format(symbiosis.shared_annual_potential_kwh)} kWh/año`;
+        
+        // Cargar lista de vecinos
+        const neighborsList = document.getElementById('neighbors-list');
+        neighborsList.innerHTML = '';
+        if (symbiosis.matching_neighbors && symbiosis.matching_neighbors.length > 0) {
+          symbiosis.matching_neighbors.forEach(n => {
+            const card = document.createElement('div');
+            card.className = 'neighbor-card glassmorphic';
+            card.innerHTML = `
+              <div class="neighbor-card__header">
+                <span class="neighbor-card__name">🏢 ${n.name}</span>
+                <span class="neighbor-card__comp">${n.complementarity}% Afinidad</span>
+              </div>
+              <div class="neighbor-card__meta">
+                <span>Sector: <b>${n.sector}</b></span>
+                <span>Distancia: <b>${n.distance_km} km</b></span>
+              </div>
+              <p class="neighbor-card__notes">${n.notes}</p>
+            `;
+            neighborsList.appendChild(card);
+          });
+        } else {
+          neighborsList.innerHTML = `<p class="empty-message">No se encontraron naves en un radio de ${symbiosis.max_radius_km} km con perfiles compatibles.</p>`;
+        }
+
+        // Cargar score e informe HRIA
+        const hria = symbiosis.hria_assessment;
+        if (hria) {
+          const scoreEl = document.getElementById('hria-score');
+          scoreEl.textContent = `${hria.hria_score}/100`;
+          
+          if (hria.hria_score >= 85) {
+            scoreEl.style.color = 'var(--color-success)';
+          } else if (hria.hria_score >= 70) {
+            scoreEl.style.color = 'var(--color-warning)';
+          } else {
+            scoreEl.style.color = 'var(--color-error)';
+          }
+
+          const risksList = document.getElementById('hria-risks');
+          risksList.innerHTML = '';
+          hria.risks_evaluated.forEach(r => {
+            const rItem = document.createElement('div');
+            rItem.className = 'risk-item';
+            
+            let impactClass = 'risk-badge--low';
+            if (r.impact.toLowerCase() === 'alto') impactClass = 'risk-badge--high';
+            if (r.impact.toLowerCase() === 'medio') impactClass = 'risk-badge--med';
+
+            rItem.innerHTML = `
+              <div class="risk-item__title">
+                <span>⚠️ ${r.risk}</span>
+                <span class="risk-badge ${impactClass}">${r.impact}</span>
+              </div>
+              <p class="risk-item__mitigation"><b>Acción correctora:</b> ${r.mitigation}</p>
+            `;
+            risksList.appendChild(rItem);
+          });
+        }
+      }
+
+      // 7. Renderizar Agente 4: Normativa (Subvenciones)
+      if (regulatory.status !== 'error') {
+        document.getElementById('regulatory-status').textContent = regulatory.regional_status;
+        document.getElementById('regulatory-max-cap').textContent = eurFormatter.format(regulatory.max_subsidy_amount_cap_eur);
+
+        // Listar convocatorias
+        const subsidiesList = document.getElementById('subsidies-list');
+        subsidiesList.innerHTML = '';
+        if (regulatory.eligible_subsidies && regulatory.eligible_subsidies.length > 0) {
+          regulatory.eligible_subsidies.forEach(s => {
+            const card = document.createElement('div');
+            card.className = 'subsidy-card glassmorphic';
+            const limitText = s.importe_max ? eurFormatter.format(s.importe_max) : 'Sin límite';
+            
+            card.innerHTML = `
+              <div class="subsidy-card__header">
+                <span class="subsidy-card__title">📜 ${s.nombre}</span>
+                <span class="subsidy-card__badge subsidy-card__badge--open">${s.estado}</span>
+              </div>
+              <p class="subsidy-card__desc">${s.descripcion}</p>
+              <div class="subsidy-card__footer">
+                <span>Cob.: <b>${s.porcentaje_max}%</b> | Tope: <b>${limitText}</b></span>
+                <span class="subsidy-card__source">Boletín: ${s.fuente}</span>
+              </div>
+            `;
+            subsidiesList.appendChild(card);
+          });
+        }
+      }
+
+      // 8. Renderizar Agente 5: Financiero
+      if (financial.status !== 'error') {
+        document.getElementById('fin-sizing').textContent = `${numFormatter.format(financial.recommended_capacity_kwp)} kWp`;
+        document.getElementById('fin-investment').textContent = eurFormatter.format(financial.total_investment_eur);
+        document.getElementById('fin-subsidy').textContent = eurFormatter.format(financial.subsidy_amount_eur);
+        document.getElementById('fin-net-investment').textContent = eurFormatter.format(financial.net_investment_eur);
+
+        document.getElementById('fin-payback-with').textContent = `${financial.payback_years_with_subsidy} años`;
+        document.getElementById('fin-payback-without').textContent = `${financial.payback_years_without_subsidy} años`;
+        document.getElementById('fin-npv').textContent = eurFormatter.format(financial.npv_15_years_eur);
+        document.getElementById('fin-irr').textContent = `${financial.irr_15_years_percent}%`;
+
+        // Financiación
+        const fs = financial.financing_scenario;
+        if (fs) {
+          document.getElementById('fin-own-cap').textContent = eurFormatter.format(fs.own_capital_eur);
+          document.getElementById('fin-loan-amount').textContent = eurFormatter.format(fs.loan_amount_eur);
+          document.getElementById('fin-loan-rate').textContent = fs.loan_interest_rate_percent;
+          document.getElementById('fin-annual-pay').textContent = eurFormatter.format(fs.annual_loan_payment_eur);
+        }
+      }
+
+    } catch (e) {
+      console.error('Error orquestando resultados de agentes:', e);
+      document.getElementById('building-name').textContent = 'Error de conexión';
+    }
+  }
+
+  // Ejecutar carga de datos
+  loadAnalysis();
+
+  // 9. Controlador de Pestañas (Tabs Sidebar)
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tabPanes = document.querySelectorAll('.tab-pane');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetTab = btn.getAttribute('data-tab');
+
+      // Remover activo de botones
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Ocultar todas las pestañas y mostrar la deseada
+      tabPanes.forEach(pane => {
+        pane.classList.remove('active');
+        if (pane.id === `pane-${targetTab}`) {
+          pane.classList.add('active');
+        }
+      });
+    });
+  });
+
+  // 10. Controlador de Modos Visuales del Visor 3D
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selectedMode = btn.getAttribute('data-mode');
+
+      // Remover activo de botones
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Modificar el modo en el visor
+      scene.setMode(selectedMode);
+    });
+  });
+});

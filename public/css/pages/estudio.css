@@ -1,2 +1,468 @@
-/* Página: estudio (3D viewer + sidebar) */
-/* TODO */
+/* ── Estudio Page Styles — Double Column Sidebar — tema claro ── */
+
+.estudio-container {
+  display: flex;
+  width: 100vw;
+  height: calc(100vh - 61px);
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Área Izquierda: Visor 3D */
+.viewer-section {
+  flex: 1;
+  position: relative;
+  height: 100%;
+}
+
+.viewer-3d {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: #0a0e1a;
+}
+
+/* Modos del Visor flotante superior */
+.viewer-modes {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+}
+
+.mode-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-base);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+  background: rgba(14, 20, 19, 0.05);
+}
+
+.mode-btn.active {
+  background: var(--leaf);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Coordenadas badge */
+.coordinates-badge {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+/* Área Derecha: Sidebar de Análisis */
+.analysis-sidebar {
+  width: 480px;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  box-shadow: -4px 0 20px rgba(14, 20, 19, 0.06);
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-header__title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Transparency metadata */
+.transparency-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.badge-label {
+  color: var(--ink-soft);
+}
+
+.badge-value {
+  color: var(--leaf-deep);
+  font-weight: 600;
+}
+
+.badge-confidence {
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  background: rgba(31, 210, 122, 0.1);
+  color: var(--leaf-deep);
+}
+
+/* Pestañas de los 5 Agentes */
+.agent-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+  padding: 0.9rem 0;
+  font-family: var(--font-base);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: center;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--leaf-deep);
+  border-bottom-color: var(--leaf);
+}
+
+/* Contenido de las pestañas */
+.tab-content-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.tab-pane {
+  display: none;
+  flex-direction: column;
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+.tab-pane.active {
+  display: flex;
+}
+
+.pane-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+
+.pane-description {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin-bottom: 1.25rem;
+}
+
+/* Tarjetas de detalles */
+.details-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.details-card h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--leaf-deep);
+  margin-bottom: 0.6rem;
+}
+
+.details-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.details-card li {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.details-card li b,
+.details-card li span {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Mini-kpis bar */
+.mini-kpi-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.85rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+
+.mini-kpi-bar span {
+  color: var(--ink-soft);
+}
+
+.mini-kpi-bar strong {
+  font-family: var(--font-display);
+  color: var(--leaf-deep);
+  font-weight: 700;
+}
+
+/* Pestaña Simbiosis */
+.neighbors-section,
+.subsidies-section {
+  margin-top: 1rem;
+}
+
+.neighbors-section h4,
+.subsidies-section h4 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+
+.neighbors-list,
+.subsidies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.neighbor-card,
+.subsidy-card {
+  padding: 0.9rem 1.1rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.neighbor-card__header,
+.subsidy-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.neighbor-card__name,
+.subsidy-card__title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.neighbor-card__comp {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--leaf-deep);
+  background: rgba(31, 210, 122, 0.1);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.neighbor-card__meta,
+.subsidy-card__meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.4rem;
+}
+
+.neighbor-card__notes,
+.subsidy-card__desc {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+/* HRIA Report Card */
+.hria-report-card {
+  margin-top: 1.5rem;
+  border: 1px solid rgba(232, 160, 32, 0.25);
+  background: rgba(232, 160, 32, 0.04);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+}
+
+.hria-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(232, 160, 32, 0.15);
+  padding-bottom: 0.4rem;
+}
+
+.hria-header h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-warning);
+}
+
+.hria-score {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--leaf);
+  letter-spacing: -0.02em;
+}
+
+.hria-risks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.risk-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.risk-item__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.risk-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.risk-badge--high { background: rgba(217, 64, 64, 0.1);  color: var(--color-error); }
+.risk-badge--med  { background: rgba(232, 160, 32, 0.1); color: var(--color-warning); }
+.risk-badge--low  { background: rgba(31, 210, 122, 0.1); color: var(--leaf-deep); }
+
+.risk-item__mitigation {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+/* Pestaña Normas */
+.subsidy-amount {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--leaf-deep);
+  letter-spacing: -0.04em;
+  margin-top: 0.25rem;
+}
+
+.subsidy-card__badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: rgba(31, 210, 122, 0.1);
+  color: var(--leaf-deep);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.subsidy-card__footer {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.subsidy-card__source {
+  font-family: var(--font-mono);
+  color: var(--leaf-deep);
+  letter-spacing: 0.08em;
+}
+
+/* Pestaña Finanzas */
+.financial-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Scrollbar en la sidebar */
+.tab-content-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.tab-content-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tab-content-container::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 2px;
+}

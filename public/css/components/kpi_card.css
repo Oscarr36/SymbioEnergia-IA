@@ -1,2 +1,77 @@
-/* .kpi-card — tarjeta de indicador clave */
-/* TODO */
+/* ── Tarjetas KPI — tema claro ── */
+
+.kpi-card,
+.kpi-item {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Línea de acento superior en --leaf */
+.kpi-card::after,
+.kpi-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--leaf);
+  opacity: 0.7;
+}
+
+.kpi-card__title,
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.kpi-card__value,
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Hover */
+.kpi-card:hover,
+.kpi-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+/* Variación destacada */
+.kpi-item--highlight {
+  border-color: rgba(31, 210, 122, 0.3);
+  background: rgba(31, 210, 122, 0.04);
+}
+
+.kpi-item--highlight::after {
+  background: var(--leaf-deep);
+}
+
+.kpi-item--highlight:hover {
+  border-color: rgba(31, 210, 122, 0.5);
+}
+
+/* Grid de KPIs */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}

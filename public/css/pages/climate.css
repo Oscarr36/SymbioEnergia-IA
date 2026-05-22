@@ -1,2 +1,18 @@
-/* Página: análisis climático */
-/* TODO */
+/* ── Página: Agente Clima — tema claro ── */
+/* Chart.js canvas sizing is handled by .chart-container in agent-page.css */
+
+.climate-period-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.climate-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}

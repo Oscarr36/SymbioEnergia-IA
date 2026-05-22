@@ -1,5 +1,4 @@
-from flask import Blueprint, render_template, request
-from src.controllers import dashboard_controller, geo_controller
+from flask import Blueprint, render_template, request, redirect, url_for
 
 web_bp = Blueprint('web', __name__)
 
@@ -11,6 +10,8 @@ def dashboard():
 def estudio():
     lat = request.args.get('lat')
     lon = request.args.get('lon')
+    if not lat or not lon:
+        return redirect(url_for('web.estudio', lat=40.364, lon=-1.102))
     return render_template('pages/estudio.html', lat=lat, lon=lon)
 
 @web_bp.route('/geo')
@@ -32,3 +33,4 @@ def normativa():
 @web_bp.route('/financiero')
 def financiero():
     return render_template('pages/financial.html')
+

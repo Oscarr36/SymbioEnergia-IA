@@ -1,3 +1,91 @@
 {% extends 'layout.html' %}
-{% block title %}Análisis LiDAR · SymbioEnergia IA{% endblock %}
-{% block content %}<!-- TODO -->{% endblock %}
+{% block title %}Agente Geo-Scanner · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/geo.css') }}">
+{% endblock %}
+{% block content %}
+<div class="agent-page">
+
+  <header class="agent-header">
+    <span class="agent-header__badge">Agente Geo-Scanner</span>
+    <h1 class="agent-header__title">Análisis LiDAR de Cubierta</h1>
+    <p class="agent-header__subtitle">Dimensionado real del tejado industrial mediante geometría OpenStreetMap y simulación LiDAR procedimental. Calcula área útil y capacidad solar máxima instalable.</p>
+    <span class="agent-header__coords" id="coords-display"></span>
+  </header>
+
+  <div id="loading" class="agent-loading">
+    <div class="agent-loading__spinner"></div>
+    <p>Escaneando cubierta...</p>
+  </div>
+
+  <div id="error" class="agent-error hidden"></div>
+
+  <section id="results" class="agent-section hidden">
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Dimensiones del Edificio</h2>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--accent">
+            <span class="kpi-item__label">Área total cubierta</span>
+            <span class="kpi-item__value" id="total-area">--</span>
+            <span class="kpi-item__unit">m²</span>
+          </div>
+          <div class="kpi-item kpi-item--success">
+            <span class="kpi-item__label">Área útil solar</span>
+            <span class="kpi-item__value" id="usable-area">--</span>
+            <span class="kpi-item__unit">m²</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Altura</span>
+            <span class="kpi-item__value" id="height">--</span>
+            <span class="kpi-item__unit">m</span>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span class="kpi-item__label">Pendiente</span>
+            <span class="kpi-item__value" id="slope">--</span>
+            <span class="kpi-item__unit">°</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Orientación</span>
+            <span class="kpi-item__value" id="orientation">--</span>
+            <span class="kpi-item__unit">° azimut</span>
+          </div>
+          <div class="kpi-item kpi-item--warning">
+            <span class="kpi-item__label">Capacidad máx.</span>
+            <span class="kpi-item__value" id="solar-capacity">--</span>
+            <span class="kpi-item__unit">kWp</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card">
+        <h2 class="agent-card__title">Edificio Identificado</h2>
+        <p class="geo-building-name" id="building-name">--</p>
+        <p class="geo-building-note">Nombre detectado en OpenStreetMap o fallback procedimental para el Polígono Teruel Norte.</p>
+      </div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Nube de Puntos LiDAR · Vista Cenital</h2>
+        <canvas id="lidar-canvas" class="lidar-canvas"></canvas>
+        <div class="lidar-legend">
+          <span class="lidar-legend__item lidar-legend__item--ground">Terreno</span>
+          <span class="lidar-legend__item lidar-legend__item--wall">Paredes</span>
+          <span class="lidar-legend__item lidar-legend__item--roof">Cubierta</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="agent-footer" id="data-footer"></footer>
+
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/geo.js') }}"></script>
+{% endblock %}

@@ -1,3 +1,81 @@
 {% extends 'layout.html' %}
-{% block title %}Simbiosis energética · SymbioEnergia IA{% endblock %}
-{% block content %}<!-- TODO -->{% endblock %}
+{% block title %}Agente Simbiosis · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/symbiosis.css') }}">
+{% endblock %}
+{% block content %}
+<div class="agent-page">
+
+  <header class="agent-header">
+    <span class="agent-header__badge">Agente Simbiosis</span>
+    <h1 class="agent-header__title">Comunidades Energéticas</h1>
+    <p class="agent-header__subtitle">Detección de empresas vecinas en radio de 5 km para autoconsumo compartido según RD-ley 7/2026. Incluye evaluación de impacto social HRIA obligatoria.</p>
+    <span class="agent-header__coords" id="coords-display"></span>
+  </header>
+
+  <div id="loading" class="agent-loading">
+    <div class="agent-loading__spinner"></div>
+    <p>Buscando vecinos energéticos en radio 5 km...</p>
+  </div>
+
+  <div id="error" class="agent-error hidden"></div>
+
+  <section id="results" class="agent-section hidden">
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Resumen de Comunidad</h2>
+        <div class="kpi-row">
+          <div class="kpi-item kpi-item--purple">
+            <span class="kpi-item__label">Vecinos compatibles</span>
+            <span class="kpi-item__value" id="neighbor-count">--</span>
+            <span class="kpi-item__unit">empresas</span>
+          </div>
+          <div class="kpi-item kpi-item--success">
+            <span class="kpi-item__label">Potencial compartido</span>
+            <span class="kpi-item__value" id="shared-kwh">--</span>
+            <span class="kpi-item__unit">kWh/año</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__label">Radio legal máx.</span>
+            <span class="kpi-item__value" id="radius">5</span>
+            <span class="kpi-item__unit">km · RD 7/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card">
+        <h2 class="agent-card__title">Evaluación HRIA</h2>
+        <div class="hria-score-display">
+          <span class="hria-score-display__value" id="hria-score">--</span>
+          <div>
+            <div class="hria-score-display__label">Puntuación impacto social / 100</div>
+            <div class="hria-score-display__note" id="hria-transparency"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Empresas Vecinas Detectadas</h2>
+        <div class="neighbor-list" id="neighbor-list"></div>
+      </div>
+    </div>
+
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Análisis de Riesgos HRIA</h2>
+        <div class="hria-list" id="hria-list"></div>
+      </div>
+    </div>
+
+    <footer class="agent-footer" id="data-footer"></footer>
+
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/symbiosis.js') }}"></script>
+{% endblock %}
