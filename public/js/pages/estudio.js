@@ -58,6 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
       // 4. Renderizar Agente 1: Geo / LiDAR
       if (geo.status !== 'error') {
         document.getElementById('building-name').textContent = geo.building_name || 'Nave Industrial (Teruel)';
+
+        const loc = geo.location || {};
+        const prov = geo.province || {};
+        if (loc.municipio || prov.nombre) {
+          const badge = document.getElementById('province-badge');
+          badge.style.display = 'block';
+          const parts = [];
+          if (loc.municipio) parts.push(loc.municipio);
+          if (prov.nombre) parts.push(prov.nombre);
+          document.getElementById('location-display').textContent = parts.join(', ');
+        }
+
         document.getElementById('transparency-source').textContent = geo.data_source || 'Overpass API';
         
         const confidenceBadge = document.getElementById('transparency-confidence');
@@ -274,6 +286,37 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('building-name').textContent = 'Error de conexión';
     }
   }
+
+  // 9b. Botones de Informe IA
+  document.getElementById('btn-llm-report-geo')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-llm-report-geo');
+    const container = document.getElementById('llm-report-geo');
+    btn.disabled = true;
+    btn.textContent = 'Generando...';
+    container.style.display = 'block';
+    container.innerHTML = '<div class="llm-loading">Consultando a SymbioBot...</div>';
+    try {
+      const res = await fetch('/api/llm/analysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          analysis_type: 'geo_analysis',
+          location_data: {
+            lat, lon,
+            municipio: document.getElementById('location-display')?.textContent || 'Desconocido',
+          },
+          question: 'Genera un informe ejecutivo del análisis de cubierta para el equipo directivo.'
+        })
+      });
+      const data = await res.json();
+      container.innerHTML = `<div class="llm-response-text">${data.response?.replace(/\n/g, '<br>') || 'Error al generar informe'}</div>`;
+    } catch (e) {
+      container.innerHTML = `<div class="llm-response-text llm-error">Error de conexión: ${e.message}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generar informe con IA →';
+    }
+  });
 
   // Ejecutar carga de datos
   loadAnalysis();

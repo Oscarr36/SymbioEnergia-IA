@@ -1,5 +1,32 @@
 /* ── Estudio Page Styles — Double Column Sidebar — tema claro ── */
 
+.llm-btn {
+  display: inline-block;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #7c3aed, #00d4ff);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.llm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.llm-btn:hover:not(:disabled) { opacity: 0.9; }
+
+.llm-response {
+  margin-top: 8px;
+  padding: 12px;
+  background: rgba(124, 58, 237, 0.08);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.llm-loading { color: var(--text-muted); font-style: italic; }
+.llm-response-text { color: var(--text-primary); }
+.llm-error { color: var(--color-error); }
+
 .estudio-container {
   display: flex;
   width: 100vw;

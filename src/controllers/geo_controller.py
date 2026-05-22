@@ -1,4 +1,4 @@
-from src.services import lidar_service, province_service, geoapi_service
+from src.services import lidar_service, province_service, geoapi_service, catastro_service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -10,6 +10,10 @@ def get_geo_analysis(lat: float, lon: float) -> dict:
         if province:
             result["province"] = province
         location = geoapi_service.get_location_info(lat, lon)
+        if location.get("ine_cpro") and location.get("ine_cmun"):
+            mun = catastro_service.find_municipio_by_ine(location["ine_cpro"], location["ine_cmun"])
+            if mun:
+                result["catastro_municipio"] = mun
         result["location"] = location
         return result
     except Exception as e:

@@ -34,6 +34,10 @@
         <span id="transparency-source" class="badge-value">Overpass / PNOA</span>
         <span id="transparency-confidence" class="badge-confidence">--</span>
       </div>
+      <div class="transparency-badge" id="province-badge" style="display:none; margin-top: 4px;">
+        <span class="badge-label">Ubicación:</span>
+        <span id="location-display" class="badge-value">--</span>
+      </div>
     </div>
 
     <!-- Pestañas de los 5 Agentes de IA -->
@@ -76,6 +80,11 @@
             <li>Orientación del tejado: <span id="geo-orientation">--</span> (Sur óptimo).</li>
             <li>Densidad de puntos LiDAR simulados: <b>8 puntos/m²</b>.</li>
           </ul>
+        </div>
+        <div class="details-card" style="margin-top: 12px;">
+          <h4>Informe IA ejecutivo</h4>
+          <button id="btn-llm-report-geo" class="llm-btn">Generar informe con IA →</button>
+          <div id="llm-report-geo" class="llm-response" style="display:none;"></div>
         </div>
       </section>
 
