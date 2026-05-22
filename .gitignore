@@ -1,62 +1,15 @@
-# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.so
-
-# Virtual environments
 .venv/
 venv/
-env/
-ENV/
-
-# Flask instance folder (DB, uploads, secrets)
 instance/
 *.db
 *.sqlite3
-
-# Environment variables — NUNCA commitear .env
 .env
-.env.local
-.env.*.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*.sublime-project
-*.sublime-workspace
-
-# OS
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Testing
 .pytest_cache/
 .coverage
-htmlcov/
-.tox/
-
-# Build / dist
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Logs
-*.log
-logs/
-
-# Datos LiDAR descargados (pueden ser >1GB)
 data/lidar/
 *.laz
 *.las
-*.tif
-*.tiff
-
-# Informes PDF generados
-output/
-reports/generated/

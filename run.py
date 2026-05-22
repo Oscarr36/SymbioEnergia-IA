@@ -1,10 +1,6 @@
-from src import createApp
+from src import create_app
 
-app = createApp()
+app = create_app()
 
-if __name__ == "__main__":
-    app.run(
-        host=app.config.get("HOST", "0.0.0.0"),
-        port=app.config.get("PORT", 5000),
-        debug=app.config.get("DEBUG", True),
-    )
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=5000, debug=True)

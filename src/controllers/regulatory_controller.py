@@ -1,11 +1,5 @@
-from src.services.regulatory_service import getActiveSubventions, getLegislationSummary
+from src.services import regulatory_service
 
-
-def getRegulatoryInfo():
-    subventions = getActiveSubventions()
-    legislation = getLegislationSummary()
-
-    return {
-        "subventions": subventions,
-        "legislation": legislation,
-    }
+def get_regulatory_info(lat: float, lon: float) -> dict:
+    # TODO: llamar a regulatory_service.get_subsidies(lat, lon)
+    return {"status": "not_implemented", "lat": lat, "lon": lon}

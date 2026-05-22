@@ -1,21 +1,9 @@
-<nav class="navbar" id="navbar">
-  <div class="navbar__container">
-    <a href="/" class="navbar__brand">
-      <span class="navbar__brand-icon">&#9889;</span>
-      <span class="navbar__brand-text">SymbioEnerg<span class="gradient-text">IA</span></span>
-      <span class="navbar__brand-badge">BETA</span>
-    </a>
-    <button class="navbar__toggle" id="navToggle" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-    <ul class="navbar__menu" id="navMenu">
-      <li class="navbar__item"><a href="/" class="navbar__link {% if request.path == '/' %}navbar__link--active{% endif %}">Mapa</a></li>
-      <li class="navbar__item"><a href="/estudio" class="navbar__link {% if request.path == '/estudio' %}navbar__link--active{% endif %}">Estudio</a></li>
-      <li class="navbar__item"><a href="/geo" class="navbar__link {% if request.path == '/geo' %}navbar__link--active{% endif %}">LiDAR</a></li>
-      <li class="navbar__item"><a href="/clima" class="navbar__link {% if request.path == '/clima' %}navbar__link--active{% endif %}">Clima</a></li>
-      <li class="navbar__item"><a href="/simbiosis" class="navbar__link {% if request.path == '/simbiosis' %}navbar__link--active{% endif %}">Simbiosis</a></li>
-      <li class="navbar__item"><a href="/financiero" class="navbar__link {% if request.path == '/financiero' %}navbar__link--active{% endif %}">Financiero</a></li>
-      <li class="navbar__item"><a href="/normativa" class="navbar__link {% if request.path == '/normativa' %}navbar__link--active{% endif %}">Normativa</a></li>
-    </ul>
-  </div>
+<nav class="navbar">
+  <a class="navbar__logo" href="/">SymbioEnergia IA</a>
+  <ul class="navbar__links">
+    <li><a href="/">Mapa</a></li>
+    <li><a href="/estudio">Estudio</a></li>
+    <li><a href="/normativa">Normativa</a></li>
+    <li><a href="/financiero">Financiero</a></li>
+  </ul>
 </nav>

@@ -1,24 +1,14 @@
 from src import db
-
+import json
 
 class AnalysisResult(db.Model):
-    __tablename__ = "analysis_results"
-
     id = db.Column(db.Integer, primary_key=True)
-    company_id = db.Column(db.Integer, db.ForeignKey("companies.id"))
-    analysis_type = db.Column(db.String(50))
-    result_data = db.Column(db.JSON)
-    confidence_score = db.Column(db.Float)
-    created_at = db.Column(db.DateTime, server_default=db.func.now())
+    company_id = db.Column(db.Integer, db.ForeignKey('company.id'))
+    agent = db.Column(db.String(50))   # geo | climate | symbiosis | regulatory | financial
+    result_json = db.Column(db.Text)
 
-    company = db.relationship("Company", backref="analyses")
+    def set_result(self, data: dict) -> None:
+        self.result_json = json.dumps(data)
 
-    def toDict(self):
-        return {
-            "id": self.id,
-            "companyId": self.company_id,
-            "analysisType": self.analysis_type,
-            "resultData": self.result_data,
-            "confidenceScore": self.confidence_score,
-            "createdAt": self.created_at.isoformat() if self.created_at else None,
-        }
+    def get_result(self) -> dict:
+        return json.loads(self.result_json) if self.result_json else {}
