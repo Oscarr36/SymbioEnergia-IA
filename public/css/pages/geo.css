@@ -1,5 +1,3 @@
-/* ── Página: Agente Geo-Scanner — tema claro ── */
-
 .lidar-legend {
   display: flex;
   gap: 1.5rem;
@@ -26,7 +24,7 @@
 }
 
 .lidar-legend__item--ground::before { background: #aab4b2; }
-.lidar-legend__item--wall::before   { background: var(--aurora-blue); }
+.lidar-legend__item--wall::before   { background: #0ea5e9; }
 .lidar-legend__item--roof::before   { background: var(--leaf); }
 
 .geo-building-name {

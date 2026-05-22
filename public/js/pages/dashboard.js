@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Posicionar control de zoom en la esquina inferior derecha
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-  // Capa de mapa oscuro premium (CartoDB DarkMatter)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  // Capa de mapa claro (CartoDB Positron)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
     subdomains: 'abcd',
     maxZoom: 20
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(r => r.json())
     .then(data => {
       L.geoJSON(data, {
-        style: { color: '#7c3aed', weight: 1.5, fillOpacity: 0.05 },
+        style: { color: '#078080', weight: 1.2, fillOpacity: 0.04 },
       }).addTo(provinceLayer);
     })
     .catch(() => {});

@@ -1,97 +1,58 @@
 /* ── Variables globales — EDITAR SOLO AQUÍ, nunca hardcodear colores ── */
 :root {
-  /* Base — warm light */
-  --bg: #fffffe;
+  --bg:           #fffffe;
+  --bg-warm:      #f8f5f2;
+  --surface:      #ffffff;
+  --surface-hover:#f5f3f0;
 
-  /* Glass panels */
-  --glass-bg:     rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(35, 35, 35, 0.08);
-  --glass-blur:   blur(20px) saturate(180%);
+  --ink:          #232323;
+  --ink-soft:     #5c5c5c;
+  --ink-muted:    #8c8c8c;
+  --line:         rgba(35, 35, 35, 0.08);
+  --line-strong:  rgba(35, 35, 35, 0.15);
 
-  /* Text */
-  --ink:      #232323;
-  --ink-soft: #222525;
-  --line:     rgba(35, 35, 35, 0.08);
+  --leaf:         #078080;
+  --leaf-deep:    #055c5c;
+  --leaf-light:   rgba(7, 128, 128, 0.08);
+  --leaf-mid:     rgba(7, 128, 128, 0.5);
 
-  /* Brand teal */
-  --leaf:      #078080;
-  --leaf-deep: #066666;
+  --coral:        #f45d48;
+  --coral-light:  rgba(244, 93, 72, 0.08);
+  --coral-mid:    rgba(244, 93, 72, 0.5);
 
-  /* Aurora accents */
-  --aurora-blue:   #0ea5e9;
-  --aurora-yellow: #eab308;
-  --aurora-purple: #8b5cf6;
-  --accent-cyan:   #06b6d4;
-  --accent-violet: #7c3aed;
-
-  /* Semantic */
   --color-success: var(--leaf);
-  --color-warning: #f45d48;
+  --color-warning: var(--coral);
   --color-error:   #dc2626;
 
-  /* Aliases for compatibility */
-  --color-bg:         var(--bg);
-  --color-surface:    rgba(35, 35, 35, 0.04);
+  --color-surface:    var(--surface);
   --color-accent:     var(--leaf);
   --color-accent-2:   var(--leaf-deep);
   --color-text:       var(--ink);
   --color-text-muted: var(--ink-soft);
   --color-border:     var(--line);
 
-  /* Typography */
   --font-display: 'Cabinet Grotesk', system-ui, sans-serif;
   --font-base:    'General Sans', system-ui, sans-serif;
   --font-mono:    'JetBrains Mono', monospace;
 
-  /* Radii */
   --radius-sm: 10px;
-  --radius-md: 24px;
-  --radius-lg: 26px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
 
-  /* Shadows */
-  --shadow-card:  0 4px 20px rgba(35, 35, 35, 0.08);
-  --shadow-glass: 0 8px 32px rgba(35, 35, 35, 0.1);
-  --blur-glass:   blur(20px) saturate(180%);
+  --shadow-sm:   0 1px 3px rgba(35, 35, 35, 0.06);
+  --shadow-card: 0 4px 20px rgba(35, 35, 35, 0.08);
+  --shadow-lg:   0 12px 40px rgba(35, 35, 35, 0.12);
 }
 
-::selection {
-  background: var(--leaf);
-  color: #fff;
-}
-
-/* ── Glassmorphic panel ── */
-.glassmorphic {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow:
-    0 4px 20px rgba(35, 35, 35, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-/* ── Warm background ── */
-.aurora-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 80% 60% at 10% 15%,
-      rgba(7, 128, 128, 0.05) 0%, transparent 70%),
-    radial-gradient(ellipse 70% 55% at 85% 10%,
-      rgba(14, 165, 233, 0.03) 0%, transparent 65%),
-    radial-gradient(ellipse 90% 50% at 50% 95%,
-      rgba(244, 93, 72, 0.04) 0%, transparent 70%),
-    #f8f5f2;
-}
+::selection { background: var(--leaf); color: #fff; }
 
 body {
-  background-color: #f8f5f2;
+  background-color: var(--bg-warm);
   position: relative;
   overflow-x: hidden;
 }
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @keyframes spin {
   to { transform: rotate(360deg); }

@@ -1,8 +1,6 @@
-/* ── Página: Agente Normativa — tema claro ── */
-
 .max-subsidy-banner {
-  background: rgba(31, 210, 122, 0.08);
-  border: 1px solid rgba(31, 210, 122, 0.25);
+  background: var(--leaf-light);
+  border: 1px solid var(--leaf-mid);
   border-radius: var(--radius-md);
   padding: 1.25rem 1.75rem;
   display: flex;
@@ -32,8 +30,8 @@
 }
 
 .regional-status-badge {
-  background: rgba(31, 210, 122, 0.1);
-  border: 1px solid rgba(31, 210, 122, 0.3);
+  background: var(--leaf-light);
+  border: 1px solid var(--leaf-mid);
   color: var(--leaf-deep);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.9rem;

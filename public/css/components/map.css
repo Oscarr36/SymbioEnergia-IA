@@ -1,5 +1,3 @@
-/* ── Contenedor del mapa y adaptaciones de Leaflet — tema claro ── */
-
 .map--fullscreen {
   width: 100vw;
   height: calc(100vh - 61px);
@@ -9,16 +7,14 @@
   z-index: 1;
 }
 
-/* Edificios industriales interactivos */
 .interactive-building-mesh {
   outline: none;
   cursor: pointer;
   transition: fill-opacity 0.2s ease, stroke 0.2s ease;
 }
 
-/* Popups de Leaflet — tema claro */
 .leaflet-popup-content-wrapper {
-  background: var(--bg) !important;
+  background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   color: var(--ink) !important;
   border-radius: var(--radius-md) !important;
@@ -27,7 +23,7 @@
 }
 
 .leaflet-popup-tip {
-  background: var(--bg) !important;
+  background: var(--surface) !important;
   border-left: 1px solid var(--line) !important;
   border-bottom: 1px solid var(--line) !important;
 }
@@ -38,14 +34,13 @@
   padding: 0.5rem 0.2rem !important;
 }
 
-/* Botones de zoom Leaflet */
 .leaflet-bar {
   border: 1px solid var(--line) !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 .leaflet-bar a {
-  background-color: var(--bg) !important;
+  background-color: var(--surface) !important;
   color: var(--ink) !important;
   border-bottom: 1px solid var(--line) !important;
   transition: all 0.2s ease !important;

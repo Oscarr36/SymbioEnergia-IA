@@ -1,6 +1,3 @@
-/* ── Inputs, Botones y Formularios — tema claro ── */
-
-/* Caja de búsqueda */
 .search-box {
   display: flex;
   gap: 0.5rem;
@@ -11,7 +8,7 @@
 
 .search-box__input {
   flex: 1;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
@@ -22,45 +19,39 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.search-box__input::placeholder {
-  color: var(--ink-soft);
-}
+.search-box__input::placeholder { color: var(--ink-muted); }
 
 .search-box__input:focus {
   border-color: var(--leaf);
-  box-shadow: 0 0 0 3px rgba(31, 210, 122, 0.12);
+  box-shadow: 0 0 0 3px var(--leaf-light);
 }
 
 .search-box__btn {
   background: var(--leaf);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   padding: 0.75rem 1.4rem;
   color: #fff;
   font-family: var(--font-base);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s, transform 0.2s;
 }
 
 .search-box__btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -8px rgba(31, 210, 122, 0.5);
+  background: var(--leaf-deep);
+  transform: translateY(-1px);
 }
 
-.search-box__btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.search-box__btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Resultados del buscador */
 .search-box__results {
   position: absolute;
   top: 100%;
   left: 0;
   width: 100%;
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   margin-top: 0.4rem;
@@ -79,15 +70,8 @@
   transition: background 0.15s ease;
 }
 
-.search-result-item:hover {
-  background: rgba(31, 210, 122, 0.08);
-  color: var(--ink);
-}
+.search-result-item:hover { background: var(--leaf-light); }
 
-.search-result-item:last-child {
-  border-bottom: none;
-}
+.search-result-item:last-child { border-bottom: none; }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }

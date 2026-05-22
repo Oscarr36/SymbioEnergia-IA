@@ -12,9 +12,8 @@ export class SymbioScene {
     // 1. Inicializar Escena, Cámara y Renderer
     this.scene = new THREE.Scene();
     
-    // Altamente estético: niebla azul noche profunda
-    this.scene.background = null; // Transparente para usar el fondo del layout CSS
-    this.scene.fog = new THREE.FogExp2(0x0a0e1a, 0.015);
+    this.scene.background = null;
+    this.scene.fog = new THREE.FogExp2(0x1a1a2e, 0.012);
 
     this.camera = new THREE.PerspectiveCamera(50, this.container.clientWidth / this.container.clientHeight, 0.1, 1000);
     this.camera.position.set(40, 35, 50);

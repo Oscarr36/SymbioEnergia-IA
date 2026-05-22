@@ -1,6 +1,3 @@
-/* ── Página: Agente Clima — tema claro ── */
-/* Chart.js canvas sizing is handled by .chart-container in agent-page.css */
-
 .climate-period-label {
   font-family: var(--font-mono);
   font-size: 11px;

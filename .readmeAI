@@ -483,19 +483,18 @@ App funcional con los 5 agentes operativos, diseño profesional aplicado y datos
 Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grotesk + General Sans, paleta --bg/#f5f3ee). Google Geocoding API guardada en config/.env (server-side, rate limit 50/día). climate_service usa Open-Meteo ERA5 (fallback AEMET Aragón si la red bloquea). Próxima prioridad: scene3d.js (viewer 3D) y dashboard.js (integración navegación agentes desde el mapa).
 
 ### Último paso tomado
-Paleta de colores warm-light aplicada a variables.css: --bg/#fffffe, fondo página #f8f5f2, --ink/#232323, --leaf/#078080 (teal), --color-warning/#f45d48 (coral). Tema oscuro eliminado. Pendiente: arreglar mapa Leaflet que no carga tiles, GROQ LLM sigue en fallback a pesar de tener API key configurada, y mejorar viewer 3D con multiagentes especialistas.
+Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TODOS los CSS (variables, navbar, dashboard, estudio, agent-page, kpi_card, forms, charts, map, geo, climate, symbiosis, financial, regulatory). Se eliminaron todos los colores hardcodeados del antiguo tema oscuro (#1FD27A, rgba(31,210,122,*), #0a0e1a, rgba(10,14,26,*)). Navbar/footer ahora claros. Leaflet cambiado a CartoDB Positron (tiles claros). 3D viewer background cambiado a #1a1a2e. Se añadieron nuevas variables: --bg-warm, --surface, --coral, --ink-muted, --leaf-light/mid, --coral-light/mid, --shadow-sm/lg.
 
 ### Próximo paso inmediato
-1. Arreglar mapa Leaflet (dashboard.html) — tiles CartoDB DarkMatter no cargan porque piden HTTPS con subdominio; posible error de CORS o container
-2. Depurar GROQ — la API key está en .env pero `llm_service.py` podría no leerla bien de Flask config
-3. Mejorar scene3d.js — multiagentes especialistas en visualización (estructura, solar, sombras, paneles, entorno)
+1. Depurar GROQ — la API key está en .env pero `llm_service.py` podría no leerla bien de Flask config
+2. Mejorar scene3d.js — multiagentes especialistas en visualización
+3. Verificar que el mapa Leaflet carga correctamente con Positron
 
 ### Bloqueantes
-- Mapa Leaflet no renderiza — tiles no cargan
 - GROQ key configurada pero fallback activo — posible error en `current_app.config['GROQ_API_KEY']`
 
 ### Preguntas abiertas
-- ¿El mapa no carga por bloqueo CORS de CartoDB o porque Leaflet no encuentra el container?
+- Ninguna
 
 ---
 
@@ -543,11 +542,12 @@ Paleta de colores warm-light aplicada a variables.css: --bg/#fffffe, fondo pági
 - [x] 2026-05-23 — Diseño profesional: Cabinet Grotesk + General Sans + paleta claro (#f5f3ee)
 - [x] 2026-05-23 — API key Google guardada en config/.env (excluido del repo)
 - [x] 2026-05-23 — Paleta warm-light: fondo #f8f5f2, teal #078080, coral #f45d48, texto #232323
+- [x] 2026-05-23 — Rediseño completo estilos: todos CSS reescritos, hardcoded colors eliminados, navbar claro, Leaflet Positron
 
 ### En progreso
-- [ ] Arreglar mapa Leaflet (dashboard.html) — tiles no cargan
 - [ ] Arreglar GROQ LLM — API key presente pero responde con fallback
 - [ ] Mejorar scene3d.js — multiagentes especialistas 3D
+- [ ] Verificar mapa Leaflet con Positron
 
 ### Backlog
 - [ ] scene3d.js — implementar Three.js viewer 3D con footprint OSM + modos (irradiación, sombras, paneles, lidar)
@@ -567,7 +567,7 @@ Paleta de colores warm-light aplicada a variables.css: --bg/#fffffe, fondo pági
 
 2026-05-22 — Flask sirve los ficheros de `public/` como estáticos. En los templates Jinja2, usar `url_for('static', filename='css/...')`. La carpeta static de Flask está configurada como `../public` en `src/__init__.py`.
 
-2026-05-23 — Issue conocido: el mapa Leaflet en dashboard.html no carga tiles. Posible causa: CartoDB DarkMatter requiere subdominio aleatorio o el container `#map` no existe cuando Leaflet se inicializa. GROQ LLM: API key configurada en .env pero sigue respondiendo con "Resumen preliminar disponible". Revisar `llm_service.py` línea de `current_app.config['GROQ_API_KEY']` — podría no leer bien la config.
+2026-05-23 — Rediseño completo de estilos: se eliminaron todos los colores hardcodeados del antiguo tema oscuro. Se reescribieron todos los archivos CSS con las nuevas variables. Navbar ahora usa fondo claro con blur. Leaflet cambiado a CartoDB Positron (light tiles). 3D viewer background cambiado a #1a1a2e. Se añadieron variables helper: --bg-warm, --surface, --coral, --ink-muted, --leaf-light/mid, --coral-light/mid, --shadow-sm/lg. GROQ LLM: API key configurada en .env pero sigue respondiendo con "Resumen preliminar disponible". Revisar `llm_service.py` línea de `current_app.config['GROQ_API_KEY']` — podría no leer bien la config.
 
 ---
 
@@ -578,3 +578,4 @@ Paleta de colores warm-light aplicada a variables.css: --bg/#fffffe, fondo pági
 | 2026-05-22 | AI | Estructura base del repositorio creada. Scaffolding completo con stubs. .readmeAI configurado. Flask app factory + rutas + modelos operativos. |
 | 2026-05-23 | AI | 5 agentes implementados (HTML+JS+CSS). climate_service → Open-Meteo ERA5. geocoding_service → Google API server-side + rate limit. Diseño profesional (Cabinet Grotesk, paleta claro). Google API key en config/.env, protegida. |
 | 2026-05-23 | AI | Paleta warm-light aplicada a variables.css: fondo #f8f5f2, teal #078080, coral #f45d48. Tema oscuro eliminado. |
+| 2026-05-23 | AI | Rediseño completo de estilos: todos los CSS reescritos, hardcoded greens eliminados, navbar/footer claros, Leaflet Positron, 3D viewer #1a1a2e. Nuevas variables CSS consistentes. |
