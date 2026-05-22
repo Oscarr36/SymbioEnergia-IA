@@ -44,6 +44,33 @@ src/services/      — APIs externas (AEMET, PNOA, OMIE...)
 public/            — CSS, JS, assets estáticos
 ```
 
+## Hoja de ruta
+
+| Fase | Estado | Descripción |
+|------|--------|-------------|
+| v0.1 — Estructura base | ✅ Completo | Scaffolding Flask MVC, modelos, rutas, templates |
+| v0.2 — Frontend 3D | 🔄 En progreso | Viewer 3D (Three.js), mapa Leaflet, búsqueda edificios |
+| v0.3 — Agente Clima | ⏳ Pendiente | Integración AEMET OpenData + PVGIS por coordenada exacta |
+| v0.4 — Agente Geo | ⏳ Pendiente | Descarga LiDAR PNOA, modelado cubierta 3D, cálculo sombras |
+| v0.5 — Agente Simbiosis | ⏳ Pendiente | Detección comunidades energéticas RD-ley 7/2026 (5 km) |
+| v0.6 — Agente Normativa | ⏳ Pendiente | Scraper BOE/BOA/IDAE, subvenciones STEP Aragón |
+| v0.7 — Agente Financiero | ⏳ Pendiente | Precios OMIE, ROI, payback, escenarios financiación |
+| v1.0 — Demo funcional | ⏳ 29 mayo | Demo completa con datos reales Polígono Teruel Norte |
+
+## Código preexistente (Art. 11 T&C)
+
+Este proyecto parte de cero en el repositorio. Algunos prototipos visuales (viewer 3D, mapa) fueron desarrollados por el equipo en las semanas previas al hackathon como exploración técnica. Ese trabajo previo está identificado en el [CONTRIBUTING.md](CONTRIBUTING.md) y **no constituye el núcleo funcional de la solución** — los 5 agentes de IA y la integración con APIs de datos abiertos se desarrollan íntegramente durante el período del hackathon (22-27 mayo 2026).
+
+Todas las dependencias externas son compatibles con Apache 2.0. Ver [CONTRIBUTING.md](CONTRIBUTING.md) para detalle completo.
+
+## Contribuir
+
+Este proyecto está diseñado para ser adaptado por otras comunidades autónomas. Ver [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Seguridad
+
+Ver [SECURITY.md](SECURITY.md) para reportar vulnerabilidades.
+
 ## Equipo
 
 **TrufaTeam** · Universidad de Zaragoza  
