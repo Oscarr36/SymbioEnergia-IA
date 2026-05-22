@@ -1,37 +1,37 @@
 /* ── Variables globales — EDITAR SOLO AQUÍ, nunca hardcodear colores ── */
 :root {
-  /* Base — deep space navy */
-  --bg: #0a0e1a;
+  /* Base — warm light */
+  --bg: #fffffe;
 
   /* Glass panels */
-  --glass-bg:     rgba(255, 255, 255, 0.06);
-  --glass-border: rgba(255, 255, 255, 0.10);
-  --glass-blur:   blur(24px) saturate(180%);
+  --glass-bg:     rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(35, 35, 35, 0.08);
+  --glass-blur:   blur(20px) saturate(180%);
 
   /* Text */
-  --ink:      #f0f4ff;
-  --ink-soft: #94a3b8;
-  --line:     rgba(255, 255, 255, 0.08);
+  --ink:      #232323;
+  --ink-soft: #222525;
+  --line:     rgba(35, 35, 35, 0.08);
 
-  /* Brand green */
-  --leaf:      #1FD27A;
-  --leaf-deep: #22e88a;
+  /* Brand teal */
+  --leaf:      #078080;
+  --leaf-deep: #066666;
 
   /* Aurora accents */
-  --aurora-blue:   #19B9D6;
-  --aurora-yellow: #E8E14C;
-  --aurora-purple: #B98CFF;
-  --accent-cyan:   #00d4ff;
+  --aurora-blue:   #0ea5e9;
+  --aurora-yellow: #eab308;
+  --aurora-purple: #8b5cf6;
+  --accent-cyan:   #06b6d4;
   --accent-violet: #7c3aed;
 
   /* Semantic */
   --color-success: var(--leaf);
-  --color-warning: #E8A020;
-  --color-error:   #D94040;
+  --color-warning: #f45d48;
+  --color-error:   #dc2626;
 
   /* Aliases for compatibility */
   --color-bg:         var(--bg);
-  --color-surface:    rgba(255, 255, 255, 0.06);
+  --color-surface:    rgba(35, 35, 35, 0.04);
   --color-accent:     var(--leaf);
   --color-accent-2:   var(--leaf-deep);
   --color-text:       var(--ink);
@@ -49,9 +49,9 @@
   --radius-lg: 26px;
 
   /* Shadows */
-  --shadow-card:  0 20px 60px -20px rgba(0, 0, 0, 0.6);
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --blur-glass:   blur(24px) saturate(180%);
+  --shadow-card:  0 4px 20px rgba(35, 35, 35, 0.08);
+  --shadow-glass: 0 8px 32px rgba(35, 35, 35, 0.1);
+  --blur-glass:   blur(20px) saturate(180%);
 }
 
 ::selection {
@@ -59,19 +59,18 @@
   color: #fff;
 }
 
-/* ── Glassmorphic panel — Apple visionOS style ── */
+/* ── Glassmorphic panel ── */
 .glassmorphic {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    0 4px 20px rgba(35, 35, 35, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* ── Aurora background — fixed layer behind everything ── */
+/* ── Warm background ── */
 .aurora-bg {
   position: fixed;
   inset: 0;
@@ -80,18 +79,16 @@
   overflow: hidden;
   background:
     radial-gradient(ellipse 80% 60% at 10% 15%,
-      rgba(31, 210, 122, 0.18) 0%, transparent 70%),
+      rgba(7, 128, 128, 0.05) 0%, transparent 70%),
     radial-gradient(ellipse 70% 55% at 85% 10%,
-      rgba(25, 185, 214, 0.14) 0%, transparent 65%),
+      rgba(14, 165, 233, 0.03) 0%, transparent 65%),
     radial-gradient(ellipse 90% 50% at 50% 95%,
-      rgba(124, 58, 237, 0.12) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 40% at 5% 60%,
-      rgba(185, 140, 255, 0.08) 0%, transparent 60%),
-    var(--bg);
+      rgba(244, 93, 72, 0.04) 0%, transparent 70%),
+    #f8f5f2;
 }
 
 body {
-  background-color: var(--bg);
+  background-color: #f8f5f2;
   position: relative;
   overflow-x: hidden;
 }

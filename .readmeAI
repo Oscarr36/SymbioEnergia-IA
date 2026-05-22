@@ -483,19 +483,19 @@ App funcional con los 5 agentes operativos, diseño profesional aplicado y datos
 Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grotesk + General Sans, paleta --bg/#f5f3ee). Google Geocoding API guardada en config/.env (server-side, rate limit 50/día). climate_service usa Open-Meteo ERA5 (fallback AEMET Aragón si la red bloquea). Próxima prioridad: scene3d.js (viewer 3D) y dashboard.js (integración navegación agentes desde el mapa).
 
 ### Último paso tomado
-3 agentes paralelos ejecutados: (1) diseño profesional aplicado a todos los CSS, (2) climate_service.py reemplazado con Open-Meteo Archive API + fallback real AEMET Aragón, (3) geocoding_service.py creado con rate limit + fallback Nominatim, /api/geocode y /api/reverse-geocode añadidos, dashboard.js actualizado para usar el endpoint server-side.
+Paleta de colores warm-light aplicada a variables.css: --bg/#fffffe, fondo página #f8f5f2, --ink/#232323, --leaf/#078080 (teal), --color-warning/#f45d48 (coral). Tema oscuro eliminado. Pendiente: arreglar mapa Leaflet que no carga tiles, GROQ LLM sigue en fallback a pesar de tener API key configurada, y mejorar viewer 3D con multiagentes especialistas.
 
 ### Próximo paso inmediato
-1. Implementar `scene3d.js` — Three.js viewer 3D con footprint OSM (bloquea /estudio)
-2. Conectar dashboard.js → navegar a `/geo?lat=X&lon=Y` al hacer clic en edificio del mapa
-3. Implementar `estudio.js` — orquestar los 5 agentes desde la página de estudio
+1. Arreglar mapa Leaflet (dashboard.html) — tiles CartoDB DarkMatter no cargan porque piden HTTPS con subdominio; posible error de CORS o container
+2. Depurar GROQ — la API key está en .env pero `llm_service.py` podría no leerla bien de Flask config
+3. Mejorar scene3d.js — multiagentes especialistas en visualización (estructura, solar, sombras, paneles, entorno)
 
 ### Bloqueantes
-- Open-Meteo puede estar bloqueado en redes restrictivas (VPN/firewall) — el fallback AEMET funciona correctamente
-- scene3d.js es un stub vacío — bloquea toda la página /estudio
+- Mapa Leaflet no renderiza — tiles no cargan
+- GROQ key configurada pero fallback activo — posible error en `current_app.config['GROQ_API_KEY']`
 
 ### Preguntas abiertas
-- Ninguna. Siguiente sesión: iniciar con /inicio y empezar por scene3d.js.
+- ¿El mapa no carga por bloqueo CORS de CartoDB o porque Leaflet no encuentra el container?
 
 ---
 
@@ -511,6 +511,7 @@ Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grot
 | 2026-05-23 | Open-Meteo Archive API (ERA5) para clima | PVGIS, AEMET directo | Gratuita, sin clave, cubre cualquier coordenada, 3 años de datos reales |
 | 2026-05-23 | Google Geocoding API server-side con rate limit 50/día | Nominatim directo en JS | La clave nunca se expone al cliente; Nominatim como fallback transparente |
 | 2026-05-23 | Diseño claro (--bg: #f5f3ee) con Cabinet Grotesk | Dark glassmorphic anterior | Sistema profesional para hackathon; tipografía de impacto sin emojis |
+| 2026-05-23 | Paleta warm-light: --bg/#fffffe + #f8f5f2 fondo, --ink/#232323, --leaf/#078080 teal, --warning/#f45d48 coral | Blanco puro anterior | El usuario pidió tonos cálidos con personalidad; paleta proporcionada por el usuario |
 
 ---
 
@@ -541,9 +542,12 @@ Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grot
 - [x] 2026-05-23 — /api/geocode + /api/reverse-geocode endpoints
 - [x] 2026-05-23 — Diseño profesional: Cabinet Grotesk + General Sans + paleta claro (#f5f3ee)
 - [x] 2026-05-23 — API key Google guardada en config/.env (excluido del repo)
+- [x] 2026-05-23 — Paleta warm-light: fondo #f8f5f2, teal #078080, coral #f45d48, texto #232323
 
 ### En progreso
-- [ ] scene3d.js — Three.js viewer 3D (PRIORIDAD — bloquea /estudio)
+- [ ] Arreglar mapa Leaflet (dashboard.html) — tiles no cargan
+- [ ] Arreglar GROQ LLM — API key presente pero responde con fallback
+- [ ] Mejorar scene3d.js — multiagentes especialistas 3D
 
 ### Backlog
 - [ ] scene3d.js — implementar Three.js viewer 3D con footprint OSM + modos (irradiación, sombras, paneles, lidar)
@@ -563,6 +567,8 @@ Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grot
 
 2026-05-22 — Flask sirve los ficheros de `public/` como estáticos. En los templates Jinja2, usar `url_for('static', filename='css/...')`. La carpeta static de Flask está configurada como `../public` en `src/__init__.py`.
 
+2026-05-23 — Issue conocido: el mapa Leaflet en dashboard.html no carga tiles. Posible causa: CartoDB DarkMatter requiere subdominio aleatorio o el container `#map` no existe cuando Leaflet se inicializa. GROQ LLM: API key configurada en .env pero sigue respondiendo con "Resumen preliminar disponible". Revisar `llm_service.py` línea de `current_app.config['GROQ_API_KEY']` — podría no leer bien la config.
+
 ---
 
 ## 📜 CHANGE LOG
@@ -571,3 +577,4 @@ Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grot
 |-------|-------|---------|
 | 2026-05-22 | AI | Estructura base del repositorio creada. Scaffolding completo con stubs. .readmeAI configurado. Flask app factory + rutas + modelos operativos. |
 | 2026-05-23 | AI | 5 agentes implementados (HTML+JS+CSS). climate_service → Open-Meteo ERA5. geocoding_service → Google API server-side + rate limit. Diseño profesional (Cabinet Grotesk, paleta claro). Google API key en config/.env, protegida. |
+| 2026-05-23 | AI | Paleta warm-light aplicada a variables.css: fondo #f8f5f2, teal #078080, coral #f45d48. Tema oscuro eliminado. |
