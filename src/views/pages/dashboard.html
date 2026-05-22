@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/static/css/pages/dashboard.css">
+{% endblock %}
+
+{% block content %}
+<div class="spain-map" id="spainMap">
+  <div id="mapContainer"></div>
+
+  <div class="spain-map__brand">
+    <div class="spain-map__brand-badge">Hackathon IA Responsable &middot; Mayo 2026</div>
+    <h1 class="spain-map__brand-title">SymbioEnerg<span>IA</span></h1>
+    <p class="spain-map__brand-sub">Selecciona un edificio en el mapa para analizar su potencial energ&eacute;tico</p>
+  </div>
+
+  <div class="spain-map__search">
+    <div class="spain-map__search-inner">
+      <svg class="spain-map__search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" class="spain-map__search-input" id="searchAddress"
+        placeholder="Busca una ciudad, pol&iacute;gono industrial o direcci&oacute;n…">
+      <button class="spain-map__search-btn" id="btnSearch">Buscar</button>
+    </div>
+    <div class="spain-map__search-results" id="searchResults"></div>
+  </div>
+
+  <div class="spain-map__hint" id="mapHint">
+    Acerca el mapa para ver los edificios
+  </div>
+
+  <div class="spain-map__loading" id="mapLoading" style="display:none">
+    <div class="spain-map__loading-spinner"></div>
+    <div class="spain-map__loading-text">Cargando edificios…</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/js/pages/dashboard.js"></script>
+{% endblock %}

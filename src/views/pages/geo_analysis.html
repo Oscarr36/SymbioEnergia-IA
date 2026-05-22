@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/static/css/pages/geo.css">
+{% endblock %}
+
+{% block content %}
+<div class="geo-page">
+
+  <!-- ── Search bar ── -->
+  <div class="geo-location-bar">
+    <div class="geo-location-bar__inner">
+      <div class="geo-location-bar__logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--color-primary)">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a15 15 0 0 0 0 20 15 15 0 0 0 0-20z"/>
+          <path d="M2 12h20"/>
+        </svg>
+      </div>
+      <div class="geo-location-bar__input-group">
+        <input type="text" class="geo-location-bar__input" id="geoAddress"
+          placeholder="Busca un polígono industrial, calle o municipio de Aragón…"
+          value="Polígono Industrial La Paz, Teruel">
+      </div>
+      <button class="geo-location-bar__btn" id="btnGeoAnalyze">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        Buscar
+      </button>
+    </div>
+    <div class="geo-location-bar__results" id="geoSearchResults"></div>
+  </div>
+
+  <!-- ── Main area ── -->
+  <div class="geo-main">
+
+    <!-- Map -->
+    <div class="geo-viewer" id="geoViewer">
+      <div id="mapContainer"></div>
+
+      <!-- Analysis loading overlay -->
+      <div class="geo-viewer__loading" id="geoLoading" style="display:none">
+        <div class="geo-viewer__loading-spinner"></div>
+        <div class="geo-viewer__loading-text">Analizando edificio…</div>
+      </div>
+
+      <!-- Map hint bar -->
+      <div class="geo-map-hint" id="mapHint">
+        Haz clic en un edificio para seleccionarlo
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="geo-sidebar">
+
+      <!-- Building selection -->
+      <div class="geo-sidebar__section">
+        <h2 class="geo-sidebar__section-title">Edificio seleccionado</h2>
+        <div id="buildingSelectInfo"></div>
+        <button id="btnAnalyze" class="geo-analyze-btn" style="display:none">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          Analizar edificio
+        </button>
+      </div>
+
+      <!-- Analysis results (hidden until analyze is clicked) -->
+      <div id="geoResults" style="display:none">
+        <div class="geo-sidebar__section" style="margin-bottom:0">
+          <h2 class="geo-sidebar__section-title">Análisis solar</h2>
+        </div>
+
+        <div class="geo-sidebar__card geo-sidebar__card--location">
+          <h3>Ubicación</h3>
+          <p class="geo-sidebar__value geo-sidebar__value--sm" id="geoLocationName">—</p>
+          <p class="geo-sidebar__sub" id="geoLocationCoords">—</p>
+        </div>
+
+        <div class="geo-sidebar__cards-grid">
+          <div class="geo-sidebar__card">
+            <h3>Superficie útil</h3>
+            <p class="geo-sidebar__value" id="geoOptimalArea">— m²</p>
+            <p class="geo-sidebar__sub">para paneles solares</p>
+          </div>
+          <div class="geo-sidebar__card">
+            <h3>Horas de sol</h3>
+            <p class="geo-sidebar__value" id="geoSunHours">— h/día</p>
+            <p class="geo-sidebar__sub">media anual</p>
+          </div>
+          <div class="geo-sidebar__card">
+            <h3>Sombra proyectada</h3>
+            <p class="geo-sidebar__value" id="geoShadowPct">— %</p>
+            <p class="geo-sidebar__sub">de la cubierta</p>
+          </div>
+          <div class="geo-sidebar__card">
+            <h3>Potencia estimada</h3>
+            <p class="geo-sidebar__value" id="geoPeakPower">— kWp</p>
+            <p class="geo-sidebar__sub">instalación recomendada</p>
+          </div>
+        </div>
+
+        <div class="geo-sidebar__card">
+          <h3>Irradiación mensual (kWh/m²)</h3>
+          <canvas id="chartGeoIrradiance"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /geo-main -->
+</div><!-- /geo-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WPeM=" crossorigin=""></script>
+<script src="/static/js/pages/geo_map.js"></script>
+{% endblock %}

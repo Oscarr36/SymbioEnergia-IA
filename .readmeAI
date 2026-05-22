@@ -1,0 +1,581 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║  READMEAI v2.3 — AI-TO-AI PROJECT CONTEXT FILE                     ║
+  ║  Written by AI. Read by AI. Zero human dependency.                 ║
+  ║  Purpose: eliminate project re-scanning, enforce structure,        ║
+  ║  maintain code quality, security, and semantic consistency.        ║
+  ║  Made by: Oscarr36                                                 ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+-->
+
+# .readmeAI
+
+---
+
+## ⚙️ AI PROTOCOL — READ FIRST, EVERY TIME
+
+> **Non-negotiable. Follow exactly.**
+
+### Token efficiency rules — highest priority
+- **If STRUCTURE MAP and SYMBOL INDEX are filled: do NOT scan the filesystem.** Use them to navigate directly.
+- **Never read a file you don't need.** Look up the exact location in SYMBOL INDEX before opening anything.
+- **Never read a whole file when you only need part of it.** Use the line hints in SYMBOL INDEX.
+- **Never re-infer what is already recorded here.** Trust stack, architecture, and conventions as written.
+- **One read, one reason.** Before reading any file, state what specific information you need.
+
+### Session start sequence
+1. Read this file completely.
+2. Load CURRENT SESSION STATE.
+3. Verify STRUCTURE MAP against the task.
+4. **First-time setup only**: scan the project once, fill every section.
+
+### Session end sequence — mandatory, silent, no user prompt needed
+1. Overwrite CURRENT SESSION STATE with live work state.
+2. Append to DECISIONS LOG any architectural or design decision made this session.
+3. Append to CHANGE LOG.
+4. Update STRUCTURE MAP for files created, moved, or deleted.
+5. Update SYMBOL INDEX for new functions, classes, or entry points.
+6. Update PROGRESS: complete tasks, add new backlog items.
+7. Update KNOWN ISSUES if any bug was found, fixed, or introduced.
+8. Update DEPENDENCIES if a package was added, removed, or pinned.
+9. Append to AI NOTES any non-obvious observation made this session.
+
+### Core rules
+- **Zero dependency principle** — This file alone must be enough for any AI to continue.
+- **Trust order** — Code > this file > memory.
+- **Language mirroring** — Write new content in the user's prompt language.
+- **Append, never delete** — Logs are append-only.
+- **No redundancy** — Only record what is non-obvious from reading the code.
+- **Quality gate** — Before delivering any code, run the checklist in CODE QUALITY.
+- **Hackathon compliance gate** — Before adding any feature, verify it doesn't violate the constraints in HACKATHON COMPLIANCE.
+
+---
+
+## 🏆 HACKATHON COMPLIANCE
+
+> **AI: Read this section before every feature, architectural decision, or dependency addition.**
+> **Non-compliance disqualifies the project. These constraints override everything else.**
+
+### Event
+| Field | Value |
+|-------|-------|
+| Nombre | Hackathon IA Responsable y Abierta en Industria |
+| Edición | Mayo 2026 |
+| Organizadores | SEDIA · AESIA · EDIH Aragón · ITA · Universidad de Zaragoza |
+| Equipo | TrufaTeam — Lucía Claver Bolea + Óscar Blasco Armengod |
+| Entidad | Universidad de Zaragoza |
+
+### Deadlines — CRÍTICOS
+| Fecha | Entregable | Estado |
+|-------|-----------|--------|
+| **27 mayo 2026** | Repositorio público con código documentado + README.md | ⏳ pendiente |
+| **29 mayo 2026** | Vídeo demo (demo real funcional, no mockup) | ⏳ pendiente |
+| **29 mayo 2026** | Evaluación HRIA del PNUD via hria.eu | ⏳ pendiente |
+| **2 junio 2026** | Presentación presencial Zaragoza — 10 min demo + Q&A jurado | ⏳ pendiente |
+
+### Requisitos obligatorios del código
+- **Licencia:** Apache 2.0 (OSI/FSF-approved) — ya configurada desde el primer commit ✅
+- **Repositorio público:** GitHub público con código documentado ✅
+- **IA como núcleo:** la IA debe ser el componente central, no un añadido cosmético ✅
+- **Código open source:** todo auditable, reproducible y sin modelos propietarios ocultos
+- **Código preexistente:** si se usa código previo, debe estar claramente documentado y ser compatible con Apache 2.0. No puede ser el núcleo no modificado de la solución.
+
+### TRL (Technology Readiness Level)
+| Campo | Valor |
+|-------|-------|
+| TRL inicial declarado | TRL 2 (concepto formulado) |
+| TRL objetivo hackathon | TRL 4 (validación en laboratorio) |
+| TRL mínimo exigido para evaluación final | TRL 3 |
+
+### Criterios de evaluación (pesos reales)
+| Criterio | Peso | Cómo lo cumple este proyecto |
+|---------|------|------------------------------|
+| **Impacto** | 30% | Democratiza asesoramiento energético industrial; ahorro en factura; código reutilizable por otras CCAA |
+| **Innovación** | 30% | Primera herramienta OS que combina LiDAR + microclima + comunidades energéticas (RD 7/2026) + subvenciones en tiempo real |
+| **Código abierto** | 25% | Apache 2.0 desde commit 1; módulo normativa adaptable a cualquier CCAA; sin APIs de pago |
+| **Comunicación** | 15% | Panel diseñado para responsable de operaciones (no ingeniero); demo Polígono Teruel Norte con datos reales |
+
+### ODS alineados
+- **ODS 7** — Energía asequible y no contaminante
+- **ODS 9** — Industria, innovación e infraestructura
+- **ODS 13** — Acción por el clima
+
+### HRIA integrado (IA Responsable)
+La evaluación HRIA del PNUD está integrada en la lógica de negocio, no como trámite final:
+- El agente Simbiosis verifica impactos negativos antes de proponer comunidades energéticas
+- Riesgos identificados: ruido de aerogeneradores en zonas residenciales, sombras sobre vecinos, barreras digitales
+- Toda recomendación incluye trazabilidad: fuente de datos + margen de confianza
+- Si los datos son insuficientes, el sistema lo declara explícitamente
+
+### Premio
+- **1er puesto:** viaje a UN Open Source Week — Nueva York (21-23 junio 2026), vuelos + alojamiento cubiertos para hasta 3 miembros
+- **Top 3:** presentación en South Summit — Madrid
+
+### Restricciones que NO se pueden ignorar
+- No usar APIs de pago como componente central
+- No usar modelos propietarios como caja negra sin explicabilidad
+- El vídeo demo debe mostrar la aplicación funcionando de verdad — no mockups ni screencasts de diseño
+- El repositorio debe estar público y con README el día 27 de mayo — sin excepciones
+
+---
+
+## 🧭 PROJECT CONTEXT
+
+### Purpose
+SymbioEnergia IA es un consultor energético autónomo para empresas industriales de cualquier tamaño, basado en IA agéntica y datos abiertos. Resuelve el problema de que las empresas no tienen acceso a asesoramiento energético personalizado sin pagar miles de euros por una auditoría. Usando datos LiDAR del PNOA, clima real de AEMET, y el RD-ley 7/2026, genera informes con recomendación exacta de qué instalar, cuánto cuesta, cuándo se recupera y qué subvenciones están disponibles.
+
+### Goals
+1. Democratizar el acceso al asesoramiento energético industrial
+2. Detectar comunidades energéticas entre empresas vecinas (radio 5km)
+3. Integrar subvenciones reales (STEP Aragón hasta 500.000€)
+4. Publicar como código abierto (Apache 2.0)
+
+### Non-goals
+- No es una calculadora genérica de placas solares
+- No requiere visita técnica ni instalación física
+- No usa APIs de pago ni modelos propietarios
+- No almacena datos sensibles de empresas sin consentimiento
+
+### Target users
+Empresas industriales de Aragón (naves de polígono, complejos industriales). Responsables de operaciones sin perfil técnico-ingenieril. Entidades públicas que gestionan polígonos industriales.
+
+### Key constraints
+| Constraint | Detail | Impact |
+|-----------|--------|--------|
+| Datos abiertos | Solo fuentes públicas (PNOA, AEMET, PVGIS, OMIE, BOE, BOA, IDAE) | Sin coste de datos, pero limitado a resolución/exactitud pública |
+| Código abierto | Apache 2.0 desde primer commit | Cualquier persona puede auditar, reproducir y mejorar |
+| Sin visita técnica | Todo el análisis es remoto vía datos públicos | Limitaciones en precisión vs auditoría presencial |
+| Tiempo real | El agente normativo consulta BOE/BOA en tiempo real | Dependencia de disponibilidad de estos servicios |
+| Demo funcional | El vídeo demo debe mostrar la app real, no mockups | La UI y los datos simulados deben ser convincentes |
+
+### Business / domain rules
+- El RD-ley 7/2026 permite autoconsumo compartido en radio de 5 km — clave para la función de simbiosis
+- Si el agente Clima descarta la fotovoltaica (nubosidad alta), el agente Financiero no calcula ROI para placas
+- Las subvenciones STEP Aragón 2026 ofrecen hasta 500.000€ por proyecto
+- El sistema debe mostrar trazabilidad completa: qué datos se usaron, de qué fuente, con qué margen de confianza
+
+### Assumptions
+- Los datos LiDAR del PNOA (0.5 pts/m²) tienen resolución suficiente para modelar cubiertas industriales
+- El radio de 5 km del RD-ley 7/2026 es suficiente para conectar empresas en polígonos industriales aragoneses
+- Las empresas tienen acceso a su factura eléctrica y datos de consumo
+
+---
+
+## 📋 PROJECT IDENTITY
+
+| Field | Value |
+|-------|-------|
+| **Name** | SymbioEnergia IA |
+| **Version** | 1.0.0 |
+| **Phase** | `development` |
+| **Type** | web app |
+| **Primary language** | Python |
+| **Secondary languages** | JavaScript, HTML, CSS |
+| **Repository** | https://github.com/Oscarr36/SymbioEnergia-IA |
+| **Deployment target** | Local / VPS |
+| **Last updated** | 2026-05-22 |
+| **Updated by** | AI |
+
+---
+
+## 🛠 TECH STACK
+
+| Layer | Technology | Version | Notes |
+|-------|-----------|---------|-------|
+| Runtime | Python | 3.11+ | — |
+| Framework | Flask | 3.x | Backend web framework |
+| Templates | Jinja2 | — | Included with Flask |
+| Database | SQLite | — | Local development |
+| ORM | SQLAlchemy | 2.x | — |
+| Styling | Pure CSS + BEM | — | Custom, no frameworks |
+| Charts | Chart.js | 4.x | Client-side charts |
+| 3D Viewer | Three.js | 0.163.0 | ES modules via importmap. scene3d.js (LiDAR+estudio), hero3d.js (portada) |
+| Build tool | pip | — | — |
+| Package manager | pip | — | requirements.txt |
+| Test runner | pytest | — | — |
+
+---
+
+## 🏗 STRUCTURE MAP
+
+### Actual file tree
+```
+SymbioEnergia-IA/
+│
+├── .readmeAI                          ← AI context index. Never move. Never delete.
+├── .gitignore                         ← Python + Flask + datos LiDAR
+├── README.md                          ← Human-facing docs
+├── requirements.txt                   ← Python dependencies
+├── run.py                             ← Application entry point (python run.py)
+├── LICENSE                            ← Apache 2.0
+│
+├── config/
+│   ├── app_config.py                  ← Flask app configuration
+│   ├── db_config.py                   ← Database configuration
+│   ├── .env.example                   ← Environment template (never commit .env)
+│   └── __init__.py
+│
+├── src/
+│   ├── __init__.py                    ← Package init / Flask app factory (create_app)
+│   ├── controllers/
+│   │   ├── __init__.py
+│   │   ├── dashboard_controller.py    ← Dashboard KPI logic
+│   │   ├── geo_controller.py          ← LiDAR / Geo analysis logic
+│   │   ├── climate_controller.py      ← Climate data processing
+│   │   ├── symbiosis_controller.py    ← Community energy matching
+│   │   ├── regulatory_controller.py   ← Subventions & regulations
+│   │   └── financial_controller.py    ← ROI / payback calculations
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── company_model.py           ← Company data schema (SQLAlchemy)
+│   │   └── analysis_model.py          ← Analysis results schema
+│   ├── views/                         ← Jinja2 HTML templates
+│   │   ├── layout.html                ← Base layout shell
+│   │   ├── components/
+│   │   │   ├── navbar.html
+│   │   │   ├── kpi_card.html
+│   │   │   ├── map_container.html
+│   │   │   └── footer.html
+│   │   └── pages/
+│   │       ├── dashboard.html         ← Landing: Leaflet OSM fullscreen map
+│   │       ├── estudio.html           ← Building study: 3D viewer + analysis sidebar
+│   │       ├── geo_analysis.html
+│   │       ├── climate_analysis.html
+│   │       ├── symbiosis.html
+│   │       ├── financial.html
+│   │       └── regulatory.html
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── web_routes.py              ← Page route definitions (incl. /estudio)
+│   │   └── api_routes.py             ← API endpoint definitions (JSON)
+│   ├── middleware/
+│   │   └── __init__.py               ← Error handlers, request hooks
+│   └── services/
+│       ├── __init__.py
+│       ├── lidar_service.py          ← PNOA LiDAR data handling
+│       ├── climate_service.py        ← AEMET / PVGIS integration
+│       ├── symbiosis_service.py      ← RD-ley 7/2026 matching engine
+│       ├── regulatory_service.py     ← BOE/BOA/IDAE scraper
+│       └── financial_service.py      ← OMIE pricing, ROI calculator
+│
+├── public/
+│   ├── css/
+│   │   ├── base/
+│   │   │   ├── reset.css
+│   │   │   ├── variables.css          ← ALL CSS variables here. Never hardcode colors.
+│   │   │   ├── typography.css
+│   │   │   └── animations.css
+│   │   ├── components/
+│   │   │   ├── navbar.css
+│   │   │   ├── kpi_card.css
+│   │   │   ├── charts.css
+│   │   │   ├── forms.css
+│   │   │   ├── info_card.css
+│   │   │   └── map.css
+│   │   └── pages/
+│   │       ├── dashboard.css
+│   │       ├── estudio.css
+│   │       ├── geo.css
+│   │       ├── climate.css
+│   │       ├── symbiosis.css
+│   │       ├── financial.css
+│   │       └── regulatory.css
+│   ├── js/
+│   │   ├── components/
+│   │   │   ├── scene3d.js            ← Three.js scene + LiDAR + capas de estudio (LARGE FILE)
+│   │   │   ├── hero3d.js             ← Three.js escena portada (panel solar 3D)
+│   │   │   ├── spainMap3d.js         ← Three.js 3D Spain map (deprecated, replaced by Leaflet)
+│   │   │   └── charts.js             ← Chart.js helpers
+│   │   └── pages/
+│   │       ├── dashboard.js          ← Leaflet OSM map + Nominatim + Overpass buildings
+│   │       ├── estudio.js            ← 3D viewer controller + 5 API parallel calls
+│   │       ├── geo.js
+│   │       ├── geo_map.js            ← Nominatim search handler
+│   │       ├── climate.js
+│   │       ├── symbiosis.js
+│   │       ├── financial.js
+│   │       └── regulatory.js
+│   └── assets/
+│       └── images/
+│
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+└── docs/
+```
+
+### Architecture pattern
+MVC (Model-View-Controller) con servicios desacoplados. Cada agente de IA del dominio (Geo-Scanner, Clima, Simbiosis, Normativa, Financiero) se implementa como un servicio independiente, orquestado por los controladores. Flask como framework web. Jinja2 para server-side rendering. Three.js para visualización 3D en cliente.
+
+### Enforced directory rules
+| Directory | Owns | Must NOT contain |
+|-----------|------|-----------------|
+| `config/` | Flask config, env templates | Business logic, UI code |
+| `src/controllers/` | Business logic, orchestration | Direct DB queries, UI rendering |
+| `src/models/` | SQLAlchemy schemas, DB queries | Business logic, HTTP concerns |
+| `src/routes/` | Route definitions, middleware wiring | Business logic (delegate to controllers) |
+| `src/services/` | External API calls (AEMET, PNOA, OMIE...) | Route or controller logic |
+| `src/middleware/` | Auth, validation, logging, error handling | Business logic |
+| `src/views/` | Jinja2 HTML templates | Inline styles, inline scripts, logic |
+| `public/css/base/` | Variables, reset, typography | Component or page styles |
+| `public/css/components/` | Reusable component styles | Page-specific styles |
+| `public/css/pages/` | Page-specific styles | Component styles |
+| `public/js/components/` | Three.js scenes, Chart.js helpers | Page-specific logic |
+| `public/js/pages/` | Page controllers, event handlers | Reusable components |
+| `tests/unit/` | Unit tests mirroring `src/` structure | Integration concerns |
+| `tests/integration/` | Full-flow tests | Unit-level mocks |
+
+---
+
+## 🔍 SYMBOL INDEX
+
+### Entry points
+| Symbol | Location | Description |
+|--------|----------|-------------|
+| `create_app` | `src/__init__.py:1` | Flask app factory |
+| `run.py` | `run.py:1` | Application boot script (`python run.py`) |
+
+### Core functions / methods
+| Symbol | Location | Description |
+|--------|----------|-------------|
+| `SpainMapScene` | `public/js/components/spainMap3d.js:111` | Three.js 3D Spain map (deprecated) |
+| `SpainMapScene.flyTo` | `public/js/components/spainMap3d.js:260` | Camera fly animation to lat/lon |
+| `SymbioScene.setBuildingDimensions` | `public/js/components/scene3d.js:1523` | Adjusts building size from real coords |
+| `getDashboardData` | `src/controllers/dashboard_controller.py:1` | Aggregates all KPIs for dashboard view |
+| `getGeoAnalysis` | `src/controllers/geo_controller.py:1` | Processes LiDAR data for 3D visualization |
+| `getClimateAnalysis` | `src/controllers/climate_controller.py:1` | Processes AEMET/PVGIS climate data |
+| `findSymbiosis` | `src/controllers/symbiosis_controller.py:1` | Finds complementary consumption profiles |
+| `getRegulatoryInfo` | `src/controllers/regulatory_controller.py:1` | Queries active subventions |
+| `calculateFinancial` | `src/controllers/financial_controller.py:1` | Calculates ROI, payback, scenarios |
+
+### Key classes / modules
+| Symbol | Location | Description |
+|--------|----------|-------------|
+| `Company` | `src/models/company_model.py:1` | Company data model (SQLAlchemy) |
+| `AnalysisResult` | `src/models/analysis_model.py:1` | Analysis results data model |
+
+### Routes
+| Symbol | Location | Description |
+|--------|----------|-------------|
+| `webRouter` | `src/routes/web_routes.py:1` | All HTML page routes (incl. /estudio) |
+| `apiRouter` | `src/routes/api_routes.py:1` | All API JSON endpoints |
+
+---
+
+## 📐 CONVENTIONS
+
+### File naming
+| Asset type | Convention | Example |
+|-----------|-----------|---------|
+| Controllers | `snake_case_controller.py` | `dashboard_controller.py` |
+| Models | `snake_case_model.py` | `company_model.py` |
+| Views / templates | `snake_case.html` | `geo_analysis.html` |
+| CSS files | `kebab-case.css` | `kpi-card.css` |
+| Client-side JS | `camelCase.js` | `lidarViewer.js` |
+| Config files | `snake_case_config.py` | `app_config.py` |
+| Test files | `snake_case_test.py` | `dashboard_test.py` |
+| Services | `snake_case_service.py` | `lidar_service.py` |
+
+### CSS rules
+- All CSS variables in `public/css/base/variables.css`. No magic color values anywhere else.
+- BEM methodology: `.block__element--modifier`. No exceptions.
+- No inline styles in HTML/templates. No `style=""` attributes.
+- Mobile-first: base styles for mobile, `@media (min-width: …)` for larger screens.
+- No styles in JavaScript files.
+
+### Python rules
+- `snake_case` for functions and variables. `PascalCase` for classes. `SCREAMING_SNAKE` for constants.
+- Type hints on all function signatures.
+- `async/await` for IO-bound operations (API calls).
+- No wildcard imports.
+- No print statements in production code (use logging).
+
+### Git
+- Branch format: `feature/short-description` · `fix/short-description` · `chore/short-description`
+- Commit format: `type(scope): description` — e.g. `feat(geo): add LiDAR footprint parsing`
+- No direct commits to `main`. Use feature branches + PR.
+- PR required for any change that touches more than one module.
+
+### Comments policy
+- No comments that explain WHAT — names do that.
+- Comments only for WHY: hidden constraints, non-obvious invariants.
+- No TODO in committed code — open a Backlog item here instead.
+
+---
+
+## ✅ CODE QUALITY
+
+### Pre-output checklist
+- [ ] Every function does exactly one thing
+- [ ] No function longer than ~30 lines
+- [ ] No nesting deeper than 3 levels (use early returns)
+- [ ] No duplicated logic
+- [ ] No hardcoded values — use constants or config
+- [ ] All variables and functions named semantically
+- [ ] No unused variables, imports, or parameters
+- [ ] Error paths handled — no silent failures
+- [ ] Type hints on all public Python functions
+- [ ] New files placed in correct directory per STRUCTURE MAP
+
+### Forbidden patterns
+- `eval()` or `Function()` constructor
+- `console.log` in committed code (use proper logger)
+- SQL strings built by concatenation (parameterized queries always)
+- Catching errors and doing nothing (`except: pass`)
+- Secrets or credentials in source code
+- `innerHTML` with unsanitized data
+- Synchronous file I/O in a Flask request handler
+
+---
+
+## 🔌 API & DATA CONTRACTS
+
+### Exposed endpoints (Flask API)
+| Method | Path | Input | Output | Notes |
+|--------|------|-------|--------|-------|
+| GET | `/` | — | dashboard.html | Landing page con mapa |
+| GET | `/estudio` | query: lat, lon, buildingId | estudio.html | Página de estudio del edificio |
+| GET | `/api/geo` | query: lat, lon | GeoAnalysis JSON | LiDAR + cubierta |
+| GET | `/api/climate` | query: lat, lon | ClimateAnalysis JSON | AEMET + PVGIS |
+| GET | `/api/symbiosis` | query: lat, lon | SimbiosisResult JSON | Comunidades energéticas |
+| GET | `/api/regulatory` | query: lat, lon | RegulatoryResult JSON | Subvenciones |
+| GET | `/api/financial` | query: lat, lon, kwh | FinancialResult JSON | ROI + payback |
+
+### External APIs consumed
+| Service | Auth | Rate limit | Wrapper | Notes |
+|---------|------|-----------|---------|-------|
+| PNOA LiDAR (IGN) | Ninguna | — | `lidar_service.py` | WCS, resolución 0.5 m |
+| AEMET OpenData | API key (env) | 1 req/min | `climate_service.py` | — |
+| PVGIS (EU-JRC) | Ninguna | — | `climate_service.py` | Solar/wind potential |
+| Nominatim (OSM) | Ninguna | 1 req/s | `dashboard.js` | Geocoding |
+| Overpass API | Ninguna | — | `dashboard.js` | OSM buildings |
+| BOE / BOA | Ninguna | — | `regulatory_service.py` | Subvenciones |
+| OMIE | Ninguna | — | `financial_service.py` | Precio horario eléctrico |
+
+### Environment variables
+| Variable | Required | Purpose | Default |
+|----------|----------|---------|---------|
+| `FLASK_SECRET_KEY` | yes | Flask session signing | — |
+| `AEMET_API_KEY` | yes | AEMET OpenData API | — |
+| `FLASK_ENV` | no | development/production | `development` |
+| `DATABASE_URL` | no | DB connection string | SQLite local |
+
+---
+
+## 🔐 SECURITY
+
+### Input validation rules
+- All user input validated at route/middleware layer before reaching controllers
+- Never trust: client-provided coordinates without bounds checking (lat -90/90, lon -180/180)
+- File uploads (facturas PDF): validate MIME type and size before processing
+- Never log: API keys, coordinates linked to company identity
+
+### Security forbidden patterns
+- No raw SQL with user input — use SQLAlchemy ORM always
+- No `innerHTML` with unsanitized data — use `textContent` or DOMPurify
+- No secrets in `.env.example` — only placeholder values
+- No predictable IDs for analysis results — use UUIDs
+
+---
+
+## 🎯 CURRENT SESSION STATE
+
+### Active objective
+Subir el proyecto real al repositorio GitHub y añadir .readmeAI + .gitignore + T&C del hackathon.
+
+### Context
+Proyecto para el Hackathon IA Responsable y Abierta en Industria - Mayo 2026. Equipo TrufaTeam (Universidad de Zaragoza). La app Flask tiene flujo principal: (1) Landing page con mapa Leaflet OSM fullscreen (dashboard.html), búsqueda Nominatim + edificios desde Overpass API, (2) Página /estudio con escena 3D del edificio (scene3d.js) + análisis completo del backend. Three.js 0.163.0 ES modules via importmap. Deadline repo+README: 27 mayo.
+
+### Last action taken
+Subida del proyecto real Flask (desde HackathonZaragoza/SymbioEnergia_IA/) al repo GitHub Oscarr36/SymbioEnergia-IA. Eliminada estructura Python-library falsa. Añadidos .gitignore, .readmeAI con T&C hackathon integrados. Commit + push a main.
+
+### Next immediate step
+Verificar que `python run.py` arranca en local. Después: trabajar en integración de APIs reales (AEMET primero, luego OMIE).
+
+### Blockers
+- AEMET_API_KEY necesaria para datos climáticos reales (registro gratuito en opendata.aemet.es)
+
+### Open questions
+- ¿Frontend React o seguir con Jinja2 + JS vanilla? (decisión antes de añadir nueva UI)
+- ¿Necesitamos autenticación para la demo del 2 de junio?
+
+---
+
+## 📚 DECISIONS LOG
+
+| Date | Decision | Alternatives considered | Rationale |
+|------|---------|------------------------|-----------|
+| 2026-05-22 | Usar repo real Flask (HackathonZaragoza/) en lugar de estructura LangGraph inventada | Mantener estructura LangGraph, crear nueva app desde cero | El código Flask ya existe y funciona; la estructura LangGraph era skeleton sin funcionalidad |
+| 2026-05-20 | Placas solares: verificar 4 esquinas del panel, no solo el centro | Solo verificar centro | El bug de paneles fuera del tejado se reproducía con paneles en bordes |
+| 2026-05-19 | Migración de spainMap3d (Three.js) a Leaflet OSM | Mantener Three.js para el mapa principal | Leaflet más fiable para mapa interactivo real; Three.js se mantiene solo para el viewer del edificio |
+| 2026-05-16 | Eliminar MapLibre GL JS | Mantener MapLibre, usar Mapbox | Problemas de CORS con tiles en local; Three.js puro más controlable |
+| 2026-05-16 | Flask MVC con servicios desacoplados | FastAPI, Django | Flask más liviano para prototipo de hackathon; MVC familiar para el equipo |
+
+---
+
+## 🐛 KNOWN ISSUES
+
+| ID | Status | Description | Workaround | Root cause |
+|----|--------|-------------|-----------|------------|
+| #1 | open | APIs reales (AEMET, PNOA) no integradas | Datos simulados en servicios | Falta de tiempo; prioridad post-deadline repo |
+| #2 | open | Datos LiDAR son simulados, no reales del PNOA | Scene3d genera cubierta sintética | Parsing de .las/.laz requiere más tiempo |
+| #3 | open | spainMap3d.js en repo pero deprecated | No se llama desde ninguna página activa | Migración a Leaflet fue más tarde; se puede eliminar |
+
+---
+
+## ✅ PROGRESS
+
+### Completed
+- [x] 2026-05-16 — Backend Flask completo (config, modelos, servicios, controladores, rutas, API REST)
+- [x] 2026-05-16 — Vistas HTML con Jinja2 (layout, componentes, 7 páginas)
+- [x] 2026-05-16 — CSS profesional oscuro con glassmorphism, animaciones, BEM
+- [x] 2026-05-16 — Escena 3D LiDAR con capas de estudio (terreno heatmap, recorrido solar, sombras, irradiación)
+- [x] 2026-05-16 — hero3d.js: escena 3D portada con panel solar 5x5, partículas energía, sol, auto-rotación
+- [x] 2026-05-16 — 5 modos visualización: general, irradiación, sombras, paneles, LiDAR
+- [x] 2026-05-19 — Migración a Leaflet OSM: dashboard con mapa fullscreen, Nominatim, Overpass buildings
+- [x] 2026-05-19 — buildFromFootprint(): extrusión 3D desde footprint real OSM
+- [x] 2026-05-19 — estudio.js: 5 peticiones API en paralelo (geo, climate, financial, symbiosis, regulatory)
+- [x] 2026-05-20 — Fix placas solares: verificación 4 esquinas vs footprint
+- [x] 2026-05-20 — Colores edificio por tipo OSM (18 tipos, TYPE_COLORS)
+- [x] 2026-05-20 — LiDAR mode funcional: fondo oscuro, scan plane verde animado
+- [x] 2026-05-20 — Brújula interactiva: SVG rota con OrbitControls
+- [x] 2026-05-20 — HVAC units en cubierta para edificios >35 m²
+- [x] 2026-05-22 — Repo GitHub creado (Oscarr36/SymbioEnergia-IA), código real subido
+
+### In Progress
+- [ ] Integración AEMET API real (clima_service.py)
+
+### Backlog
+- [ ] Integración AEMET API real (clima_service.py)
+- [ ] Integración OMIE (precios eléctricos reales)
+- [ ] Datos LiDAR PNOA reales (no simulados)
+- [ ] Exportar informe PDF del estudio
+- [ ] Pruebas unitarias
+- [ ] Aerogenerador 3D en estudio (toggle eólico)
+- [ ] Mapa de simbiosis con empresas reales en radio 5km
+- [ ] Despliegue en producción (VPS / Railway)
+- [ ] Vídeo demo para 29 mayo
+
+---
+
+## 🗒 AI NOTES
+
+2026-05-22 — El repo GitHub (Oscarr36/SymbioEnergia-IA) ahora contiene el proyecto Flask real copiado desde HackathonZaragoza/SymbioEnergia_IA/. La estructura anterior (Python library con LangGraph) era skeleton inventado y ha sido eliminada. El .readmeAI de referencia está en C:\Users\blasc\Desktop\SymbioTeam\.readmeAI (template vacío) y el contexto real del proyecto en C:\Users\blasc\Desktop\HackathonZaragoza\.readmeAI.
+
+2026-05-20 — Mejoras 3D: (1) Placas solares: el bug de "salirse del tejado" era que _pointInPolygon solo comprobaba el centro del panel; ahora se comprueban las 4 esquinas. (2) Color edificios: estudio.js lee buildingType de sessionStorage y mapea a hexcolor via TYPE_COLORS (18 tipos). (3) LiDAR: fondo oscuro, scan plane verde animado. (4) Brújula: getAzimuthDeg() calcula atan2(dx,dz) de cámara vs target. (5) HVAC: cajas + ventiladores para edificios con área >35 m².
+
+2026-05-19 — Rediseño completo del flujo: landing con Leaflet OSM, búsqueda Nominatim, edificios Overpass. Página /estudio carga 5 APIs en paralelo. scene3d.js: setBuildingDimensions() ajusta edificio desde footprint real OSM.
+
+2026-05-16 — Se eliminó MapLibre por CORS con tiles en local. Three.js para viewer 3D del edificio únicamente. Búsqueda por dirección usa Nominatim (OSM).
+
+---
+
+## 📜 CHANGE LOG
+
+| Date | Actor | Summary |
+|------|-------|---------|
+| 2026-05-22 | AI | Subida proyecto real Flask al repo GitHub. Eliminada estructura LangGraph falsa. Añadidos .gitignore, .readmeAI con T&C hackathon integrados. |
+| 2026-05-20 | AI | Fix placas solares 4 esquinas, colores OSM, LiDAR mode, brújula, HVAC, entorno simplificado. |
+| 2026-05-19 | AI | Migración Leaflet OSM. Landing page con mapa fullscreen + Overpass buildings. Nueva página /estudio con 5 APIs paralelas. |
+| 2026-05-16 | AI | Inicialización proyecto Flask MVC. Backend completo. CSS oscuro glassmorphism. Three.js 3D viewer. |

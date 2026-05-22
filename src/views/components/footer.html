@@ -1,0 +1,66 @@
+<footer class="footer">
+  <div class="footer__container">
+    <div class="footer__brand">
+      <span class="footer__icon">&#9889;</span>
+      <span class="footer__title">SymbioEnergIA</span>
+    </div>
+    <p class="footer__text">
+      Hackathon IA Responsable y Abierta en Industria &middot; Mayo 2026
+    </p>
+    <p class="footer__team">TrufaTeam &middot; Universidad de Zaragoza &middot; EUPT (Teruel)</p>
+    <p class="footer__license">Apache 2.0 &mdash; Codigo abierto, auditable y reproducible</p>
+  </div>
+</footer>
+
+<style>
+.footer {
+  background: rgba(10, 14, 23, 0.9);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2xl) var(--space-xl);
+  text-align: center;
+}
+
+.footer__container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.footer__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.footer__icon {
+  font-size: 1.25rem;
+}
+
+.footer__title {
+  font-weight: 700;
+  font-size: 1rem;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer__text {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.footer__team {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.footer__license {
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+  opacity: 0.6;
+}
+</style>

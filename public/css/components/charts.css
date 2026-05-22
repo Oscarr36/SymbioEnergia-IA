@@ -1,0 +1,95 @@
+/* ── Chart section layout ──────────────────────────────── */
+.charts-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--space-xl) var(--space-2xl);
+}
+
+.charts-section__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-lg);
+}
+
+.charts-section__grid--3 { grid-template-columns: repeat(3, 1fr); }
+.charts-section__grid--full { grid-template-columns: 1fr; }
+
+/* ── Chart card ────────────────────────────────────────── */
+.chart-card {
+  position: relative;
+  background: linear-gradient(145deg, rgba(12, 18, 32, 0.95), rgba(8, 14, 24, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.09);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.chart-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.35), transparent);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.chart-card:hover {
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.04);
+  transform: translateY(-1px);
+}
+
+.chart-card:hover::before { opacity: 1; }
+.chart-card--full { grid-column: 1 / -1; }
+
+/* ── Chart card header ─────────────────────────────────── */
+.chart-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+
+.chart-card__title::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary-glow);
+}
+
+.chart-card canvas {
+  max-height: 220px;
+  width: 100% !important;
+}
+
+.chart-card__badge {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-primary);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+@media (max-width: 900px) {
+  .charts-section__grid,
+  .charts-section__grid--3 { grid-template-columns: 1fr; }
+}

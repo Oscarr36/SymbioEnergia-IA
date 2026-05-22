@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/pages/regulatory.css">
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h1 class="page-header__title">Normativa y Subvenciones</h1>
+  <p class="page-header__desc">El agente Normativa consulta en tiempo real BOE, BOA e IDAE. Filtra las ayudas que aplican a tu proyecto concreto, con requisitos y plazos.</p>
+</section>
+
+<section class="subventions" id="subventionsSection">
+  <h2 class="section__title">Subvenciones activas</h2>
+  <div class="subventions__grid" id="subventionsGrid"></div>
+</section>
+
+<section class="legislation">
+  <h2 class="section__title">Marco legal</h2>
+  <div class="legislation__card animate-fade-in-up" id="legislationCard"></div>
+</section>
+
+<section class="ods-section">
+  <h2 class="section__title">Impacto ODS</h2>
+  <div class="ods-grid">
+    <div class="ods-card animate-fade-in-up animate-delay-1">
+      <div class="ods-card__number">7</div>
+      <div class="ods-card__content">
+        <h3>Energia asequible y no contaminante</h3>
+        <p>Reduccion del consumo de fuentes no renovables mediante autoconsumo.</p>
+      </div>
+    </div>
+    <div class="ods-card animate-fade-in-up animate-delay-2">
+      <div class="ods-card__number">9</div>
+      <div class="ods-card__content">
+        <h3>Industria, innovacion e infraestructura</h3>
+        <p>Fomento de la innovacion industrial mediante IA y datos abiertos.</p>
+      </div>
+    </div>
+    <div class="ods-card animate-fade-in-up animate-delay-3">
+      <div class="ods-card__number">13</div>
+      <div class="ods-card__content">
+        <h3>Accion por el clima</h3>
+        <p>Reduccion de emisiones mediante transicion energetica industrial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/pages/regulatory.js"></script>
+{% endblock %}
