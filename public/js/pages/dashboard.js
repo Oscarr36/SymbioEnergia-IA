@@ -19,6 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
     maxZoom: 20
   }).addTo(map);
 
+  // Capa de límites provinciales desde GeoJSON
+  let provinceLayer = L.layerGroup().addTo(map);
+  fetch('/api/provinces-geojson')
+    .then(r => r.json())
+    .then(data => {
+      L.geoJSON(data, {
+        style: { color: '#7c3aed', weight: 1.5, fillOpacity: 0.05 },
+      }).addTo(provinceLayer);
+    })
+    .catch(() => {});
+
   // Marcador especial brillante en el centro inicial
   const marker = L.circleMarker([defaultLat, defaultLon], {
     color: '#00d4ff',

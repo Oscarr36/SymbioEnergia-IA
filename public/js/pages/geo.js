@@ -15,9 +15,17 @@ function fmt(val, decimals = 1) {
 
 function renderFooter(data) {
   const confClass = data.confidence_level?.startsWith('alta') ? 'alta' : 'media';
+  let extra = '';
+  if (data.location?.municipio) {
+    extra += `<span class="agent-badge agent-badge--source">📍 ${data.location.municipio}, ${data.location.provincia}</span>`;
+  }
+  if (data.province?.nombre) {
+    extra += `<span class="agent-badge agent-badge--accent">🗺️ ${data.province.nombre}</span>`;
+  }
   document.getElementById('data-footer').innerHTML = `
     <span class="agent-badge agent-badge--source">📡 ${data.data_source}</span>
     <span class="agent-badge agent-badge--${confClass}">Confianza: ${data.confidence_level}</span>
+    ${extra}
   `;
 }
 

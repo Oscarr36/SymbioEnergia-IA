@@ -4,7 +4,7 @@ from src.controllers import (
     symbiosis_controller, regulatory_controller, financial_controller,
     dashboard_controller
 )
-from src.controllers import weather_controller, building_summary_controller
+from src.controllers import weather_controller, building_summary_controller, llm_controller
 from src.services import geocoding_service
 
 api_bp = Blueprint('api', __name__)
@@ -80,3 +80,26 @@ def weather():
 @api_bp.route('/building-summary')
 def building_summary():
     return building_summary_controller.get_building_summary()
+
+@api_bp.route('/province')
+def province():
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    if lat is None or lon is None:
+        return jsonify({"error": "lat y lon requeridos"}), 400
+    return jsonify(geo_controller.get_province(lat, lon))
+
+@api_bp.route('/llm', methods=['POST'])
+def llm():
+    return llm_controller.ask_llm()
+
+@api_bp.route('/llm/analysis', methods=['POST'])
+def llm_analysis():
+    return llm_controller.ask_analysis()
+
+@api_bp.route('/provinces-geojson')
+def provinces_geojson():
+    from flask import send_from_directory
+    import os
+    geo_path = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'geo')
+    return send_from_directory(geo_path, 'spain-provinces.geojson', mimetype='application/geo+json')
