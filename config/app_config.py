@@ -9,3 +9,5 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     AEMET_API_KEY = os.getenv('AEMET_API_KEY', '')
     GOOGLE_GEOCODING_API_KEY = os.getenv('GOOGLE_GEOCODING_API_KEY', '')
+    GEOAPI_ES_KEY = os.getenv('GEOAPI_ES_KEY', '')
+    GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
