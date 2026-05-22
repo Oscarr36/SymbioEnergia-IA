@@ -1,0 +1,38 @@
+# Orquestación agéntica
+langgraph>=0.2.0
+langchain>=0.3.0
+langchain-anthropic>=0.3.0
+
+# LLM
+anthropic>=0.40.0
+
+# Datos geoespaciales
+laspy>=2.5.0          # lectura de ficheros LiDAR (.las / .laz)
+open3d>=0.18.0        # modelado 3D de nubes de puntos
+pyproj>=3.6.0         # transformaciones de coordenadas
+shapely>=2.0.0        # geometría vectorial
+requests>=2.31.0      # llamadas HTTP a APIs
+
+# Análisis numérico
+numpy>=1.26.0
+pandas>=2.1.0
+scipy>=1.11.0
+
+# Modelos de datos
+pydantic>=2.5.0
+
+# PDF y documentos
+pymupdf>=1.23.0       # extracción de facturas PDF
+reportlab>=4.0.0      # generación de informes PDF
+
+# Web / API
+fastapi>=0.109.0
+uvicorn>=0.27.0
+httpx>=0.26.0
+
+# Tests
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+
+# Dev
+python-dotenv>=1.0.0
