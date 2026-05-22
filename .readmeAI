@@ -480,7 +480,7 @@ SymbioEnergia-IA/
 App funcional con los 5 agentes operativos, diseño profesional aplicado y datos reales. Deadline demo: 29 mayo 2026.
 
 ### Contexto
-Todos los servicios implementados. Diseño migrado a sistema claro (Cabinet Grotesk + General Sans, paleta --bg/#f5f3ee). Google Geocoding API guardada en config/.env (server-side, rate limit 50/día). climate_service usa Open-Meteo ERA5 (fallback AEMET Aragón si la red bloquea). Próxima prioridad: scene3d.js (viewer 3D) y dashboard.js (integración navegación agentes desde el mapa).
+Todos los servicios implementados. Diseño warm-light aplicado a todos los CSS con paleta teal/coral. Leaflet cambiado a CartoDB Positron (tiles claros). scene3d.js funcional con modos (general, irradiacion, sombras, paneles, lidar). GROQ key configurada pero aún responde con fallback — pendiente debug.
 
 ### Último paso tomado
 Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TODOS los CSS (variables, navbar, dashboard, estudio, agent-page, kpi_card, forms, charts, map, geo, climate, symbiosis, financial, regulatory). Se eliminaron todos los colores hardcodeados del antiguo tema oscuro (#1FD27A, rgba(31,210,122,*), #0a0e1a, rgba(10,14,26,*)). Navbar/footer ahora claros. Leaflet cambiado a CartoDB Positron (tiles claros). 3D viewer background cambiado a #1a1a2e. Se añadieron nuevas variables: --bg-warm, --surface, --coral, --ink-muted, --leaf-light/mid, --coral-light/mid, --shadow-sm/lg.
@@ -519,8 +519,9 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 | ID | Estado | Descripción | Workaround | Causa raíz |
 |----|--------|-------------|-----------|------------|
 | #1 | closed | Servicios devolvían NotImplementedError | — | Todos implementados en sesión 2026-05-23 |
-| #2 | open | scene3d.js es un stub vacío | Página /estudio no renderiza 3D | Implementación Three.js pendiente |
+| #2 | closed | scene3d.js es un stub vacío | — | Implementado: SymbioScene con footprint OSM, modos, LiDAR |
 | #3 | open | Open-Meteo bloqueado en redes restrictivas | Fallback AEMET Aragón activo | Firewall/VPN bloquea archive-api.open-meteo.com |
+| #4 | open | GROQ key configurada pero responde con fallback | Validar `current_app.config['GROQ_API_KEY']` en llm_service.py | Posible error al leer config de Flask |
 
 ---
 
@@ -550,9 +551,6 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 - [ ] Verificar mapa Leaflet con Positron
 
 ### Backlog
-- [ ] scene3d.js — implementar Three.js viewer 3D con footprint OSM + modos (irradiación, sombras, paneles, lidar)
-- [ ] estudio.js — orquestar los 5 agentes desde /estudio con sidebar de resultados
-- [ ] dashboard.js — al clicar edificio en mapa, navegar a /geo?lat=X&lon=Y
 - [ ] Tests unitarios
 - [ ] Vídeo demo (deadline 29 mayo 2026)
 - [ ] Evaluación HRIA en hria.eu (deadline 29 mayo 2026)
