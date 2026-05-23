@@ -66,4 +66,4 @@ if __name__ == '__main__':
         f.write(result.stdout)
 
     size_kb = os.path.getsize(OUTPUT) // 1024
-    print(f"BD exportada → database/current.sql ({size_kb} KB)")
+    print(f"BD exportada -> database/current.sql ({size_kb} KB)")
