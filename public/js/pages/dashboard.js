@@ -40,6 +40,44 @@ document.addEventListener('DOMContentLoaded', () => {
     className: 'pulsing-marker'
   }).addTo(map).bindPopup('<b>Polígono Industrial Teruel Norte</b><br>Centro del área demo.').openPopup();
 
+  // Capa de empresas registradas en la red SymbioEnergia
+  const registeredLayer = L.layerGroup().addTo(map);
+
+  async function loadRegisteredCompanies() {
+    try {
+      const response = await fetch('/api/companies');
+      if (!response.ok) return;
+      const data = await response.json();
+      const companies = data.companies || [];
+      registeredLayer.clearLayers();
+      companies.forEach(company => {
+        if (company.lat == null || company.lon == null) return;
+        const sectorText = company.sector ? `<br><span style="color:var(--color-text-muted)">Sector: ${company.sector}</span>` : '';
+        L.circleMarker([company.lat, company.lon], {
+          color: '#f45d48',
+          fillColor: '#f45d48',
+          fillOpacity: 0.85,
+          radius: 10,
+          weight: 2.5,
+        })
+          .addTo(registeredLayer)
+          .bindPopup(
+            `<div class="building-popup">
+              <div class="building-popup__header">
+                <span class="building-popup__name">${company.name}</span>
+              </div>
+              <p style="margin:4px 0;font-size:0.85rem">
+                Red SymbioEnergia${sectorText}
+              </p>
+            </div>`
+          );
+      });
+    } catch (error) {
+      console.error('Error al cargar empresas registradas:', error);
+    }
+  }
+  loadRegisteredCompanies();
+
   // 2. Cargar KPIs del Dashboard
   async function loadDashboardKPIs() {
     try {

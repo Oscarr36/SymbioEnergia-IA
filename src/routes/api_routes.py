@@ -5,6 +5,7 @@ from src.controllers import (
     dashboard_controller
 )
 from src.controllers import weather_controller, building_summary_controller, llm_controller
+from src.controllers import company_controller
 from src.services import geocoding_service
 
 api_bp = Blueprint('api', __name__)
@@ -97,9 +98,76 @@ def llm():
 def llm_analysis():
     return llm_controller.ask_analysis()
 
+@api_bp.route('/llm/health', methods=['GET'])
+def llm_health():
+    """
+    GET /api/llm/health
+    Comprueba disponibilidad de proveedores LLM.
+    → { "ollama": bool, "groq": bool, "active": str }
+    """
+    import requests as req
+    from flask import current_app
+
+    # Comprobar Ollama
+    ollama_ok = False
+    try:
+        ollama_model = current_app.config.get("OLLAMA_MODEL", "llama3.2")
+        resp = req.post(
+            "http://localhost:11434/api/chat",
+            json={
+                "model": ollama_model,
+                "messages": [{"role": "user", "content": "ping"}],
+                "options": {"num_predict": 1},
+                "stream": False,
+            },
+            timeout=5,
+        )
+        ollama_ok = resp.status_code == 200
+    except Exception:
+        ollama_ok = False
+
+    # Comprobar GROQ (solo verifica que la API key esté configurada y el import funciona)
+    groq_ok = False
+    try:
+        groq_key = current_app.config.get("GROQ_API_KEY", "")
+        if groq_key:
+            from groq import Groq  # noqa: F401
+            groq_ok = True
+    except Exception:
+        groq_ok = False
+
+    from src.services import llm_service
+    active = llm_service.get_active_provider()
+
+    return jsonify({"ollama": ollama_ok, "groq": groq_ok, "active": active})
+
+
 @api_bp.route('/provinces-geojson')
 def provinces_geojson():
     from flask import send_from_directory
     import os
     geo_path = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'geo')
     return send_from_directory(geo_path, 'spain-provinces.geojson', mimetype='application/geo+json')
+
+
+# ---------------------------------------------------------------------------
+# Feature 3: Company registration endpoints
+# ---------------------------------------------------------------------------
+
+@api_bp.route('/companies', methods=['POST'])
+def create_company():
+    """
+    POST /api/companies
+    Registra una empresa en la red SymbioEnergia.
+    """
+    return company_controller.register_company()
+
+
+@api_bp.route('/companies', methods=['GET'])
+def list_companies():
+    """
+    GET /api/companies
+    Lista empresas registradas, con filtrado opcional por radio geográfico.
+    Query params: lat, lon, radius_km (default 5)
+    """
+    return company_controller.get_companies()

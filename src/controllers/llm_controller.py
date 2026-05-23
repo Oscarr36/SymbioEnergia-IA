@@ -13,10 +13,31 @@ def ask_llm():
         return jsonify({"error": "Campo 'prompt' requerido"}), 400
     if len(prompt) > 4000:
         return jsonify({"error": "Prompt demasiado largo (máx 4000 caracteres)"}), 400
+
+    # Anonimización transparente: obtener resumen antes de llamar a ask()
+    anonymization_summary = None
+    try:
+        from src.services import anonymizer_service
+        anon_result = anonymizer_service.anonymize(prompt)
+        anonymization_summary = {
+            "method": anon_result["method"],
+            "entities_found": anon_result["entities_found"],
+        }
+    except Exception as e:
+        logger.warning("Error obteniendo resumen de anonimización: %s", e)
+
     response = llm_service.ask(prompt)
     if response is None:
-        return jsonify({"error": "Error al contactar con GROQ"}), 503
-    return jsonify({"response": response})
+        return jsonify({"error": "Error al contactar con el LLM"}), 503
+
+    result = {
+        "response": response,
+        "provider": llm_service.get_active_provider(),
+    }
+    if anonymization_summary is not None:
+        result["anonymization"] = anonymization_summary
+
+    return jsonify(result)
 
 
 def ask_analysis():
@@ -25,20 +46,42 @@ def ask_analysis():
     location_data = data.get("location_data", {})
     user_question = data.get("question")
 
+    # Construir prompt para anonimización transparente
+    context_str = "\n".join(f"- {k}: {v}" for k, v in location_data.items())
+    full_prompt = f"Contexto: {analysis_type}\n{context_str}"
+    if user_question:
+        full_prompt += f"\nPregunta: {user_question}"
+
+    anonymization_summary = None
+    try:
+        from src.services import anonymizer_service
+        anon_result = anonymizer_service.anonymize(full_prompt)
+        anonymization_summary = {
+            "method": anon_result["method"],
+            "entities_found": anon_result["entities_found"],
+        }
+    except Exception as e:
+        logger.warning("Error obteniendo resumen de anonimización: %s", e)
+
     raw = llm_service.ask_about_analysis(analysis_type, location_data, user_question)
     if raw is None:
-        return jsonify({"error": "Error al contactar con GROQ"}), 503
+        return jsonify({"error": "Error al contactar con el LLM"}), 503
 
     # Intentar parsear como JSON estructurado
     try:
-        # Limpiar posibles bloques de código markdown que el LLM añada
         clean = raw.strip()
         if clean.startswith("```"):
             clean = clean.split("```")[1]
             if clean.startswith("json"):
                 clean = clean[4:]
         report = json.loads(clean)
-        return jsonify({"structured": True, "report": report})
+        result = {"structured": True, "report": report, "provider": llm_service.get_active_provider()}
+        if anonymization_summary is not None:
+            result["anonymization"] = anonymization_summary
+        return jsonify(result)
     except (json.JSONDecodeError, ValueError):
         logger.warning("LLM no devolvió JSON válido, retornando texto plano")
-        return jsonify({"structured": False, "response": raw})
+        result = {"structured": False, "response": raw, "provider": llm_service.get_active_provider()}
+        if anonymization_summary is not None:
+            result["anonymization"] = anonymization_summary
+        return jsonify(result)

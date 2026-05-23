@@ -4,6 +4,15 @@ from flask import current_app
 
 logger = logging.getLogger(__name__)
 
+# Módulo-level provider tracking
+_last_provider: str = "fallback"
+
+
+def get_active_provider() -> str:
+    """Devuelve el proveedor que respondió en la última llamada: 'ollama', 'groq' o 'fallback'."""
+    return _last_provider
+
+
 SYSTEM_PROMPT = """Eres SymbioBot, un asistente IA experto en eficiencia energética industrial,
 normativa española de autoconsumo (RD 244/2019, RD-ley 7/2026), subvenciones STEP Aragón,
 y análisis técnico de proyectos fotovoltaicos en cubiertas industriales.
@@ -32,7 +41,45 @@ Esquema exacto:
 Genera entre 3 y 5 secciones. Sé conciso. El campo items solo para listas de acciones; texto para prosa."""
 
 
-def ask(prompt: str, model: str = "llama-3.3-70b-versatile", temperature: float = 0.3, max_tokens: int = 1024) -> Optional[str]:
+def _try_ollama(prompt: str, model: str, temperature: float, max_tokens: int) -> Optional[str]:
+    """Intenta llamar a Ollama local. Retorna el texto generado o None si falla."""
+    import requests as req
+
+    url = "http://localhost:11434/api/chat"
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "options": {
+            "temperature": temperature,
+            "num_predict": max_tokens,
+        },
+        "stream": False,
+    }
+    try:
+        response = req.post(url, json=payload, timeout=25)
+        response.raise_for_status()
+        data = response.json()
+        content = data.get("message", {}).get("content")
+        if content:
+            return content
+        logger.warning("Ollama respondió sin contenido: %s", data)
+        return None
+    except req.exceptions.ConnectionError:
+        logger.info("Ollama no disponible (ConnectionError) — pasando a GROQ")
+        return None
+    except req.exceptions.Timeout:
+        logger.info("Ollama timeout >25s — pasando a GROQ")
+        return None
+    except Exception as e:
+        logger.warning("Error inesperado llamando a Ollama: %s", e)
+        return None
+
+
+def _try_groq(prompt: str, model: str, temperature: float, max_tokens: int) -> Optional[str]:
+    """Intenta llamar a GROQ cloud. Retorna el texto generado o None si falla."""
     api_key = None
     try:
         api_key = current_app.config.get("GROQ_API_KEY", "")
@@ -41,7 +88,7 @@ def ask(prompt: str, model: str = "llama-3.3-70b-versatile", temperature: float 
 
     if not api_key:
         logger.warning("GROQ_API_KEY no configurada")
-        return _fallback_response(prompt)
+        return None
 
     try:
         from groq import Groq
@@ -57,11 +104,53 @@ def ask(prompt: str, model: str = "llama-3.3-70b-versatile", temperature: float 
         )
         return completion.choices[0].message.content
     except ImportError:
-        logger.warning("groq no instalado, usando fallback")
-        return _fallback_response(prompt)
+        logger.warning("groq no instalado")
+        return None
     except Exception as e:
         logger.error("Error llamando a GROQ: %s", e)
-        return _fallback_response(prompt)
+        return None
+
+
+def ask(prompt: str, model: str = "llama-3.3-70b-versatile", temperature: float = 0.3, max_tokens: int = 1024) -> Optional[str]:
+    global _last_provider
+
+    # Aplicar anonimización antes de enviar al LLM
+    anonymization_info = None
+    try:
+        from src.services import anonymizer_service
+        anon_result = anonymizer_service.anonymize(prompt)
+        prompt = anon_result["anonymized_text"]
+        anonymization_info = anon_result
+        if anon_result["entities_found"]:
+            logger.info(
+                "Anonimización aplicada (%s): %d entidades reemplazadas",
+                anon_result["method"],
+                len(anon_result["entities_found"]),
+            )
+    except Exception as e:
+        logger.warning("Error en anonimización, continuando sin anonimizar: %s", e)
+
+    # 1. Intentar Ollama local
+    ollama_model = None
+    try:
+        ollama_model = current_app.config.get("OLLAMA_MODEL", "llama3.2")
+    except RuntimeError:
+        ollama_model = "llama3.2"
+
+    result = _try_ollama(prompt, ollama_model, temperature, max_tokens)
+    if result is not None:
+        _last_provider = "ollama"
+        return result
+
+    # 2. Intentar GROQ cloud
+    result = _try_groq(prompt, model, temperature, max_tokens)
+    if result is not None:
+        _last_provider = "groq"
+        return result
+
+    # 3. Structured fallback
+    _last_provider = "fallback"
+    return _fallback_response(prompt)
 
 
 def ask_about_analysis(analysis_type: str, location_data: dict, user_question: str = None) -> Optional[str]:
@@ -101,10 +190,10 @@ def _structured_fallback(location_data: dict) -> str:
     nivel = "ALTO"
     try:
         if payback:
-            años = float(str(payback).replace(" años", "").strip())
-            if años > 9:
+            anios = float(str(payback).replace(" años", "").strip())
+            if anios > 9:
                 nivel = "MEDIO"
-            elif años > 14:
+            elif anios > 14:
                 nivel = "BAJO"
     except ValueError:
         pass
@@ -172,7 +261,7 @@ def _structured_fallback(location_data: dict) -> str:
 
 def _fallback_response(prompt: str) -> str:
     return (
-        "No se pudo contactar con el modelo de lenguaje (GROQ). "
+        "No se pudo contactar con ningún modelo de lenguaje (Ollama ni GROQ). "
         "Los datos analíticos mostrados provienen de fuentes oficiales (Open-Meteo ERA5, OpenStreetMap, BOA/IDAE) "
         "y son plenamente operativos."
     )

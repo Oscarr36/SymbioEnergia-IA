@@ -11,3 +11,4 @@ class Config:
     GOOGLE_GEOCODING_API_KEY = os.getenv('GOOGLE_GEOCODING_API_KEY', '')
     GEOAPI_ES_KEY = os.getenv('GEOAPI_ES_KEY', '')
     GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
+    OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'llama3.2')

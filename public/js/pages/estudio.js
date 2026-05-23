@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   _updateSaveBar(_loadSavedCompany());
 
-  document.getElementById('btn-save-company')?.addEventListener('click', () => {
+  document.getElementById('btn-save-company')?.addEventListener('click', async () => {
     const current = _loadSavedCompany();
     if (current && current.lat === lat && current.lon === lon) {
       localStorage.removeItem(STORAGE_KEY);
@@ -477,18 +477,48 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const nombre = document.getElementById('building-name')?.textContent || 'Empresa';
+
+    // Extraer capacidad solar (ej: "847 kWp" → 847)
+    const capacidadText = document.getElementById('geo-capacity')?.textContent || '';
+    const capacidadNum = parseFloat(capacidadText.replace(/[^\d.,]/g, '').replace(',', '.')) || null;
+
     const data = {
       nombre,
       lat,
       lon,
       savedAt: new Date().toISOString(),
       superficie: document.getElementById('geo-total-area')?.textContent || '',
-      capacidad: document.getElementById('geo-capacity')?.textContent || '',
+      capacidad: capacidadText,
       payback: document.getElementById('fin-payback-with')?.textContent || '',
       subvencion: document.getElementById('fin-subsidy')?.textContent || ''
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     _updateSaveBar(data);
+
+    // Registrar también en la red SymbioEnergia (BD)
+    try {
+      const annualKwhText = document.getElementById('fin-sizing')?.textContent || '';
+      const payload = {
+        name: nombre,
+        lat,
+        lon,
+        annual_kwh: null,
+        solar_capacity_kwp: capacidadNum,
+      };
+      const res = await fetch('/api/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const result = await res.json();
+        console.info('[SymbioEnergia] Empresa registrada en la red, id:', result.id);
+      } else {
+        console.warn('[SymbioEnergia] No se pudo registrar en la red (HTTP', res.status, ')');
+      }
+    } catch (err) {
+      console.warn('[SymbioEnergia] Error al registrar empresa en la red:', err.message);
+    }
   });
 
   // Ejecutar carga de datos
