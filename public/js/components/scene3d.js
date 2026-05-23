@@ -213,27 +213,26 @@ export class SymbioScene {
   loadLidarPointCloud(pointCloud) {
     if (!pointCloud || pointCloud.length === 0) return;
 
-    // Crear geometría de partículas
     const geometry = new THREE.BufferGeometry();
     const positions = [];
     const colors = [];
 
-    const colorHigh = new THREE.Color(0x00d4ff); // Neón cian para reflectividad alta
-    const colorMed = new THREE.Color(0x7c3aed);  // Violeta para media
-    const colorLow = new THREE.Color(0x1f2937);  // Gris oscuro para terreno
+    // Escala de colores: amarillo (terreno) → naranja (paredes) → rojo-coral (tejado alta reflex.)
+    const colorRoof   = new THREE.Color(0xf45d48);  // coral — tejado con alta reflectividad
+    const colorWall   = new THREE.Color(0x078080);  // teal — paredes
+    const colorGround = new THREE.Color(0x94a3b8);  // gris azulado — terreno
 
     pointCloud.forEach(pt => {
       const [x, y, z, intensity] = pt;
-      positions.push(x, z, -y); // Ajustar sistema de coordenadas (Y de python a -Z de Three)
+      positions.push(x, z, -y);
 
-      // Color según intensidad
       let c;
       if (intensity > 110) {
-        c = colorHigh;
+        c = colorRoof;
       } else if (intensity > 50) {
-        c = colorMed;
+        c = colorWall;
       } else {
-        c = colorLow;
+        c = colorGround;
       }
       colors.push(c.r, c.g, c.b);
     });
@@ -241,19 +240,17 @@ export class SymbioScene {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 
-    // Material de partícula circular brillante
     const material = new THREE.PointsMaterial({
-      size: 0.6,
+      size: 0.5,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.85,
       sizeAttenuation: true
     });
 
     this.lidarPoints = new THREE.Points(geometry, material);
     this.scene.add(this.lidarPoints);
-    
-    // Ocultar si no estamos en modo LiDAR
+
     if (this.currentMode !== 'lidar') {
       this.lidarPoints.visible = false;
     }
@@ -305,10 +302,7 @@ export class SymbioScene {
       this.sunLight.position.y = 20 + Math.abs(Math.sin(time * 0.5)) * 30;
     }
 
-    // Rotar ligeramente las nubes de puntos de LiDAR para vivacidad dinámica
-    if (this.currentMode === 'lidar' && this.lidarPoints) {
-      this.lidarPoints.rotation.y += 0.001;
-    }
+    // En modo LiDAR: sin rotación, el edificio se mantiene estático para que el jurado lea los datos
 
     this.renderer.render(this.scene, this.camera);
   }

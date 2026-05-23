@@ -255,12 +255,12 @@ document.addEventListener('DOMContentLoaded', () => {
         _setAgentStatus('simbiosis', 'done');
       }
 
-      // 7. Renderizar Agente 4: Normativa (Subvenciones)
+      // 7. Renderizar Agente 4: Normativa (Subvenciones + Proyectos Europeos)
       if (regulatory.status !== 'error') {
         document.getElementById('regulatory-status').textContent = regulatory.regional_status;
         document.getElementById('regulatory-max-cap').textContent = eurFormatter.format(regulatory.max_subsidy_amount_cap_eur);
 
-        // Listar convocatorias
+        // Listar convocatorias nacionales/regionales
         const subsidiesList = document.getElementById('subsidies-list');
         subsidiesList.innerHTML = '';
         if (regulatory.eligible_subsidies && regulatory.eligible_subsidies.length > 0) {
@@ -268,22 +268,51 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('div');
             card.className = 'subsidy-card glassmorphic';
             const limitText = s.importe_max ? eurFormatter.format(s.importe_max) : 'Sin límite';
-            
             card.innerHTML = `
               <div class="subsidy-card__header">
-                <span class="subsidy-card__title">📜 ${s.nombre}</span>
+                <span class="subsidy-card__title">${s.nombre}</span>
                 <span class="subsidy-card__badge subsidy-card__badge--open">${s.estado}</span>
               </div>
               <p class="subsidy-card__desc">${s.descripcion}</p>
               <div class="subsidy-card__footer">
                 <span>Cob.: <b>${s.porcentaje_max}%</b> | Tope: <b>${limitText}</b></span>
-                <span class="subsidy-card__source">Boletín: ${s.fuente}</span>
+                <span class="subsidy-card__source">${s.fuente}</span>
               </div>
             `;
             subsidiesList.appendChild(card);
           });
         }
-      }
+
+        // Proyectos europeos
+        if (regulatory.european_projects && regulatory.european_projects.length > 0) {
+          const euMaxEl = document.getElementById('eu-max-cap');
+          if (euMaxEl) euMaxEl.textContent = eurFormatter.format(regulatory.european_max_eur || 0);
+
+          const euList = document.getElementById('eu-projects-list');
+          if (euList) {
+            euList.innerHTML = '';
+            regulatory.european_projects.forEach(p => {
+              const card = document.createElement('div');
+              card.className = 'eu-card';
+              const odsHtml = (p.ods || []).map(o =>
+                `<span class="eu-ods-badge">${o}</span>`
+              ).join('');
+              const limitText = p.importe_max ? `hasta ${eurFormatter.format(p.importe_max)}` : 'Sin límite';
+              card.innerHTML = `
+                <div class="eu-card__header">
+                  <span class="eu-card__name">${p.nombre}</span>
+                  <span class="eu-card__pct">${p.porcentaje_max}% · ${limitText}</span>
+                </div>
+                <p class="eu-card__desc">${p.descripcion}</p>
+                <div class="eu-card__footer">
+                  <div class="eu-card__ods">${odsHtml}</div>
+                  <span class="eu-card__status">${p.estado}</span>
+                </div>
+              `;
+              euList.appendChild(card);
+            });
+          }
+        }
 
         _setAgentStatus('normativa', 'done');
       }
@@ -416,6 +445,52 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ── Persistencia localStorage — "Mi Empresa" ──────────────────────────────
+  const STORAGE_KEY = 'symbioenergía_empresa';
+
+  function _loadSavedCompany() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { return null; }
+  }
+
+  function _updateSaveBar(saved) {
+    const btn = document.getElementById('btn-save-company');
+    const lbl = document.getElementById('save-company-label');
+    if (!btn || !lbl) return;
+    if (saved) {
+      btn.textContent = 'Empresa guardada';
+      btn.className = 'save-company-btn save-company-btn--saved';
+      lbl.textContent = `Guardada: ${saved.nombre || 'Esta ubicación'} · ${saved.lat?.toFixed(4)}, ${saved.lon?.toFixed(4)}`;
+    } else {
+      btn.textContent = 'Guardar como Mi Empresa';
+      btn.className = 'save-company-btn';
+      lbl.textContent = '';
+    }
+  }
+
+  _updateSaveBar(_loadSavedCompany());
+
+  document.getElementById('btn-save-company')?.addEventListener('click', () => {
+    const current = _loadSavedCompany();
+    if (current && current.lat === lat && current.lon === lon) {
+      localStorage.removeItem(STORAGE_KEY);
+      _updateSaveBar(null);
+      return;
+    }
+    const nombre = document.getElementById('building-name')?.textContent || 'Empresa';
+    const data = {
+      nombre,
+      lat,
+      lon,
+      savedAt: new Date().toISOString(),
+      superficie: document.getElementById('geo-total-area')?.textContent || '',
+      capacidad: document.getElementById('geo-capacity')?.textContent || '',
+      payback: document.getElementById('fin-payback-with')?.textContent || '',
+      subvencion: document.getElementById('fin-subsidy')?.textContent || ''
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    _updateSaveBar(data);
+  });
+
   // Ejecutar carga de datos
   loadAnalysis();
 
@@ -443,16 +518,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 10. Controlador de Modos Visuales del Visor 3D
   const modeButtons = document.querySelectorAll('.mode-btn');
+  const lidarLegend = document.getElementById('lidar-legend');
+
   modeButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const selectedMode = btn.getAttribute('data-mode');
-
-      // Remover activo de botones
       modeButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-
-      // Modificar el modo en el visor
       scene.setMode(selectedMode);
+      if (lidarLegend) {
+        lidarLegend.style.display = selectedMode === 'lidar' ? 'flex' : 'none';
+      }
     });
   });
 });

@@ -56,6 +56,91 @@ SUBSIDIOS_ESTATALES = [
     }
 ]
 
+# Proyectos europeos aplicables al perfil de SymbioEnergia IA
+# Compatible con Apache 2.0 — fuentes: ec.europa.eu, cinea.ec.europa.eu, eib.org
+PROYECTOS_EUROPEOS = [
+    {
+        "nombre": "Horizon Europe — Clúster 5 (Clima, Energía, Movilidad)",
+        "tipo": "Subvención I+D europea",
+        "porcentaje_max": 100.0,
+        "importe_max": 3000000.0,
+        "fuente": "Comisión Europea / CINEA",
+        "estado": "Convocatoria 2025-2026 abierta",
+        "descripcion": (
+            "Financiación de proyectos de innovación en transición energética industrial, "
+            "comunidades energéticas y digitalización del sector. TRL 3-5 requerido. "
+            "Consorcios de ≥ 3 entidades de ≥ 3 países UE. Plazo: 18 sept 2025."
+        ),
+        "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+        "perfil_idae": "innovacion_energetica",
+        "ods": ["ODS 7", "ODS 9", "ODS 13"]
+    },
+    {
+        "nombre": "LIFE Energía Limpia — Proyectos de Demostración",
+        "tipo": "Subvención europea demostración",
+        "porcentaje_max": 60.0,
+        "importe_max": 5000000.0,
+        "fuente": "CINEA (Agencia Ejecutiva Clima, Infraestructura, Medio Ambiente)",
+        "estado": "Abierta (plazo 6 jun 2025)",
+        "descripcion": (
+            "Proyectos de demostración real de comunidades energéticas y autoconsumo colectivo industrial. "
+            "Prioridad a tecnologías replicables y con código abierto. "
+            "Impacto social medible requerido (HRIA compatible). Subvención: hasta 60% del presupuesto elegible."
+        ),
+        "url": "https://cinea.ec.europa.eu/programmes/life_en",
+        "perfil_idae": "demostracion_energetica",
+        "ods": ["ODS 7", "ODS 13"]
+    },
+    {
+        "nombre": "FEDER 2021-2027 — Transición Energética Aragón (PREAR)",
+        "tipo": "Fondo Europeo Desarrollo Regional",
+        "porcentaje_max": 70.0,
+        "importe_max": 2000000.0,
+        "fuente": "Gobierno de Aragón / Unión Europea (FEDER)",
+        "estado": "Abierta",
+        "descripcion": (
+            "Fondos FEDER canalizados via Programa Regional de Aragón (PREAR) "
+            "para proyectos de eficiencia energética y renovables en polígonos industriales. "
+            "Cofinanciación 70% UE + 30% empresa. Compatible con STEP Aragón."
+        ),
+        "url": "https://www.aragon.es/fondos-europeos",
+        "perfil_idae": "feder_industrial",
+        "ods": ["ODS 7", "ODS 9"]
+    },
+    {
+        "nombre": "InvestEU — Fondo de Infraestructura Sostenible",
+        "tipo": "Garantía BEI / Financiación preferente",
+        "porcentaje_max": 100.0,
+        "importe_max": 50000000.0,
+        "fuente": "Banco Europeo de Inversiones (BEI)",
+        "estado": "Activo",
+        "descripcion": (
+            "Financiación preferente BEI para proyectos de energías renovables industriales >500kWp. "
+            "Tipo de interés reducido (1,5-2,5% vs 5,5% bancario normal). "
+            "Plazo amortización hasta 15 años. Acceso via intermediarios financieros españoles."
+        ),
+        "url": "https://www.eib.org/es/products/financing/invest-eu",
+        "perfil_idae": "banca_verde",
+        "ods": ["ODS 7", "ODS 8", "ODS 13"]
+    },
+    {
+        "nombre": "REPowerEU — Aceleración Solar Industrial",
+        "tipo": "Instrumento de financiación UE",
+        "porcentaje_max": 40.0,
+        "importe_max": 1000000.0,
+        "fuente": "Comisión Europea / IDAE",
+        "estado": "Activo",
+        "descripcion": (
+            "Fondos REPowerEU para reducción de dependencia energética mediante solar industrial. "
+            "Aplicable a instalaciones >100 kWp en polígonos industriales. "
+            "Compatible con comunidades energéticas del RD-ley 7/2026."
+        ),
+        "url": "https://commission.europa.eu/strategy-and-policy/priorities-2019-2024/european-green-deal/repowereu_en",
+        "perfil_idae": "solar_industrial",
+        "ods": ["ODS 7", "ODS 13"]
+    }
+]
+
 def get_subsidies(lat: float, lon: float) -> dict:
     """
     Identifica las subvenciones estatales y autonómicas aplicables en función de las coordenadas del edificio.
@@ -99,12 +184,19 @@ def get_subsidies(lat: float, lon: float) -> dict:
         if sub["importe_max"]:
             max_subsidy += sub["importe_max"]
 
+    # Calcular financiación europea total teórica
+    european_max = sum(
+        p["importe_max"] for p in PROYECTOS_EUROPEOS if p["importe_max"] is not None
+    )
+
     return {
         "is_aragon": is_aragon,
         "regional_status": regional_status,
         "eligible_subsidies": eligible,
         "max_subsidy_amount_cap_eur": max_subsidy,
-        "data_source": "BOE / BOA / IDAE (Filtro por Geocerca)",
+        "european_projects": PROYECTOS_EUROPEOS,
+        "european_max_eur": european_max,
+        "data_source": "BOE / BOA / IDAE / Comisión Europea / BEI (Filtro por Geocerca)",
         "confidence_level": "alta (datos regulatorios oficiales vigentes)"
     }
 

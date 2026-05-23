@@ -293,6 +293,54 @@
   color: #fff;
 }
 
+.lidar-legend {
+  position: absolute;
+  bottom: 4rem;
+  left: 1.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.85rem;
+  background: rgba(255, 255, 254, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.lidar-legend__item {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.lidar-legend__item::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.lidar-legend__item--roof::before   { background: #f45d48; }
+.lidar-legend__item--wall::before   { background: #078080; }
+.lidar-legend__item--ground::before { background: #94a3b8; }
+
+.lidar-legend__source {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-muted);
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+}
+
 .coordinates-badge {
   position: absolute;
   bottom: 1.5rem;
@@ -853,6 +901,173 @@
   font-style: italic;
   text-align: center;
   padding: 1.5rem 0;
+}
+
+/* ── Sección Proyectos Europeos ── */
+.eu-section {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.eu-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.eu-section__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.eu-section__label::before {
+  content: '★';
+  font-size: 9px;
+  color: #f59e0b;
+}
+
+.eu-section__max {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #1d4ed8;
+  letter-spacing: -0.03em;
+}
+
+.eu-projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eu-card {
+  padding: 0.9rem 1.1rem;
+  background: rgba(29, 78, 216, 0.04);
+  border: 1px solid rgba(29, 78, 216, 0.15);
+  border-left: 3px solid #1d4ed8;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.eu-card:hover {
+  background: rgba(29, 78, 216, 0.07);
+  border-color: rgba(29, 78, 216, 0.3);
+}
+
+.eu-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.eu-card__name {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  flex: 1;
+}
+
+.eu-card__pct {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(29, 78, 216, 0.1);
+  color: #1d4ed8;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.eu-card__desc {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+  margin-bottom: 0.35rem;
+}
+
+.eu-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.eu-card__status {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 0.12rem 0.35rem;
+  border-radius: 3px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #065f46;
+  letter-spacing: 0.06em;
+}
+
+.eu-card__ods {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.eu-ods-badge {
+  font-size: 9px;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: rgba(29, 78, 216, 0.08);
+  color: #1d4ed8;
+  font-family: var(--font-mono);
+}
+
+/* ── Company save button ── */
+.save-company-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--leaf-light);
+  border-bottom: 1px solid rgba(7, 128, 128, 0.12);
+}
+
+.save-company-btn {
+  padding: 0.5rem 1.1rem;
+  background: var(--leaf);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-base);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s var(--ease-spring);
+}
+
+.save-company-btn:hover {
+  background: var(--leaf-deep);
+  transform: translateY(-1px);
+}
+
+.save-company-btn--saved {
+  background: var(--surface);
+  color: var(--leaf-deep);
+  border: 1px solid rgba(7, 128, 128, 0.3);
+}
+
+.save-company-label {
+  font-size: 0.8rem;
+  color: var(--leaf-deep);
+  font-weight: 500;
 }
 
 .tab-content-container::-webkit-scrollbar { width: 4px; }

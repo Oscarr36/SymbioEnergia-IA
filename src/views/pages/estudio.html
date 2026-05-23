@@ -20,7 +20,15 @@
 
     <!-- Coordenadas del estudio actual -->
     <div class="coordinates-badge glassmorphic">
-      📍 Lat: <span id="badge-lat">--</span> | Lon: <span id="badge-lon">--</span>
+      Lat: <span id="badge-lat">--</span> | Lon: <span id="badge-lon">--</span>
+    </div>
+
+    <!-- Leyenda LiDAR (visible solo en modo lidar) -->
+    <div class="lidar-legend glassmorphic" id="lidar-legend" style="display:none">
+      <span class="lidar-legend__item lidar-legend__item--roof">Tejado</span>
+      <span class="lidar-legend__item lidar-legend__item--wall">Paredes</span>
+      <span class="lidar-legend__item lidar-legend__item--ground">Terreno</span>
+      <span class="lidar-legend__source">PNOA LiDAR procedimental (0.5m)</span>
     </div>
   </div>
 
@@ -38,6 +46,12 @@
         <span class="badge-label">Ubicación:</span>
         <span id="location-display" class="badge-value">--</span>
       </div>
+    </div>
+
+    <!-- Barra de guardado de empresa -->
+    <div class="save-company-bar" id="save-company-bar">
+      <button class="save-company-btn" id="btn-save-company">Guardar como Mi Empresa</button>
+      <span class="save-company-label" id="save-company-label"></span>
     </div>
 
     <!-- Status bar de agentes -->
@@ -183,6 +197,17 @@
         <div class="subsidies-section">
           <h4>Convocatorias activas y compatibles:</h4>
           <div id="subsidies-list" class="subsidies-list">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Proyectos europeos -->
+        <div class="eu-section">
+          <div class="eu-section__header">
+            <span class="eu-section__label">Financiación Europea</span>
+            <span class="eu-section__max" id="eu-max-cap">-- €</span>
+          </div>
+          <div id="eu-projects-list" class="eu-projects-list">
             <!-- Rellenado dinámicamente -->
           </div>
         </div>
