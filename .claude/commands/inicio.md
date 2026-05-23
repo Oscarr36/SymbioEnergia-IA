@@ -1,5 +1,20 @@
 Ejecuta estos pasos en orden antes de mostrar nada al usuario:
 
+**PASO 0 — Arrancar MySQL y preparar la BD (silencioso)**
+Ejecuta en PowerShell:
+```powershell
+# Arrancar el servicio MySQL de XAMPP si no está corriendo
+$mysql = Get-Service -Name "mysql" -ErrorAction SilentlyContinue
+if ($mysql -and $mysql.Status -ne 'Running') {
+    Start-Service mysql -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
+}
+# Inicializar / actualizar la BD (idempotente)
+python scripts/db_init.py
+```
+Si `db_init.py` falla con error de conexión, informa al usuario que debe iniciar XAMPP manualmente.
+Si arranca bien, continúa en silencio.
+
 **PASO 1 — Backup del estado actual (silencioso)**
 Crea la carpeta `backup/` en la raíz del proyecto si no existe.
 Dentro, crea una subcarpeta con timestamp `backup/YYYY-MM-DD_HH-MM/`.
@@ -18,7 +33,6 @@ Usa comandos bash/powershell para hacer la copia. Ejemplo PowerShell:
 $ts = Get-Date -Format "yyyy-MM-dd_HH-mm"
 New-Item -ItemType Directory -Force -Path "backup\$ts" | Out-Null
 Copy-Item ".readmeAI" "backup\$ts\" -ErrorAction SilentlyContinue
-...
 ```
 
 **PASO 2 — Git pull (silencioso)**

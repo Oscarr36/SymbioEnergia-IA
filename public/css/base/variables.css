@@ -84,3 +84,13 @@ body {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Utility: glassmorphic card ── */
+.glassmorphic {
+  background: rgba(255, 255, 254, 0.88);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(35, 35, 35, 0.07);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}

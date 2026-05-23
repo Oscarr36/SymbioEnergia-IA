@@ -182,9 +182,20 @@ def analyze_invoice():
 
 @api_bp.route('/user/company', methods=['POST'])
 def update_user_company():
-    """
-    POST /api/user/company
-    Guarda datos del análisis en el perfil del usuario autenticado.
-    """
+    """POST /api/user/company — Guarda datos del análisis en el perfil del usuario."""
     from src.controllers import auth_controller as _auth
     return _auth.update_company_data()
+
+
+@api_bp.route('/analysis/save', methods=['POST'])
+def save_analysis():
+    """POST /api/analysis/save — Persiste los resultados de los 5 agentes en la BD."""
+    from src.controllers import analysis_save_controller
+    return analysis_save_controller.save_analysis()
+
+
+@api_bp.route('/user/analyses', methods=['GET'])
+def user_analyses():
+    """GET /api/user/analyses — Historial de análisis del usuario autenticado."""
+    from src.controllers import analysis_save_controller
+    return analysis_save_controller.get_user_analyses()

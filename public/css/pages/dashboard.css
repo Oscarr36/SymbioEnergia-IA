@@ -495,6 +495,13 @@
   border-color: rgba(255, 255, 255, 0.18);
 }
 
+button.building-popup__cta {
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  font-family: inherit;
+}
+
 .building-popup__error { font-size: 0.8rem; color: rgba(237, 232, 226, 0.42); padding: 0.5rem 0; }
 
 /* ── Scrollbar ── */

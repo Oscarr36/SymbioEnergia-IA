@@ -172,6 +172,23 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchJson(`/api/financial?lat=${lat}&lon=${lon}${kwhParam}`)
       ]);
 
+      // 3b. Guardar análisis en BD (silencioso — no bloquea el render)
+      let currentAnalysisId = null;
+      fetch('/api/analysis/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lat, lon,
+          kwh_annual: kwh,
+          geo: geo.status !== 'error' ? geo : null,
+          climate: climate.status !== 'error' ? climate : null,
+          financial: financial.status !== 'error' ? financial : null,
+          symbiosis: symbiosis.status !== 'error' ? symbiosis : null,
+        }),
+      }).then(r => r.json()).then(d => {
+        if (d.analysis_id) currentAnalysisId = d.analysis_id;
+      }).catch(() => {});
+
       // 4. Renderizar Agente 1: Geo / LiDAR
       if (geo.status !== 'error') {
         document.getElementById('building-name').textContent = geo.building_name || 'Nave Industrial (Teruel)';
@@ -524,7 +541,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/llm/analysis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ analysis_type: 'informe_ejecutivo', location_data: locationData })
+        body: JSON.stringify({ analysis_type: 'informe_ejecutivo', location_data: locationData, analysis_id: currentAnalysisId })
       });
       const data = await res.json();
       if (data.structured && data.report) {

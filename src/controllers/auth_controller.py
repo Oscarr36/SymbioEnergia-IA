@@ -1,90 +1,197 @@
-from flask import request, redirect, url_for, session, render_template
+import secrets
+import logging
+from datetime import datetime, timedelta
+from flask import request, redirect, url_for, session, render_template, current_app, jsonify
+from sqlalchemy import select
 from src import db
 from src.models.user_model import User
+from src.services.rate_limiter import is_rate_limited, get_client_ip
+
+logger = logging.getLogger(__name__)
+
+_TOKEN_TTL_HOURS = 24
 
 
 def login():
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
-        user = User.query.filter_by(email=email).first()
-        if user and user.check_password(password):
-            session['user_id'] = user.id
-            session['user_email'] = user.email
-            session['user_company'] = user.company_name or ''
-            return redirect(url_for('web.mi_empresa'))
-        return render_template('pages/login.html', error='Email o contraseña incorrectos', mode='login')
+        user = db.session.execute(select(User).filter_by(email=email)).scalar_one_or_none()
+
+        if not user or not user.check_password(password):
+            return render_template('pages/login.html',
+                                   error='Email o contraseña incorrectos',
+                                   mode='login')
+
+        if not user.email_verified:
+            return render_template('pages/login.html',
+                                   error='Debes verificar tu email antes de acceder.',
+                                   unverified_email=email,
+                                   mode='login')
+
+        _set_session(user)
+        return redirect(url_for('web.mi_empresa'))
+
     return render_template('pages/login.html', mode='login')
 
 
 def registro():
     if request.method == 'POST':
+        if is_rate_limited(f'registro_{get_client_ip()}', max_per_window=5, window_seconds=3600):
+            return render_template('pages/login.html',
+                                   error='Demasiados intentos. Espera antes de continuar.',
+                                   mode='registro'), 429
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
         company_name = request.form.get('company_name', '').strip()
+
         if not email or not password or len(password) < 6:
             return render_template('pages/login.html',
                                    error='Todos los campos son obligatorios (contraseña mín. 6 caracteres)',
                                    mode='registro')
-        if User.query.filter_by(email=email).first():
+
+        if db.session.execute(select(User).filter_by(email=email)).scalar_one_or_none():
             return render_template('pages/login.html',
                                    error='Ya existe una cuenta con ese email',
                                    mode='registro')
-        user = User(email=email, company_name=company_name)
+
+        token = _new_token()
+        user = User(
+            email=email,
+            company_name=company_name,
+            email_verified=False,
+            verification_token=token,
+            verification_token_expires=datetime.utcnow() + timedelta(hours=_TOKEN_TTL_HOURS),
+        )
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
-        session['user_id'] = user.id
-        session['user_email'] = user.email
-        session['user_company'] = user.company_name or ''
-        return redirect(url_for('web.mi_empresa'))
+
+        email_sent = _dispatch_verification(user)
+        dev_url = _verification_url(token) if not email_sent else None
+
+        return render_template('pages/verificar_email.html',
+                               state='pending',
+                               email=email,
+                               email_sent=email_sent,
+                               dev_url=dev_url)
+
     return render_template('pages/login.html', mode='registro')
 
 
 def logout():
     session.clear()
-    return redirect(url_for('web.dashboard'))
+    return redirect(url_for('web.landing'))
 
 
 def mi_empresa():
     if 'user_id' not in session:
         return redirect(url_for('web.login'))
-    user = User.query.get(session['user_id'])
+    user = db.session.get(User, session['user_id'])
     if not user:
         session.clear()
         return redirect(url_for('web.login'))
-    return render_template('pages/mi_empresa.html', user=user)
+    bienvenida = request.args.get('bienvenida') == '1'
+    return render_template('pages/mi_empresa.html', user=user, bienvenida=bienvenida)
+
+
+def verificar_email(token: str):
+    user = db.session.execute(select(User).filter_by(verification_token=token)).scalar_one_or_none()
+
+    if not user:
+        return render_template('pages/verificar_email.html', state='invalido')
+
+    if user.email_verified:
+        _set_session(user)
+        return redirect(url_for('web.mi_empresa', bienvenida=1))
+
+    if user.verification_token_expires and datetime.utcnow() > user.verification_token_expires:
+        return render_template('pages/verificar_email.html',
+                               state='caducado',
+                               email=user.email)
+
+    user.email_verified = True
+    user.verification_token = None
+    user.verification_token_expires = None
+    db.session.commit()
+
+    _set_session(user)
+    return redirect(url_for('web.mi_empresa', bienvenida=1))
+
+
+def reenviar_verificacion():
+    if is_rate_limited(f'reenvio_{get_client_ip()}', max_per_window=3, window_seconds=3600):
+        return render_template('pages/verificar_email.html', state='invalido'), 429
+    email = request.form.get('email', '').strip().lower()
+    if not email:
+        return render_template('pages/verificar_email.html', state='invalido')
+
+    user = db.session.execute(select(User).filter_by(email=email)).scalar_one_or_none()
+    if not user or user.email_verified:
+        return render_template('pages/verificar_email.html',
+                               state='reenviado',
+                               email=email,
+                               email_sent=True)
+
+    token = _new_token()
+    user.verification_token = token
+    user.verification_token_expires = datetime.utcnow() + timedelta(hours=_TOKEN_TTL_HOURS)
+    db.session.commit()
+
+    email_sent = _dispatch_verification(user)
+    dev_url = _verification_url(token) if not email_sent else None
+
+    return render_template('pages/verificar_email.html',
+                           state='reenviado',
+                           email=email,
+                           email_sent=email_sent,
+                           dev_url=dev_url)
 
 
 def update_company_data():
-    """Guarda datos de análisis en el perfil del usuario autenticado."""
     if 'user_id' not in session:
-        from flask import jsonify
         return jsonify({'error': 'No autenticado'}), 401
     data = request.get_json(silent=True) or {}
-    user = User.query.get(session['user_id'])
+    user = db.session.get(User, session['user_id'])
     if not user:
-        from flask import jsonify
         return jsonify({'error': 'Usuario no encontrado'}), 404
 
-    if data.get('lat') is not None:
-        user.lat = data['lat']
-    if data.get('lon') is not None:
-        user.lon = data['lon']
-    if data.get('company_name'):
-        user.company_name = data['company_name']
-    if data.get('solar_capacity_kwp') is not None:
-        user.solar_capacity_kwp = data['solar_capacity_kwp']
-    if data.get('annual_savings_eur') is not None:
-        user.annual_savings_eur = data['annual_savings_eur']
-    if data.get('payback_years') is not None:
-        user.payback_years = data['payback_years']
-    if data.get('subsidy_eur') is not None:
-        user.subsidy_eur = data['subsidy_eur']
-    if data.get('surface_m2') is not None:
-        user.surface_m2 = data['surface_m2']
+    fields = ['lat', 'lon', 'solar_capacity_kwp', 'annual_savings_eur',
+              'payback_years', 'subsidy_eur', 'surface_m2']
+    for f in fields:
+        if data.get(f) is not None:
+            setattr(user, f, data[f])
 
     db.session.commit()
     session['user_company'] = user.company_name or ''
-    from flask import jsonify
     return jsonify({'ok': True})
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _set_session(user: User):
+    session['user_id'] = user.id
+    session['user_email'] = user.email
+    session['user_company'] = user.company_name or ''
+
+
+def _new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def _verification_url(token: str) -> str:
+    try:
+        app_url = current_app.config.get('APP_URL', 'http://localhost:5000').rstrip('/')
+        return f"{app_url}/verificar-email/{token}"
+    except Exception:
+        return f"http://localhost:5000/verificar-email/{token}"
+
+
+def _dispatch_verification(user: User) -> bool:
+    try:
+        from src.services import email_service
+        url = _verification_url(user.verification_token)
+        return email_service.send_verification_email(user.email, url)
+    except Exception as exc:
+        logger.error("Error al enviar email de verificación: %s", exc)
+        return False

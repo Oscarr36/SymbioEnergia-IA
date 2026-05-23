@@ -25,8 +25,9 @@ def _get_registered_neighbors(lat: float, lon: float) -> list:
     try:
         from src.models.company_model import Company
         from src import db
+        from sqlalchemy import select
 
-        all_companies = Company.query.all()
+        all_companies = db.session.execute(select(Company)).scalars().all()
         neighbors = []
         for idx, c in enumerate(all_companies, start=1):
             if c.lat is None or c.lon is None:
