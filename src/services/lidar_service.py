@@ -23,7 +23,7 @@ def analyze_roof(lat: float, lon: float) -> dict:
         {"lat": lat + 0.0002, "lon": lon + 0.0003},
         {"lat": lat + 0.0002, "lon": lon - 0.0003}
     ]
-    name = "Nave Industrial Standard (Teruel Norte)"
+    name = f"Nave Industrial · {lat:.4f}°N {abs(lon):.4f}°O"
     source = "Simulación Geométrica Procedimental"
 
     # Intentar consultar Overpass API para buscar edificios en un radio de 60m
@@ -48,7 +48,18 @@ def analyze_roof(lat: float, lon: float) -> dict:
                 if geom and len(geom) >= 3:
                     footprint = [{"lat": pt["lat"], "lon": pt["lon"]} for pt in geom]
                     tags = el.get("tags", {})
-                    name = tags.get("name", tags.get("building", "Edificio Industrial"))
+                    tag_name = tags.get("name", "")
+                    street = tags.get("addr:street", "")
+                    number = tags.get("addr:housenumber", "")
+                    btype = tags.get("building", "")
+                    if tag_name:
+                        name = tag_name
+                    elif street:
+                        name = f"{street} {number}".strip() if number else street
+                    elif btype and btype not in ("yes", "true", "1"):
+                        name = f"Nave {btype.capitalize()} · {lat:.4f}°N {abs(lon):.4f}°O"
+                    else:
+                        name = f"Nave Industrial · {lat:.4f}°N {abs(lon):.4f}°O"
                     
                     # Estimar altura si no está disponible (OSM suele omitirla, usamos 8m por defecto)
                     try:

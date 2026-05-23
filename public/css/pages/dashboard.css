@@ -263,7 +263,12 @@
 .building-popup__metric   { display: flex; justify-content: space-between; font-size: 0.8rem; }
 .building-popup__metric-label { color: var(--ink-soft); }
 .building-popup__metric-value { font-weight: 700; color: var(--ink); font-family: var(--font-mono); }
-.building-popup__footer   { border-top: 1px solid var(--line); padding-top: 0.6rem; text-align: center; }
-.building-popup__cta      { display: inline-block; background: var(--leaf); color: #fff; border-radius: var(--radius-sm); padding: 0.45rem 1rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: background 0.2s, transform 0.2s; }
+.building-popup__badge         { display: inline-block; font-size: 0.72rem; font-weight: 600; border-radius: 99px; padding: 0.18rem 0.65rem; margin-bottom: 0.55rem; }
+.building-popup__badge--free   { background: rgba(7,128,128,0.1); color: var(--leaf-deep); }
+.building-popup__badge--claimed{ background: rgba(244,93,72,0.1);  color: var(--coral); }
+.building-popup__footer   { border-top: 1px solid var(--line); padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; align-items: stretch; }
+.building-popup__cta      { display: block; text-align: center; background: var(--leaf); color: #fff; border-radius: var(--radius-sm); padding: 0.45rem 1rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: background 0.2s, transform 0.2s; }
 .building-popup__cta:hover { background: var(--leaf-deep); transform: translateY(-1px); }
+.building-popup__cta--claim { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); font-size: 0.75rem; }
+.building-popup__cta--claim:hover { background: var(--bg-warm); color: var(--ink); border-color: var(--leaf); }
 .building-popup__error    { font-size: 0.8rem; color: var(--ink-soft); padding: 0.5rem 0; }

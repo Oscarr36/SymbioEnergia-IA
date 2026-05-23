@@ -40,6 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
     className: 'pulsing-marker'
   }).addTo(map).bindPopup('<b>Polígono Industrial Teruel Norte</b><br>Centro del área demo.').openPopup();
 
+  // Registro de edificios reclamados para colorear polígonos
+  const claimedBuildings = [];
+
   // Capa de empresas registradas en la red SymbioEnergia
   const registeredLayer = L.layerGroup().addTo(map);
 
@@ -50,8 +53,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await response.json();
       const companies = data.companies || [];
       registeredLayer.clearLayers();
+      claimedBuildings.length = 0;
       companies.forEach(company => {
         if (company.lat == null || company.lon == null) return;
+        claimedBuildings.push({ lat: company.lat, lon: company.lon, name: company.name });
         const sectorText = company.sector ? `<br><span style="color:var(--color-text-muted)">Sector: ${company.sector}</span>` : '';
         L.circleMarker([company.lat, company.lon], {
           color: '#f45d48',
@@ -98,6 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   loadDashboardKPIs();
 
+  // Comprueba si un punto está cerca de algún edificio reclamado (radio ~50 m)
+  function nearClaimed(lat, lon) {
+    const THRESH = 0.0005;
+    return claimedBuildings.find(c => Math.abs(c.lat - lat) < THRESH && Math.abs(c.lon - lon) < THRESH) || null;
+  }
+
   // Helpers para popup de edificios
   function polygonCentroid(latlngs) {
     const n = latlngs.length;
@@ -136,12 +147,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const fmtEur = n => new Intl.NumberFormat('es-ES', {
           style: 'currency', currency: 'EUR', maximumFractionDigits: 0
         }).format(n);
+
+        const isClaimed = !!data.registered_by;
+        const statusBadge = isClaimed
+          ? `<span class="building-popup__badge building-popup__badge--claimed">Reclamado · ${data.registered_by.name}</span>`
+          : `<span class="building-popup__badge building-popup__badge--free">Disponible</span>`;
+
+        const loggedIn = window.__SYMBIOSIS?.loggedIn;
+        const claimCta = isClaimed
+          ? ''
+          : loggedIn
+            ? `<a href="/mi-empresa" class="building-popup__cta building-popup__cta--claim">Registrar mi empresa aquí →</a>`
+            : `<a href="/registro" class="building-popup__cta building-popup__cta--claim">¿Tu empresa aquí? Regístrate →</a>`;
+
         popup.setContent(`
           <div class="building-popup">
             <div class="building-popup__header">
               <span class="building-popup__name">${data.building_name}</span>
               <span class="building-popup__area">${fmt(Math.round(data.total_area_m2))} m²</span>
             </div>
+            ${statusBadge}
             <div class="building-popup__metrics">
               <div class="building-popup__metric">
                 <span class="building-popup__metric-label">Potencial solar</span>
@@ -164,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <a href="/estudio?lat=${lat}&lon=${lon}" class="building-popup__cta">
                 Ver análisis completo →
               </a>
+              ${claimCta}
             </div>
           </div>`);
       })
@@ -218,30 +244,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const tags = el.tags || {};
             const centroid = polygonCentroid(latlngs);
 
+            const claimed = nearClaimed(centroid[0], centroid[1]);
+            const baseColor = claimed ? '#f45d48' : '#078080';
+            const baseFill = claimed ? 0.22 : 0.12;
+            const baseWeight = claimed ? 2 : 1.5;
+
             const polygon = L.polygon(latlngs, {
-              color: '#078080',
-              weight: 1.5,
-              fillColor: '#078080',
-              fillOpacity: 0.12,
+              color: baseColor,
+              weight: baseWeight,
+              fillColor: baseColor,
+              fillOpacity: baseFill,
               className: 'interactive-building-mesh'
             });
 
             polygon.on('mouseover', () => {
-              polygon.setStyle({
-                color: '#f45d48',
-                fillColor: '#f45d48',
-                fillOpacity: 0.28,
-                weight: 2.5
-              });
+              polygon.setStyle({ color: '#f45d48', fillColor: '#f45d48', fillOpacity: 0.36, weight: 2.5 });
             });
 
             polygon.on('mouseout', () => {
-              polygon.setStyle({
-                color: '#078080',
-                fillColor: '#078080',
-                fillOpacity: 0.12,
-                weight: 1.5
-              });
+              polygon.setStyle({ color: baseColor, fillColor: baseColor, fillOpacity: baseFill, weight: baseWeight });
             });
 
             polygon.on('click', (e) => {

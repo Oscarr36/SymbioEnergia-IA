@@ -64,6 +64,17 @@ def register_company():
     sector = (data.get("sector") or "").strip() or None
 
     try:
+        for existing in Company.query.all():
+            if existing.lat and existing.lon and _haversine_km(lat, lon, existing.lat, existing.lon) < 0.05:
+                return jsonify({
+                    "error": "Este edificio ya está registrado en la red SymbioEnergia",
+                    "registered_by": existing.name,
+                    "conflict": True,
+                }), 409
+    except Exception as e:
+        logger.warning("Error al verificar duplicados: %s", e)
+
+    try:
         company = Company(
             name=name,
             lat=lat,

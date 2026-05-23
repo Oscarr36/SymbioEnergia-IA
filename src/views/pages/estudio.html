@@ -4,6 +4,61 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/estudio.css') }}">
 {% endblock %}
 {% block content %}
+<!-- Wizard de datos del edificio — se muestra antes del análisis -->
+<div class="estudio-wizard" id="estudio-wizard">
+  <div class="estudio-wizard__card">
+    <div class="wizard-header">
+      <p class="wizard-eyebrow">Personalizar análisis</p>
+      <h2 class="wizard-title">¿Cuánta energía consume tu nave?</h2>
+      <p class="wizard-subtitle">El análisis financiero se calibra con tu consumo real. Introdúcelo manualmente o sube tu factura eléctrica para que la IA extraiga los datos.</p>
+    </div>
+
+    <div class="wizard-tabs">
+      <button class="wizard-tab active" data-wizard-tab="manual">Datos manuales</button>
+      <button class="wizard-tab" data-wizard-tab="factura">Subir factura PDF</button>
+    </div>
+
+    <div class="wizard-panel active" id="wizard-panel-manual">
+      <div class="wizard-field">
+        <label for="wizard-kwh">Consumo anual (kWh/año)</label>
+        <input type="number" id="wizard-kwh" class="wizard-input" placeholder="ej. 185 000" min="1000" max="50000000">
+        <span class="wizard-hint">Si no lo conoces, omítelo y usaremos una estimación basada en la superficie.</span>
+      </div>
+      <div class="wizard-field">
+        <label for="wizard-sector">Sector industrial</label>
+        <select id="wizard-sector" class="wizard-input">
+          <option value="">Seleccionar (opcional)</option>
+          <option value="manufacturing">Manufactura / Industria general</option>
+          <option value="logistics">Logística / Almacenamiento</option>
+          <option value="food">Alimentación / Agroindustria</option>
+          <option value="construction">Construcción / Materiales</option>
+          <option value="automotive">Automoción / Metal</option>
+          <option value="other">Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="wizard-panel" id="wizard-panel-factura">
+      <div class="wizard-upload-area" id="wizard-upload-area">
+        <div class="wizard-upload-icon">📄</div>
+        <p class="wizard-upload-text">Arrastra tu factura eléctrica aquí<br><small>o haz clic para seleccionarla · PDF · máx. 5 MB</small></p>
+        <input type="file" id="wizard-invoice-file" accept=".pdf" class="wizard-file-input">
+      </div>
+      <div class="wizard-invoice-status hidden" id="wizard-invoice-status">
+        <div class="wizard-invoice-spinner"></div>
+        <span id="wizard-invoice-msg">Analizando factura con IA...</span>
+      </div>
+      <div class="wizard-invoice-result hidden" id="wizard-invoice-result"></div>
+      <p class="wizard-privacy-note">La factura se anonimiza con <span class="wizard-privacy-badge">PRESIDIO · AI Act</span> antes de enviarse al modelo. Ningún dato personal sale del servidor.</p>
+    </div>
+
+    <div class="wizard-actions">
+      <button class="wizard-skip" id="wizard-skip">Omitir → usar estimación</button>
+      <button class="wizard-submit" id="wizard-submit">Iniciar análisis →</button>
+    </div>
+  </div>
+</div>
+
 <div class="estudio-container">
   <!-- Área Izquierda: Visor 3D y Modos -->
   <div class="viewer-section">

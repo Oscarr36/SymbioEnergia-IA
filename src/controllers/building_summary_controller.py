@@ -1,5 +1,6 @@
 from flask import request, jsonify
 from src.services import lidar_service, climate_service, regulatory_service
+from src.controllers.company_controller import _haversine_km
 
 
 def get_building_summary():
@@ -30,6 +31,16 @@ def get_building_summary():
     cap = 500000 if is_aragon else 150000
     subsidy_max = min(round(capacity_kwp * 900 * rate), cap)
 
+    registered_by = None
+    try:
+        from src.models.company_model import Company
+        for c in Company.query.all():
+            if c.lat and c.lon and _haversine_km(lat, lon, c.lat, c.lon) < 0.05:
+                registered_by = {"id": c.id, "name": c.name}
+                break
+    except Exception:
+        pass
+
     return jsonify({
         "building_name": geo.get("building_name", "Edificio"),
         "total_area_m2": geo.get("total_area_m2", 0),
@@ -41,4 +52,5 @@ def get_building_summary():
         "is_aragon": is_aragon,
         "confidence_level": geo.get("confidence_level", "media"),
         "data_source": "OpenStreetMap + Open-Meteo + BOA",
+        "registered_by": registered_by,
     })

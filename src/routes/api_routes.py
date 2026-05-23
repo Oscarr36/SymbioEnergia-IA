@@ -173,6 +173,13 @@ def list_companies():
     return company_controller.get_companies()
 
 
+@api_bp.route('/analyze-invoice', methods=['POST'])
+def analyze_invoice():
+    """POST /api/analyze-invoice — extrae datos de consumo de una factura PDF."""
+    from src.controllers import invoice_controller
+    return invoice_controller.analyze_invoice()
+
+
 @api_bp.route('/user/company', methods=['POST'])
 def update_user_company():
     """

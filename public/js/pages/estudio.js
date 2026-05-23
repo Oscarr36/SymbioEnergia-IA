@@ -1,5 +1,5 @@
 // estudio.js — Controlador de la página de estudio del edificio
-// Flujo: inicializar scene3d → lanzar 5 peticiones API en paralelo → renderizar resultados
+// Flujo: wizard de datos → scene3d → 5 peticiones API en paralelo → renderizar resultados
 
 import { SymbioScene } from '../components/scene3d.js';
 
@@ -21,6 +21,103 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Inicializar la Escena 3D
   const scene = new SymbioScene('viewer-3d');
 
+  // ── Wizard de datos del edificio ──────────────────────────────────────────
+  let userKwh = null;
+  const wizard = document.getElementById('estudio-wizard');
+
+  function closeWizard(kwh) {
+    userKwh = kwh || null;
+    wizard.classList.add('wizard--hidden');
+    setTimeout(() => { wizard.remove(); }, 350);
+    loadAnalysis(userKwh);
+  }
+
+  // Tabs del wizard
+  document.querySelectorAll('.wizard-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.wizard-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.wizard-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`wizard-panel-${btn.dataset.wizardTab}`).classList.add('active');
+    });
+  });
+
+  // Subir factura PDF → analizar con IA
+  const invoiceFile = document.getElementById('wizard-invoice-file');
+  const uploadArea  = document.getElementById('wizard-upload-area');
+  const statusEl    = document.getElementById('wizard-invoice-status');
+  const resultEl    = document.getElementById('wizard-invoice-result');
+
+  let extractedKwh = null;
+
+  ['dragenter', 'dragover'].forEach(ev => uploadArea.addEventListener(ev, e => { e.preventDefault(); uploadArea.classList.add('drag-over'); }));
+  ['dragleave', 'drop'].forEach(ev => uploadArea.addEventListener(ev, () => uploadArea.classList.remove('drag-over')));
+  uploadArea.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleInvoiceFile(e.dataTransfer.files[0]); });
+  invoiceFile.addEventListener('change', () => { if (invoiceFile.files[0]) handleInvoiceFile(invoiceFile.files[0]); });
+
+  async function handleInvoiceFile(file) {
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      alert('Solo se aceptan ficheros PDF.'); return;
+    }
+    statusEl.classList.remove('hidden');
+    resultEl.classList.add('hidden');
+    document.getElementById('wizard-invoice-msg').textContent = 'Analizando factura con IA...';
+
+    const form = new FormData();
+    form.append('invoice', file);
+
+    try {
+      const res = await fetch('/api/analyze-invoice', { method: 'POST', body: form });
+      const data = await res.json();
+      statusEl.classList.add('hidden');
+
+      if (data.error && !data.kwh_annual) {
+        resultEl.innerHTML = `<p style="color:var(--coral);font-size:.82rem">No se pudieron extraer datos. Usa el formulario manual.</p>`;
+        resultEl.classList.remove('hidden');
+        return;
+      }
+
+      extractedKwh = data.kwh_annual || null;
+      const fmtN = n => n ? new Intl.NumberFormat('es-ES').format(Math.round(n)) : '—';
+      const fmtE = n => n ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n) : '—';
+
+      resultEl.innerHTML = `
+        <div class="wizard-invoice-result__row">
+          <span class="wizard-invoice-result__label">Consumo anual</span>
+          <span class="wizard-invoice-result__value">${fmtN(data.kwh_annual)} kWh</span>
+        </div>
+        <div class="wizard-invoice-result__row">
+          <span class="wizard-invoice-result__label">Coste anual estimado</span>
+          <span class="wizard-invoice-result__value">${fmtE(data.cost_annual_eur)}</span>
+        </div>
+        ${data.tariff ? `<div class="wizard-invoice-result__row">
+          <span class="wizard-invoice-result__label">Tarifa</span>
+          <span class="wizard-invoice-result__value">${data.tariff}</span>
+        </div>` : ''}
+        <p class="wizard-invoice-result__confidence">Confianza: ${data.confidence || 'media'}</p>`;
+      resultEl.classList.remove('hidden');
+    } catch {
+      statusEl.classList.add('hidden');
+      resultEl.innerHTML = `<p style="color:var(--coral);font-size:.82rem">Error al comunicarse con el servidor.</p>`;
+      resultEl.classList.remove('hidden');
+    }
+  }
+
+  document.getElementById('wizard-skip').addEventListener('click', () => closeWizard(null));
+
+  document.getElementById('wizard-submit').addEventListener('click', () => {
+    const activeTab = document.querySelector('.wizard-tab.active')?.dataset?.wizardTab;
+    let kwh = null;
+    if (activeTab === 'manual') {
+      const raw = parseFloat(document.getElementById('wizard-kwh').value);
+      kwh = !isNaN(raw) && raw > 0 ? raw : null;
+    } else {
+      kwh = extractedKwh;
+    }
+    closeWizard(kwh);
+  });
+  // ──────────────────────────────────────────────────────────────────────────
+
   // Helper de formateo de moneda en Euros
   const eurFormatter = new Intl.NumberFormat('es-ES', {
     style: 'currency',
@@ -39,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 3. Orquestador de peticiones en paralelo
-  async function loadAnalysis() {
+  async function loadAnalysis(kwh) {
     try {
       // Estado de carga inicial
       document.getElementById('building-name').textContent = 'Escaneando cubierta...';
@@ -64,13 +161,15 @@ document.addEventListener('DOMContentLoaded', () => {
           });
       };
 
+      const kwhParam = kwh ? `&kwh=${Math.round(kwh)}` : '';
+
       // Peticiones en paralelo a los 5 Agentes de IA — se renderizan al completarse
       const [geo, climate, symbiosis, regulatory, financial] = await Promise.all([
         fetchJson(`/api/geo?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/climate?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/symbiosis?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/regulatory?lat=${lat}&lon=${lon}`),
-        fetchJson(`/api/financial?lat=${lat}&lon=${lon}`)
+        fetchJson(`/api/financial?lat=${lat}&lon=${lon}${kwhParam}`)
       ]);
 
       // 4. Renderizar Agente 1: Geo / LiDAR
@@ -546,8 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Ejecutar carga de datos
-  loadAnalysis();
+  // La carga la dispara el wizard al cerrarse (closeWizard → loadAnalysis(kwh))
 
   // 9. Controlador de Pestañas (Tabs Sidebar)
   const tabButtons = document.querySelectorAll('.tab-btn');
