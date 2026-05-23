@@ -175,7 +175,7 @@ def _fetch_open_meteo(lat: float, lon: float) -> dict:
         "timezone": "Europe/Madrid",
     }
 
-    response = requests.get(OPEN_METEO_ARCHIVE, params=params, timeout=20)
+    response = requests.get(OPEN_METEO_ARCHIVE, params=params, timeout=8)
     response.raise_for_status()
     data = response.json()
 

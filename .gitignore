@@ -16,3 +16,4 @@ data/lidar/
 *.laz
 *.las
 .claude/
+backup/

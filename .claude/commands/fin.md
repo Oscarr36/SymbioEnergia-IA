@@ -22,4 +22,14 @@ Pasos obligatorios — hazlos todos, en orden:
 
 8. **DEPENDENCIES** — Actualiza si se añadieron o eliminaron paquetes de requirements.txt.
 
-Después del update, muestra un resumen de 3 líneas máximo de qué cambió.
+**PASO FINAL — Git push**
+Después de actualizar `.readmeAI`, ejecuta:
+```
+git add -A
+git commit -m "chore(session): cierre de sesión — [resumen de 1 línea de lo trabajado hoy]"
+git push origin main
+```
+
+Usa el resumen del CHANGE LOG como mensaje de commit.
+
+Después del push, muestra un resumen de 3 líneas máximo de qué cambió y confirma que el push fue exitoso.

@@ -45,15 +45,26 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('building-name').textContent = 'Escaneando cubierta...';
       document.getElementById('transparency-confidence').textContent = 'Analizando...';
 
-      const fetchJson = url => fetch(url).then(r => {
-        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
-        return r.json();
-      }).catch(e => {
-        console.error(`Error cargando API en ${url}:`, e);
-        return { status: "error", message: e.message };
-      });
+      const AGENT_TIMEOUT_MS = 18000;
 
-      // Peticiones en paralelo a los 5 Agentes de IA
+      const fetchJson = url => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), AGENT_TIMEOUT_MS);
+        return fetch(url, { signal: ctrl.signal })
+          .then(r => {
+            clearTimeout(timer);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          })
+          .catch(e => {
+            clearTimeout(timer);
+            const msg = e.name === 'AbortError' ? 'Timeout (>18s)' : e.message;
+            console.warn(`[agente] ${url} → ${msg}`);
+            return { status: "error", message: msg };
+          });
+      };
+
+      // Peticiones en paralelo a los 5 Agentes de IA — se renderizan al completarse
       const [geo, climate, symbiosis, regulatory, financial] = await Promise.all([
         fetchJson(`/api/geo?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/climate?lat=${lat}&lon=${lon}`),
