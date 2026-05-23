@@ -1,152 +1,128 @@
-# Cómo colaborar en SymbioEnergia IA
+# Cómo contribuir a SymbioEnergia IA
 
-Somos dos: **Óscar** y **Lucía**. Este documento define exactamente cómo trabajamos para que el código siempre sea coherente, aunque cada uno esté trabajando en su parte.
+¡Gracias por tu interés! SymbioEnergia IA está diseñado desde el principio para ser reutilizado y mejorado por la comunidad.
 
 ---
 
-## El contrato de trabajo
+## Formas de contribuir
 
-### Regla número 1 — el `.readmeAI` es la fuente de verdad
-Antes de escribir una sola línea, abre una sesión de IA y dale el `.readmeAI`. El asistente leerá exactamente qué estructura existe, qué convenciones seguir y en qué estado está el proyecto. Así los dos generamos código con la misma semántica.
+### 1. Adaptar a tu comunidad autónoma
 
-### Regla número 2 — nunca commits directos a `main`
-Cada uno trabaja en su rama. Main solo recibe código revisado.
+La contribución más valiosa es adaptar el módulo de normativa a otra región española:
 
-### Regla número 3 — el `.readmeAI` se actualiza al final de cada sesión
-Si creas un fichero nuevo, cambias una función o tomas una decisión de diseño → actualiza el `.readmeAI`. Así la otra persona (y su IA) lo verá en la siguiente sesión.
+1. Haz fork del repositorio
+2. Edita `src/services/regulatory_service.py` — añade las subvenciones de tu CCAA al array `SUBSIDIES_DB`
+3. Actualiza el `README.md` con las fuentes de datos de tu región
+4. Abre una Pull Request con título `feat(normativa): añadir subvenciones [TU CCAA]`
+
+### 2. Reportar un bug
+
+- Abre un [Issue](https://github.com/Oscarr36/SymbioEnergia-IA/issues) con el prefijo `[BUG]`
+- Incluye: pasos para reproducirlo, comportamiento esperado, comportamiento real, versión de Python y SO
+
+### 3. Proponer una mejora
+
+- Abre un [Issue](https://github.com/Oscarr36/SymbioEnergia-IA/issues) con el prefijo `[MEJORA]`
+- Describe el problema que resuelve antes de describir la solución
+
+### 4. Corregir documentación
+
+Los errores en el README, CONTRIBUTING o comentarios del código se aceptan directamente como PR sin issue previo.
 
 ---
 
 ## Flujo de trabajo
 
+```bash
+# 1. Fork y clone
+git clone https://github.com/TU-USUARIO/SymbioEnergia-IA.git
+cd SymbioEnergia-IA
+
+# 2. Crear rama de feature
+git checkout -b feature/descripcion-corta
+
+# 3. Instalar dependencias
+python -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
+pip install -r requirements.txt
+
+# 4. Hacer cambios y comitear
+git add .
+git commit -m "feat(scope): descripcion del cambio"
+
+# 5. Push y Pull Request
+git push origin feature/descripcion-corta
 ```
-1. git pull origin main          ← siempre empezar con lo último
-2. git checkout -b feature/mi-modulo
-3. [ trabajar — ver módulos abajo ]
-4. git add .
-5. git commit -m "feat(scope): descripcion"
-6. git push origin feature/mi-modulo
-7. Abrir Pull Request en GitHub → pedir review al otro
-8. Merge a main
-```
-
----
-
-## Quién trabaja en qué
-
-| Módulo | Ficheros principales | Responsable |
-|--------|---------------------|------------|
-| Backend — servicios IA | `src/services/*.py` | — |
-| Backend — controladores | `src/controllers/*.py` | — |
-| Frontend — 3D viewer | `public/js/components/scene3d.js` | — |
-| Frontend — dashboard (mapa) | `public/js/pages/dashboard.js` | — |
-| Frontend — página estudio | `public/js/pages/estudio.js` | — |
-| CSS — estilos globales | `public/css/base/`, `public/css/components/` | — |
-| CSS — páginas | `public/css/pages/` | — |
-| Templates HTML | `src/views/pages/` | — |
-
-> Rellena la columna "Responsable" con tu nombre cuando empieces a trabajar en ese módulo.
 
 ---
 
 ## Convenciones de commits
 
 ```
-feat(scope):    nueva funcionalidad
-fix(scope):     corrección de bug
-chore(scope):   mantenimiento (deps, config, .readmeAI)
-style(scope):   solo CSS/formato, sin lógica
+feat(scope):     nueva funcionalidad
+fix(scope):      corrección de bug
+chore(scope):    mantenimiento (deps, config)
+style(scope):    solo CSS/formato
 refactor(scope): refactorización sin cambio de comportamiento
-test(scope):    añadir o corregir tests
-docs(scope):    documentación
+docs(scope):     solo documentación
 ```
 
-**Scopes:** `geo` · `climate` · `symbiosis` · `regulatory` · `financial` · `dashboard` · `estudio` · `ui` · `api` · `db`
-
-Ejemplos:
-```
-feat(climate): integrar AEMET OpenData con coordenadas reales
-fix(estudio): corregir paneles solares fuera del footprint
-chore(readmeai): actualizar PROGRESS con tareas completadas
-```
+**Scopes disponibles:** `geo` · `climate` · `symbiosis` · `regulatory` · `financial` · `llm` · `auth` · `dashboard` · `estudio` · `ui` · `api` · `db`
 
 ---
 
-## Resolución de conflictos
+## Estructura del proyecto
 
-Si los dos modificáis el mismo fichero:
+```
+src/services/       # Aquí van las integraciones con APIs externas
+src/controllers/    # Aquí va la lógica de negocio
+src/routes/         # Solo definición de rutas, sin lógica
+src/views/          # Templates Jinja2, sin lógica inline
+public/css/         # Estilos BEM, variables en base/variables.css
+public/js/          # ES modules, sin bundler
+```
 
-1. `git pull origin main` — actualizar tu rama con lo último de main
-2. Resolver los conflictos manualmente
-3. Commitear la resolución: `git commit -m "chore: merge conflict resolution"`
-
-Para **evitar conflictos**: antes de empezar a trabajar en un fichero, comenta en el grupo que vas a tocarlo. Respeta los módulos asignados en la tabla de arriba.
+Ver el [README](README.md) para la arquitectura completa.
 
 ---
 
-## Requisitos del hackathon que afectan al código
+## Checklist antes de abrir una PR
 
-> Estos requisitos son **obligatorios**. El incumplimiento descalifica el proyecto.
-
-| Requisito | Detalle |
-|----------|---------|
-| **Licencia Apache 2.0** | Todo el código bajo Apache 2.0 desde el primer commit. No mezclar con librerías incompatibles (GPL, propietarias). |
-| **Código 100% abierto** | Sin APIs de pago como componente central. Sin modelos propietarios como caja negra sin explicabilidad. |
-| **IA como núcleo** | La IA debe ser el componente central, no un añadido cosmético. |
-| **Demo real** | El vídeo del 29 de mayo debe mostrar la app funcionando de verdad, no mockups ni screencasts de diseño. |
-| **HRIA integrado** | El agente Simbiosis debe evaluar impactos negativos antes de recomendar comunidades energéticas. |
-| **Trazabilidad** | Cada recomendación debe indicar qué datos se usaron, de qué fuente y con qué margen de confianza. |
-| **Código preexistente** | Si usáis código de proyectos anteriores, debe estar documentado y no puede ser el núcleo no modificado de la solución. |
-
-### Deadlines
-| Fecha | Qué hay que tener listo |
-|-------|------------------------|
-| **27 mayo** | Repo público + README documentado |
-| **29 mayo** | Vídeo demo (app real) + evaluación HRIA en hria.eu |
-| **2 junio** | Presentación presencial Zaragoza — 10 min demo + Q&A |
+- [ ] El código sigue las convenciones del proyecto (snake_case Python, BEM CSS, const/let JS)
+- [ ] No hay secretos ni claves API en el código
+- [ ] Las dependencias añadidas son compatibles con Apache 2.0
+- [ ] El `requirements.txt` está actualizado si se añadieron paquetes
+- [ ] El README refleja los cambios si afectan a la instalación o uso
 
 ---
 
-## Setup en una máquina nueva
+## Compatibilidad de licencias
 
-```bash
-git clone https://github.com/Oscarr36/SymbioEnergia-IA.git
-cd SymbioEnergia-IA
+Este proyecto usa **Apache 2.0**. Las contribuciones deben usar dependencias compatibles:
 
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # Linux/macOS
-
-pip install -r requirements.txt
-
-cp config/.env.example config/.env
-# Edita config/.env — añade FLASK_SECRET_KEY y AEMET_API_KEY
-
-python run.py
-# → http://localhost:5000
-```
+| Compatible con Apache 2.0 | No compatible |
+|--------------------------|---------------|
+| MIT, BSD, ISC, Apache 2.0 | GPL, AGPL (copyleft fuerte) |
+| LGPL (con cautela) | Licencias propietarias |
 
 ---
 
-## Usar la IA de forma efectiva
+## Código preexistente (Art. 11 T&C del hackathon)
 
-Al iniciar cualquier sesión de IA (Claude, Cursor, etc.):
-
-1. **Dale el `.readmeAI`** — es el contexto completo del proyecto
-2. La IA sabrá exactamente qué estructura existe, qué convenciones seguir y en qué estado está todo
-3. Al terminar la sesión, pídele que **actualice el `.readmeAI`** con los cambios que hizo
-
-Ejemplo de prompt de inicio:
-```
-Aquí está el .readmeAI de mi proyecto. Léelo completamente antes de empezar.
-[pegar contenido del .readmeAI]
-```
+El equipo fundador declara que:
+- Los prototipos visuales (viewer 3D, mapa) fueron desarrollados en las semanas previas como exploración técnica
+- Los 5 agentes de IA y la integración con APIs de datos abiertos se desarrollaron durante el período del hackathon (22-27 mayo 2026)
+- El código preexistente **no constituye el núcleo funcional de la solución**
+- Todas las dependencias son compatibles con Apache 2.0
 
 ---
 
 ## Contacto
 
-| Persona | Email | GitHub |
-|---------|-------|--------|
-| Óscar Blasco Armengod | blascooscar36@gmail.com | @Oscarr36 |
-| Lucía Claver Bolea | claverbolealucia@gmail.com | — |
+| Persona | Email |
+|---------|-------|
+| Óscar Blasco Armengod | blascooscar36@gmail.com |
+| Lucía Claver Bolea | claverbolealucia@gmail.com |
+
+Para vulnerabilidades de seguridad, usa el proceso descrito en [SECURITY.md](SECURITY.md) — no abras un issue público.

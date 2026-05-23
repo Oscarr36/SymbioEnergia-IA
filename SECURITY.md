@@ -41,6 +41,20 @@ Este proyecto aplica los siguientes principios desde el primer commit:
 - El modo `DEBUG` de Flask solo se activa si `FLASK_DEBUG=1` en el entorno. En producción nunca debe estar activo.
 - No se exponen rutas de administración ni endpoints de introspección en producción.
 
+### Anonimización PII (AI Act compliant)
+- Antes de enviar cualquier texto a un LLM externo, `anonymizer_service.py` detecta y sustituye entidades PII (CIF, NIF, IBAN, email, teléfono) usando Microsoft Presidio con fallback regex.
+- El informe de anonimización se incluye en la respuesta API (`entities_found`, `method`) para trazabilidad completa.
+
+### IA local con Ollama
+- Si Ollama está disponible en `localhost:11434`, el sistema lo usa por defecto — los datos **nunca salen del servidor**.
+- La cadena de proveedores es: Ollama → GROQ → fallback estructurado.
+- El endpoint `GET /api/llm/health` expone el proveedor activo en cada momento.
+
+### Autenticación
+- Las contraseñas se almacenan como hash PBKDF2-SHA256 via `werkzeug.security.generate_password_hash`.
+- Las sesiones usan la `FLASK_SECRET_KEY` configurada en `.env`.
+- No se almacenan contraseñas en texto plano ni en logs.
+
 ### Trazabilidad
 - Cada recomendación generada por los agentes de IA registra la fuente de datos usada, la fecha de consulta y el margen de confianza, cumpliendo con el requisito de explicabilidad del hackathon.
 
