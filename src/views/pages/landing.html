@@ -1,0 +1,236 @@
+{% extends 'layout.html' %}
+{% block title %}SymbioEnergia IA · Consultor Energético para Industria{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/landing.css') }}">
+{% endblock %}
+{% block content %}
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero__inner">
+
+    <div class="hero__copy">
+      <p class="hero__eyebrow">Consultor Energético IA · Aragón</p>
+      <h1 class="hero__headline">
+        Tu tejado genera<br>
+        <span class="hero__rotator" aria-label="energía, ingresos, independencia">
+          <span class="hero__word hero__word--1">energía</span>
+          <span class="hero__word hero__word--2">ingresos</span>
+          <span class="hero__word hero__word--3">independencia</span>
+        </span>
+      </h1>
+      <p class="hero__sub">
+        Análisis LiDAR de cubierta, radiación solar real y comunidades energéticas conforme al RD-ley&nbsp;7/2026.
+        Sin visita técnica. Sin coste.
+      </p>
+      <div class="hero__actions">
+        <a href="/mapa" class="hero__btn hero__btn--primary">Analizar mi empresa</a>
+        <a href="#como-funciona" class="hero__btn hero__btn--ghost">Ver cómo funciona</a>
+      </div>
+      <div class="hero__trust">
+        <span class="hero__badge">Apache 2.0</span>
+        <span class="hero__sep" aria-hidden="true"></span>
+        <span class="hero__badge">PNOA · AEMET · OMIE</span>
+        <span class="hero__sep" aria-hidden="true"></span>
+        <span class="hero__badge">AI Act compliant</span>
+      </div>
+    </div>
+
+    <div class="hero__visual" aria-hidden="true">
+      <!-- App preview card -->
+      <div class="app-card">
+        <div class="app-card__chrome">
+          <span class="app-card__dot app-card__dot--r"></span>
+          <span class="app-card__dot app-card__dot--y"></span>
+          <span class="app-card__dot app-card__dot--g"></span>
+          <span class="app-card__url">Polígono Industrial Teruel Norte</span>
+        </div>
+        <div class="app-card__body">
+          <div class="roof-viz">
+            <div class="roof-viz__label">Cubierta analizada · LiDAR 0.5m</div>
+            <div class="roof-viz__grid">
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+              <div class="roof-viz__panel"></div>
+            </div>
+            <div class="roof-viz__scan"></div>
+          </div>
+          <div class="app-card__metrics">
+            <div class="app-card__metric">
+              <span class="app-card__metric-lbl">Capacidad</span>
+              <span class="app-card__metric-val" data-count="284">0</span>
+              <span class="app-card__metric-unit">kWp</span>
+            </div>
+            <div class="app-card__metric">
+              <span class="app-card__metric-lbl">Ahorro anual</span>
+              <span class="app-card__metric-val" data-count="38400">0</span>
+              <span class="app-card__metric-unit">€/año</span>
+            </div>
+            <div class="app-card__metric">
+              <span class="app-card__metric-lbl">Payback</span>
+              <span class="app-card__metric-val" data-count="6">0</span>
+              <span class="app-card__metric-unit">años</span>
+            </div>
+          </div>
+          <div class="app-card__agents">
+            <span class="app-card__agent app-card__agent--done">Geo-Scanner</span>
+            <span class="app-card__agent app-card__agent--done">Clima</span>
+            <span class="app-card__agent app-card__agent--done">Financiero</span>
+            <span class="app-card__agent app-card__agent--loading">Simbiosis</span>
+          </div>
+        </div>
+      </div>
+      <!-- Floating chips -->
+      <div class="hero__chip hero__chip--1">RD-ley 7/2026</div>
+      <div class="hero__chip hero__chip--2">STEP Aragón · hasta 500.000€</div>
+      <div class="hero__chip hero__chip--3">LiDAR PNOA · 0.5m resolución</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── STATS BAR ─────────────────────────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="stats-bar__inner">
+    <div class="stats-bar__item">
+      <span class="stats-bar__num" data-count="2800">0</span>
+      <span class="stats-bar__unit">MWp</span>
+      <span class="stats-bar__lbl">Potencial solar industrial en Aragón</span>
+    </div>
+    <div class="stats-bar__divider" aria-hidden="true"></div>
+    <div class="stats-bar__item">
+      <span class="stats-bar__num" data-count="500">0</span>
+      <span class="stats-bar__unit">k€</span>
+      <span class="stats-bar__lbl">Subvención máxima STEP por empresa</span>
+    </div>
+    <div class="stats-bar__divider" aria-hidden="true"></div>
+    <div class="stats-bar__item">
+      <span class="stats-bar__num" data-count="6">0</span>
+      <span class="stats-bar__unit">años</span>
+      <span class="stats-bar__lbl">Payback medio instalación solar industrial</span>
+    </div>
+    <div class="stats-bar__divider" aria-hidden="true"></div>
+    <div class="stats-bar__item">
+      <span class="stats-bar__num" data-count="5">0</span>
+      <span class="stats-bar__unit">km</span>
+      <span class="stats-bar__lbl">Radio comunidad energética RD&nbsp;7/2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────────────────────── -->
+<section class="how" id="como-funciona">
+  <div class="how__inner">
+    <div class="how__header" data-aos="fade-up">
+      <p class="eyebrow">Proceso</p>
+      <h2 class="how__title">Informe completo<br>en menos de 30 segundos</h2>
+    </div>
+    <div class="how__steps">
+      <div class="how__step" data-aos="fade-up" data-aos-delay="0">
+        <div class="how__step-num">01</div>
+        <div class="how__step-body">
+          <h3 class="how__step-title">Busca tu empresa</h3>
+          <p class="how__step-desc">Introduce la dirección o haz clic en el mapa. El sistema localiza tu nave industrial por coordenadas exactas usando datos LiDAR del PNOA.</p>
+        </div>
+      </div>
+      <div class="how__connector" aria-hidden="true"></div>
+      <div class="how__step" data-aos="fade-up" data-aos-delay="100">
+        <div class="how__step-num">02</div>
+        <div class="how__step-body">
+          <h3 class="how__step-title">5 agentes IA en paralelo</h3>
+          <p class="how__step-desc">Geo-Scanner, Clima, Simbiosis, Normativa y Financiero analizan tu cubierta, el microclima, las empresas vecinas y las subvenciones aplicables.</p>
+        </div>
+      </div>
+      <div class="how__connector" aria-hidden="true"></div>
+      <div class="how__step" data-aos="fade-up" data-aos-delay="200">
+        <div class="how__step-num">03</div>
+        <div class="how__step-body">
+          <h3 class="how__step-title">Informe ejecutivo</h3>
+          <p class="how__step-desc">Recibes qué instalar, cuánto cuesta, cuándo recuperas la inversión y qué subvenciones puedes solicitar. Con trazabilidad completa de cada dato.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AGENTS GRID ───────────────────────────────────────────────────────── -->
+<section class="agents" id="agentes">
+  <div class="agents__inner">
+    <div class="agents__header" data-aos="fade-up">
+      <p class="eyebrow">5 Agentes especializados</p>
+      <h2 class="agents__title">Cada dato, de su fuente</h2>
+    </div>
+    <div class="agents__grid">
+
+      <div class="agent-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="agent-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg>
+        </div>
+        <h3 class="agent-card__name">Geo-Scanner</h3>
+        <p class="agent-card__desc">LiDAR PNOA 0.5m. Calcula área de cubierta, orientación e inclinación óptima para instalación fotovoltaica.</p>
+        <span class="agent-card__source">PNOA · IGN · Overpass API</span>
+      </div>
+
+      <div class="agent-card" data-aos="fade-up" data-aos-delay="60">
+        <div class="agent-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </div>
+        <h3 class="agent-card__name">Clima</h3>
+        <p class="agent-card__desc">3 años de datos ERA5 reales. Radiación solar horaria, temperatura media y análisis de microclima local por coordenadas.</p>
+        <span class="agent-card__source">Open-Meteo ERA5 · AEMET</span>
+      </div>
+
+      <div class="agent-card" data-aos="fade-up" data-aos-delay="120">
+        <div class="agent-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="m10.7 13.5 2.6 1m0-5-2.6 1"/></svg>
+        </div>
+        <h3 class="agent-card__name">Simbiosis</h3>
+        <p class="agent-card__desc">Detecta empresas vecinas en radio 5 km para formar comunidades energéticas conforme al RD-ley 7/2026. Evaluación HRIA incluida.</p>
+        <span class="agent-card__source">OSM · BD registradas · RD 7/2026</span>
+      </div>
+
+      <div class="agent-card" data-aos="fade-up" data-aos-delay="180">
+        <div class="agent-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3 class="agent-card__name">Normativa</h3>
+        <p class="agent-card__desc">Subvenciones STEP Aragón, MOVES III, ICO y 5 programas europeos. Filtradas por tu sector y ubicación. Actualizadas semanalmente.</p>
+        <span class="agent-card__source">BOA · BOE · IDAE · Horizon Europe</span>
+      </div>
+
+      <div class="agent-card agent-card--featured" data-aos="fade-up" data-aos-delay="240">
+        <div class="agent-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3 class="agent-card__name">Financiero</h3>
+        <p class="agent-card__desc">ROI, payback, VAN y TIR calculados con precios OMIE reales. Escenarios de financiación bancaria con cuota mensual estimada.</p>
+        <span class="agent-card__source">OMIE · Precio mercado eléctrico</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FINAL CTA ─────────────────────────────────────────────────────────── -->
+<section class="final-cta">
+  <div class="final-cta__inner" data-aos="fade-up">
+    <p class="final-cta__pre">Sin registro. Sin coste. Sin visita técnica.</p>
+    <h2 class="final-cta__title">Empieza el análisis<br>de tu empresa ahora</h2>
+    <a href="/mapa" class="final-cta__btn">Analizar mi empresa</a>
+    <p class="final-cta__note">Código abierto · Apache 2.0 · Universidad de Zaragoza · Hackathon IA Responsable 2026</p>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/landing.js') }}"></script>
+{% endblock %}

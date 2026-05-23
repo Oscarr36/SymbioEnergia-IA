@@ -5,6 +5,11 @@ web_bp = Blueprint('web', __name__)
 
 
 @web_bp.route('/')
+def landing():
+    return render_template('pages/landing.html')
+
+
+@web_bp.route('/mapa')
 def dashboard():
     return render_template('pages/dashboard.html')
 

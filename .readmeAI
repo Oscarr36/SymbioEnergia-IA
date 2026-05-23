@@ -242,7 +242,8 @@ SymbioEnergia-IA/
 │   │       ├── regulatory.html        ← Página agente Normativa
 │   │       ├── financial.html         ← Página agente Financiero
 │   │       ├── login.html             ← Nuevo: login/registro empresa (mode param)
-│   │       └── mi_empresa.html        ← Nuevo: panel empresa autenticada con KPIs y proyección
+│   │       ├── mi_empresa.html        ← Nuevo: panel empresa autenticada con KPIs y proyección
+│   │       └── landing.html           ← Nuevo: home page estilo Uber/Niba (hero + stats + agentes + CTA)
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── web_routes.py             ← Rutas HTML (Blueprint 'web')
@@ -281,7 +282,8 @@ SymbioEnergia-IA/
 │   │       ├── financial.css
 │   │       ├── regulatory.css
 │   │       ├── login.css              ← Nuevo: formulario login/registro
-│   │       └── mi_empresa.css         ← Nuevo: panel empresa autenticada
+│   │       ├── mi_empresa.css         ← Nuevo: panel empresa autenticada
+│   │       └── landing.css            ← Nuevo: estilos landing page
 │   ├── js/
 │   │   ├── components/               ← Módulos JS reutilizables
 │   │   │   ├── scene3d.js            ← Three.js viewer 3D (ES module, export class SymbioScene)
@@ -294,7 +296,8 @@ SymbioEnergia-IA/
 │   │       ├── climate.js
 │   │       ├── symbiosis.js
 │   │       ├── financial.js
-│   │       └── regulatory.js
+│   │       ├── regulatory.js
+│   │       └── landing.js             ← Nuevo: word rotator + counter animado
 │   └── assets/
 │       └── images/
 │
@@ -334,7 +337,8 @@ SymbioEnergia-IA/
 ### Rutas web (Blueprint 'web')
 | Ruta | Handler | Template |
 |------|---------|----------|
-| `GET /` | `web_routes.py:dashboard` | `pages/dashboard.html` |
+| `GET /` | `web_routes.py:landing` | `pages/landing.html` |
+| `GET /mapa` | `web_routes.py:dashboard` | `pages/dashboard.html` |
 | `GET /estudio` | `web_routes.py:estudio` | `pages/estudio.html` |
 | `GET /geo` | `web_routes.py:geo` | `pages/geo_analysis.html` |
 | `GET /clima` | `web_routes.py:clima` | `pages/climate_analysis.html` |
@@ -509,16 +513,16 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-App funcional con login de empresas, datos cargando en estudio, y seguridad IA (Ollama + Presidio). Deadline demo: 29 mayo 2026 (6 días).
+Landing page premium implementada. App lista para demo. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (6 días).
 
 ### Contexto
-Sesión 2026-05-23 (segunda parte): se corrigió bug crítico en estudio.js (2 llaves sobrantes). Se implementó sistema completo de login/empresa. Se añadió Ollama + Presidio para seguridad IA (capa AI Act). Se añadieron proyectos europeos en normativa. Se creó red de simbiosis a partir de empresas registradas en BD.
+Sesión 2026-05-23 (Lucía): configuración completa del entorno de desarrollo en ordenador de Lucía (Git, Python deps, GitHub token). Implementada landing page estilo Uber/Niba: hero con palabra rotante animada, card de previsualización de app, stats bar, how-it-works, grid de 5 agentes, CTA final. Ruta `/` ahora sirve la landing; mapa movido a `/mapa`.
 
 ### Último paso tomado
-Sistema de login/registro de empresas completo: `/login`, `/registro`, `/mi-empresa`, `User` model con campos energéticos, `auth_controller.py`, sync de datos análisis → perfil usuario. Navbar muestra nombre empresa si hay sesión activa.
+Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` → landing, `/mapa` → mapa anterior. Navbar actualizado. Verificado 200 OK en producción local.
 
 ### Próximo paso inmediato
-1. README documentado (deadline 27 mayo — en 4 días)
+1. README documentado (deadline 27 mayo 2026 — URGENTE, en 4 días)
 2. Vídeo demo grabado con Polígono Industrial Teruel Norte (deadline 29 mayo)
 3. Evaluación HRIA en hria.eu (deadline 29 mayo)
 
@@ -547,6 +551,7 @@ Sistema de login/registro de empresas completo: `/login`, `/registro`, `/mi-empr
 | 2026-05-23 | Presidio para anonimización PII (regex fallback si no disponible) | Sin anonimización | Requisito AI Act evaluado por AESIA; datos sensibles nunca llegan al LLM cloud |
 | 2026-05-23 | Login con Flask session nativa + werkzeug hash | Flask-Login, JWT | Sin dependencias externas; suficiente para hackathon; werkzeug ya incluido con Flask |
 | 2026-05-23 | user_model.py con campos energéticos (lat, lon, capacidad, ahorro, payback) | Tabla separada AnalysisHistory | Perfil autocontenido; una sola query para renderizar /mi-empresa |
+| 2026-05-23 | Landing page en `/`, mapa movido a `/mapa` | Mapa como home directamente | El jurado y los usuarios necesitan ver propuesta de valor antes del mapa; patrón estándar en SaaS (Uber, Niba) |
 
 ---
 
@@ -594,6 +599,11 @@ Sistema de login/registro de empresas completo: `/login`, `/registro`, `/mi-empr
 - [x] 2026-05-23 — Navbar con sesión activa (nombre empresa si autenticado)
 - [x] 2026-05-23 — Sync análisis→perfil usuario al guardar empresa
 
+### Completado esta sesión (Lucía, 2026-05-23)
+- [x] 2026-05-23 — Entorno de desarrollo Lucía configurado (Git, Python 3.14, deps, GitHub token)
+- [x] 2026-05-23 — Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final
+- [x] 2026-05-23 — Ruta `/` → landing, `/mapa` → mapa anterior. Navbar actualizado.
+
 ### Backlog
 - [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -631,3 +641,4 @@ Sistema de login/registro de empresas completo: `/login`, `/registro`, `/mi-empr
 | 2026-05-23 | AI | Rediseño completo de estilos: todos los CSS reescritos, hardcoded greens eliminados, navbar/footer claros, Leaflet Positron, 3D viewer #1a1a2e. Nuevas variables CSS consistentes. |
 | 2026-05-23 | AI | Ollama local AI + Presidio PII anonymization + registro empresas BD + red simbiosis DB-first + proyectos europeos normativa + empresas registradas en mapa dashboard. |
 | 2026-05-23 | AI | Fix crítico estudio.js (2 llaves sobrantes que bloqueaban toda carga) + login/registro empresas + panel /mi-empresa con KPIs y proyección ahorro + sync análisis→perfil + navbar con sesión activa. |
+| 2026-05-23 | Lucía/AI | Entorno Lucía configurado (Git, deps, GitHub token). Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final. `/` → landing, `/mapa` → mapa. |
