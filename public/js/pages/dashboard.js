@@ -75,9 +75,7 @@ map.on('load', () => {
   });
 
   _addIndustrialLayers();
-  _addRegisteredLayer();
 
-  loadRegisteredCompanies();
   loadDashboardKPIs();
   loadBuildingsInView();
 

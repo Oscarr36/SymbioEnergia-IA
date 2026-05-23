@@ -146,16 +146,15 @@
 .search-m3__bar {
   display: flex;
   align-items: center;
-  height: 56px;                            /* M3 standard height */
-  background: rgba(237, 232, 226, 0.09);   /* surface-variant dark */
-  border-radius: 28px;                     /* M3 full-pill = height/2 */
+  height: 56px;
+  background: rgba(10, 144, 144, 0.11);    /* teal brand tint, armoniza con dusk */
+  border-radius: 28px;
   padding: 0 4px 0 16px;
   gap: 4px;
   cursor: text;
   transition:
     background   0.2s cubic-bezier(0.2, 0, 0, 1),
     box-shadow   0.2s cubic-bezier(0.2, 0, 0, 1);
-  /* M3 state layer */
   position: relative;
   overflow: hidden;
 }
@@ -165,35 +164,30 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(237, 232, 226, 0);
+  background: rgba(10, 144, 144, 0);
   transition: background 0.2s cubic-bezier(0.2, 0, 0, 1);
   pointer-events: none;
 }
 
 .search-m3__bar:hover::before {
-  background: rgba(237, 232, 226, 0.05);   /* hover state layer 5% */
+  background: rgba(10, 144, 144, 0.06);
 }
 
 .search-m3__bar:focus-within {
-  background: rgba(237, 232, 226, 0.12);
+  background: rgba(10, 144, 144, 0.16);
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.30),
-    0 4px 16px rgba(0, 0, 0, 0.45);        /* M3 elevation 3 on focus */
+    0 1px 3px rgba(0, 0, 0, 0.25),
+    0 4px 18px rgba(10, 144, 144, 0.18);   /* glow teal al enfocar */
 }
 
 /* Icono de búsqueda a la izquierda */
 .search-m3__lead-icon {
-  color: rgba(237, 232, 226, 0.60);
+  color: var(--leaf);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 24px;
-  transition: color 0.2s ease;
-}
-
-.search-m3__bar:focus-within .search-m3__lead-icon {
-  color: var(--leaf);
 }
 
 /* Input */
@@ -389,49 +383,6 @@
   background: var(--leaf);
   border-color: var(--leaf);
   color: #fff;
-}
-
-/* ── Leyenda ── */
-.map-legend {
-  position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  display: flex;
-  gap: 1.2rem;
-  padding: 0.55rem 1.1rem;
-  background: rgba(20, 15, 12, 0.90);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 99px;
-  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.50);
-  animation: panel-reveal 0.65s var(--ease-expo) 0.3s both;
-}
-
-.map-legend__item {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.map-legend__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.map-legend__dot--teal  { background: #0a9090; box-shadow: 0 0 7px rgba(10, 144, 144, 0.75); }
-.map-legend__dot--coral { background: #f45d48; box-shadow: 0 0 7px rgba(244, 93, 72, 0.75); }
-
-.map-legend__lbl {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: rgba(237, 232, 226, 0.60);
 }
 
 /* ── Building popup ── */
