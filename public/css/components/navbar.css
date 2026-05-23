@@ -86,6 +86,60 @@
   border-radius: 1px;
 }
 
+/* Auth buttons */
+.navbar__auth {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.navbar__auth-btn {
+  font-family: var(--font-base);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.navbar__auth-btn--login {
+  color: var(--leaf);
+  border: 1px solid rgba(7, 128, 128, 0.3);
+}
+.navbar__auth-btn--login:hover {
+  background: var(--leaf-light);
+  border-color: var(--leaf);
+}
+
+.navbar__auth-btn--register {
+  background: var(--leaf);
+  color: #fff;
+}
+.navbar__auth-btn--register:hover { background: #056060; }
+
+.navbar__auth-btn--user {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--leaf);
+  font-weight: 700;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navbar__auth-btn--user:hover { text-decoration: underline; }
+
+.navbar__auth-icon { font-size: 0.85rem; }
+
+.navbar__auth-btn--logout {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.navbar__auth-btn--logout:hover { color: var(--coral); }
+
 /* Footer */
 .footer {
   text-align: center;

@@ -9,4 +9,16 @@
     <li><a href="/normativa">Normativa</a></li>
     <li><a href="/financiero">Financiero</a></li>
   </ul>
+  <div class="navbar__auth">
+    {% if session.user_id %}
+      <a href="/mi-empresa" class="navbar__auth-btn navbar__auth-btn--user">
+        <span class="navbar__auth-icon">◉</span>
+        {{ session.user_company or session.user_email }}
+      </a>
+      <a href="/logout" class="navbar__auth-btn navbar__auth-btn--logout">Salir</a>
+    {% else %}
+      <a href="/login" class="navbar__auth-btn navbar__auth-btn--login">Iniciar sesión</a>
+      <a href="/registro" class="navbar__auth-btn navbar__auth-btn--register">Registrarse</a>
+    {% endif %}
+  </div>
 </nav>

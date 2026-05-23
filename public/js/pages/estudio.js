@@ -183,8 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           });
         }
-      }
-
         _setAgentStatus('clima', 'done');
       }
 
@@ -250,8 +248,6 @@ document.addEventListener('DOMContentLoaded', () => {
             risksList.appendChild(rItem);
           });
         }
-      }
-
         _setAgentStatus('simbiosis', 'done');
       }
 
@@ -494,10 +490,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     _updateSaveBar(data);
+    document.getElementById('save-company-label').innerHTML +=
+      ' · <a href="/mi-empresa" style="color:var(--leaf);text-decoration:underline;font-size:0.8rem">Ver mi panel →</a>';
 
-    // Registrar también en la red SymbioEnergia (BD)
+    // Registrar en la red SymbioEnergia (BD pública)
     try {
-      const annualKwhText = document.getElementById('fin-sizing')?.textContent || '';
       const payload = {
         name: nombre,
         lat,
@@ -513,11 +510,39 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         const result = await res.json();
         console.info('[SymbioEnergia] Empresa registrada en la red, id:', result.id);
-      } else {
-        console.warn('[SymbioEnergia] No se pudo registrar en la red (HTTP', res.status, ')');
       }
     } catch (err) {
-      console.warn('[SymbioEnergia] Error al registrar empresa en la red:', err.message);
+      console.warn('[SymbioEnergia] Error al registrar en la red:', err.message);
+    }
+
+    // Sincronizar datos con el perfil del usuario autenticado
+    try {
+      const savingsText = document.getElementById('fin-savings-hero')?.textContent || '';
+      const savingsNum = parseFloat(savingsText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+      const paybackText = document.getElementById('fin-payback-with')?.textContent || '';
+      const paybackNum = parseFloat(paybackText.replace(/[^\d.,]/g, '').replace(',', '.')) || null;
+      const subsidyText = document.getElementById('fin-subsidy')?.textContent || '';
+      const subsidyNum = parseFloat(subsidyText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+      const surfaceText = document.getElementById('geo-total-area')?.textContent || '';
+      const surfaceNum = parseFloat(surfaceText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+
+      const profilePayload = {
+        company_name: nombre,
+        lat,
+        lon,
+        solar_capacity_kwp: capacidadNum,
+        annual_savings_eur: savingsNum,
+        payback_years: paybackNum,
+        subsidy_eur: subsidyNum,
+        surface_m2: surfaceNum,
+      };
+      await fetch('/api/user/company', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profilePayload),
+      });
+    } catch (err) {
+      // No autenticado o error — silencioso
     }
   });
 

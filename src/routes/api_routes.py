@@ -171,3 +171,13 @@ def list_companies():
     Query params: lat, lon, radius_km (default 5)
     """
     return company_controller.get_companies()
+
+
+@api_bp.route('/user/company', methods=['POST'])
+def update_user_company():
+    """
+    POST /api/user/company
+    Guarda datos del análisis en el perfil del usuario autenticado.
+    """
+    from src.controllers import auth_controller as _auth
+    return _auth.update_company_data()

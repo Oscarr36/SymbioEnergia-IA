@@ -15,6 +15,7 @@ def create_app() -> Flask:
     app.register_blueprint(api_bp, url_prefix='/api')
 
     with app.app_context():
+        from src.models import company_model, user_model  # noqa: F401 — register tables
         db.create_all()
 
     return app

@@ -1,0 +1,174 @@
+{% extends 'layout.html' %}
+{% block title %}Mi Empresa · {{ user.company_name or user.email }} · SymbioEnergia IA{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/mi_empresa.css') }}">
+{% endblock %}
+{% block content %}
+<div class="empresa-page">
+
+  <!-- Header empresa -->
+  <div class="empresa-header glassmorphic">
+    <div class="empresa-header__info">
+      <div class="empresa-header__avatar">{{ (user.company_name or user.email)[0].upper() }}</div>
+      <div>
+        <h1 class="empresa-header__name">{{ user.company_name or 'Mi Empresa' }}</h1>
+        <p class="empresa-header__email">{{ user.email }}</p>
+        <p class="empresa-header__since">Miembro desde {{ user.created_at.strftime('%B %Y') }}</p>
+      </div>
+    </div>
+    <div class="empresa-header__actions">
+      {% if user.lat and user.lon %}
+      <a href="/estudio?lat={{ user.lat }}&lon={{ user.lon }}" class="empresa-btn empresa-btn--primary">
+        Ver análisis completo →
+      </a>
+      {% else %}
+      <a href="/" class="empresa-btn empresa-btn--primary">
+        Seleccionar edificio →
+      </a>
+      {% endif %}
+      <a href="/logout" class="empresa-btn empresa-btn--ghost">Cerrar sesión</a>
+    </div>
+  </div>
+
+  <!-- KPIs principales -->
+  <div class="empresa-kpis">
+    <div class="empresa-kpi glassmorphic">
+      <span class="empresa-kpi__icon">☀️</span>
+      <div>
+        <span class="empresa-kpi__label">Capacidad Solar</span>
+        <span class="empresa-kpi__value">
+          {% if user.solar_capacity_kwp %}
+            {{ "%.0f"|format(user.solar_capacity_kwp) }} kWp
+          {% else %}--{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="empresa-kpi glassmorphic">
+      <span class="empresa-kpi__icon">💶</span>
+      <div>
+        <span class="empresa-kpi__label">Ahorro Anual Neto</span>
+        <span class="empresa-kpi__value">
+          {% if user.annual_savings_eur %}
+            {{ "{:,.0f}".format(user.annual_savings_eur).replace(",", ".") }} €/año
+          {% else %}--{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="empresa-kpi glassmorphic">
+      <span class="empresa-kpi__icon">⏱</span>
+      <div>
+        <span class="empresa-kpi__label">Payback con Subvención</span>
+        <span class="empresa-kpi__value">
+          {% if user.payback_years %}
+            {{ "%.1f"|format(user.payback_years) }} años
+          {% else %}--{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="empresa-kpi glassmorphic">
+      <span class="empresa-kpi__icon">🏛</span>
+      <div>
+        <span class="empresa-kpi__label">Subvención Estimada</span>
+        <span class="empresa-kpi__value">
+          {% if user.subsidy_eur %}
+            {{ "{:,.0f}".format(user.subsidy_eur).replace(",", ".") }} €
+          {% else %}--{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proyección de ahorro acumulado -->
+  {% if user.annual_savings_eur %}
+  <div class="empresa-section glassmorphic">
+    <h2 class="empresa-section__title">Proyección de Ahorro Acumulado</h2>
+    <div class="empresa-projection">
+      {% set savings = user.annual_savings_eur %}
+      {% for years, label in [(1, '1 año'), (5, '5 años'), (10, '10 años'), (15, '15 años'), (25, '25 años')] %}
+      <div class="empresa-projection__item">
+        <span class="empresa-projection__label">{{ label }}</span>
+        <span class="empresa-projection__value">{{ "{:,.0f}".format(savings * years).replace(",", ".") }} €</span>
+        <div class="empresa-projection__bar">
+          <div class="empresa-projection__fill" style="width: {{ [100, (years / 25 * 100)|int]|min }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Acciones rápidas -->
+  <div class="empresa-section glassmorphic">
+    <h2 class="empresa-section__title">Acciones disponibles</h2>
+    <div class="empresa-actions">
+      {% if user.lat and user.lon %}
+      <a href="/estudio?lat={{ user.lat }}&lon={{ user.lon }}" class="empresa-action-card">
+        <span class="empresa-action-card__icon">🏗</span>
+        <span class="empresa-action-card__label">Análisis Completo</span>
+        <span class="empresa-action-card__desc">Geo, clima, financiero y normativa</span>
+      </a>
+      <a href="/simbiosis" class="empresa-action-card">
+        <span class="empresa-action-card__icon">🔗</span>
+        <span class="empresa-action-card__label">Red de Simbiosis</span>
+        <span class="empresa-action-card__desc">Empresas vecinas compatibles</span>
+      </a>
+      {% endif %}
+      <a href="/normativa" class="empresa-action-card">
+        <span class="empresa-action-card__icon">📋</span>
+        <span class="empresa-action-card__label">Subvenciones Activas</span>
+        <span class="empresa-action-card__desc">STEP Aragón · NextGen · Horizon</span>
+      </a>
+      <a href="/financiero" class="empresa-action-card">
+        <span class="empresa-action-card__icon">📈</span>
+        <span class="empresa-action-card__label">Análisis Financiero</span>
+        <span class="empresa-action-card__desc">ROI, VAN, TIR y escenarios</span>
+      </a>
+      <a href="/" class="empresa-action-card">
+        <span class="empresa-action-card__icon">🗺</span>
+        <span class="empresa-action-card__label">Explorar Mapa</span>
+        <span class="empresa-action-card__desc">Analizar otro edificio</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Seguridad y trazabilidad -->
+  <div class="empresa-trust glassmorphic">
+    <div class="empresa-trust__item">
+      <span class="empresa-trust__icon">🔒</span>
+      <div>
+        <span class="empresa-trust__title">Privacidad garantizada</span>
+        <span class="empresa-trust__desc">Anonimización PII con Microsoft Presidio antes de cada consulta IA (AI Act compliant)</span>
+      </div>
+    </div>
+    <div class="empresa-trust__item">
+      <span class="empresa-trust__icon">🖥</span>
+      <div>
+        <span class="empresa-trust__title">IA Local disponible</span>
+        <span class="empresa-trust__desc">Ollama LLaMA 3.2 — los datos nunca salen de tu servidor</span>
+      </div>
+    </div>
+    <div class="empresa-trust__item">
+      <span class="empresa-trust__icon">📊</span>
+      <div>
+        <span class="empresa-trust__title">Fuentes oficiales</span>
+        <span class="empresa-trust__desc">Open-Meteo ERA5 · OpenStreetMap · BOA/IDAE · Catastro</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Sincronizar análisis del estudio con el perfil de usuario
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'symbioenergía_save') {
+    fetch('/api/user/company', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(e.data.payload)
+    });
+  }
+});
+</script>
+{% endblock %}
