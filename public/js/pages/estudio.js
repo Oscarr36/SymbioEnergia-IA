@@ -287,34 +287,94 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 9b. Botones de Informe IA
+  // ── Renderer de informe IA estructurado ──────────────────────────────────
+  const SECTION_META = {
+    resumen:         { label: 'Diagnóstico',     color: 'teal'   },
+    solar:           { label: 'Solar',           color: 'teal'   },
+    financiero:      { label: 'Financiero',      color: 'coral'  },
+    recomendaciones: { label: 'Acciones',        color: 'teal'   },
+    subvenciones:    { label: 'Subvenciones',    color: 'coral'  },
+    riesgos:         { label: 'Riesgos',         color: 'amber'  },
+  };
+
+  function buildAiReport(report) {
+    const nivel = report.nivel_oportunidad || 'MEDIO';
+    const nivelClass = { ALTO: 'alto', MEDIO: 'medio', BAJO: 'bajo' }[nivel] || 'medio';
+
+    const seccionesHtml = (report.secciones || []).map(s => {
+      const meta = SECTION_META[s.tipo] || { label: s.tipo, color: 'teal' };
+      const destacadoHtml = s.destacado
+        ? `<div class="ai-section__destacado">${s.destacado}</div>`
+        : '';
+      const textoHtml = s.texto
+        ? `<p class="ai-section__texto">${s.texto}</p>`
+        : '';
+      const itemsHtml = Array.isArray(s.items) && s.items.length
+        ? `<ul class="ai-section__items">${s.items.map(i => `<li>${i}</li>`).join('')}</ul>`
+        : '';
+      return `
+        <div class="ai-section ai-section--${meta.color}">
+          <span class="ai-section__label">${meta.label}</span>
+          <h4 class="ai-section__title">${s.titulo}</h4>
+          ${destacadoHtml}${textoHtml}${itemsHtml}
+        </div>`;
+    }).join('');
+
+    const conclusionHtml = report.conclusion
+      ? `<div class="ai-conclusion">${report.conclusion}</div>`
+      : '';
+
+    return `
+      <div class="ai-report">
+        <div class="ai-report__header">
+          <span class="ai-report__titulo">${report.titulo || 'Informe IA'}</span>
+          <span class="ai-report__nivel ai-nivel--${nivelClass}">${nivel}</span>
+        </div>
+        <div class="ai-report__sections">${seccionesHtml}</div>
+        ${conclusionHtml}
+      </div>`;
+  }
+
+  function buildFallbackReport(text) {
+    return `<div class="ai-report ai-report--plain"><p>${text.replace(/\n/g, '<br>')}</p></div>`;
+  }
+
+  // 9b. Botón Generar informe IA
   document.getElementById('btn-llm-report-geo')?.addEventListener('click', async () => {
     const btn = document.getElementById('btn-llm-report-geo');
     const container = document.getElementById('llm-report-geo');
     btn.disabled = true;
     btn.textContent = 'Generando...';
-    container.style.display = 'block';
-    container.innerHTML = '<div class="llm-loading">Consultando a SymbioBot...</div>';
+    container.classList.remove('hidden');
+    container.innerHTML = '<div class="ai-loading"><span class="ai-loading__dot"></span>Consultando SymbioBot...</div>';
     try {
+      const locationData = {
+        lat, lon,
+        municipio: document.getElementById('location-display')?.textContent || 'Desconocido',
+        superficie_total:  document.getElementById('geo-total-area')?.textContent || '',
+        superficie_util:   document.getElementById('geo-usable-area')?.textContent || '',
+        capacidad_solar:   document.getElementById('geo-capacity')?.textContent || '',
+        pendiente:         document.getElementById('geo-slope')?.textContent || '',
+        sizing_recomendado: document.getElementById('fin-sizing')?.textContent || '',
+        payback_con_ayuda:  document.getElementById('fin-payback-with')?.textContent || '',
+        inversion_neta:     document.getElementById('fin-net-investment')?.textContent || '',
+      };
       const res = await fetch('/api/llm/analysis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          analysis_type: 'geo_analysis',
-          location_data: {
-            lat, lon,
-            municipio: document.getElementById('location-display')?.textContent || 'Desconocido',
-          },
-          question: 'Genera un informe ejecutivo del análisis de cubierta para el equipo directivo.'
-        })
+        body: JSON.stringify({ analysis_type: 'informe_ejecutivo', location_data: locationData })
       });
       const data = await res.json();
-      container.innerHTML = `<div class="llm-response-text">${data.response?.replace(/\n/g, '<br>') || 'Error al generar informe'}</div>`;
+      if (data.structured && data.report) {
+        container.innerHTML = buildAiReport(data.report);
+      } else {
+        container.innerHTML = buildFallbackReport(data.response || 'Error al generar informe.');
+      }
     } catch (e) {
-      container.innerHTML = `<div class="llm-response-text llm-error">Error de conexión: ${e.message}</div>`;
+      container.innerHTML = `<div class="ai-report ai-report--plain ai-error">Error de conexión: ${e.message}</div>`;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Generar informe con IA →';
+      btn.textContent = 'Regenerar informe IA';
     }
   });
 

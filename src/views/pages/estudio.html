@@ -81,10 +81,13 @@
             <li>Densidad de puntos LiDAR simulados: <b>8 puntos/m²</b>.</li>
           </ul>
         </div>
-        <div class="details-card" style="margin-top: 12px;">
-          <h4>Informe IA ejecutivo</h4>
-          <button id="btn-llm-report-geo" class="llm-btn">Generar informe con IA →</button>
-          <div id="llm-report-geo" class="llm-response" style="display:none;"></div>
+        <div class="llm-trigger-card">
+          <div class="llm-trigger-card__header">
+            <span class="llm-trigger-card__label">Informe Ejecutivo IA</span>
+            <span class="llm-trigger-card__model">llama-3.3-70b</span>
+          </div>
+          <button id="btn-llm-report-geo" class="llm-btn">Generar informe con IA</button>
+          <div id="llm-report-geo" class="hidden"></div>
         </div>
       </section>
 

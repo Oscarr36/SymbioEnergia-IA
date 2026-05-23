@@ -9,11 +9,30 @@ normativa española de autoconsumo (RD 244/2019, RD-ley 7/2026), subvenciones ST
 y análisis técnico de proyectos fotovoltaicos en cubiertas industriales.
 
 Responde siempre en español, con un tono profesional pero accesible.
-Usa datos objetivos, evita suposiciones sin base.
-Si no sabes la respuesta, indícalo claramente."""
+Usa datos objetivos. Solo cita cifras que estén en el contexto proporcionado.
+Si no tienes suficiente información para una sección, omítela."""
+
+STRUCTURED_SCHEMA = """
+Responde ÚNICAMENTE con un objeto JSON válido, sin markdown, sin bloques de código, sin texto adicional antes o después.
+Esquema exacto:
+{
+  "titulo": "título del informe (máx 55 caracteres)",
+  "nivel_oportunidad": "ALTO|MEDIO|BAJO",
+  "secciones": [
+    {
+      "tipo": "resumen|solar|financiero|recomendaciones|subvenciones|riesgos",
+      "titulo": "título de la sección (máx 35 caracteres)",
+      "texto": "párrafo breve (máx 100 palabras, puede ser null)",
+      "destacado": "valor clave para mostrar en grande, ej: '847 kWp' o null",
+      "items": ["acción concreta 1", "acción concreta 2"]
+    }
+  ],
+  "conclusion": "frase final accionable (máx 50 palabras)"
+}
+Genera entre 3 y 5 secciones. Sé conciso. El campo items solo para listas de acciones; texto para prosa."""
 
 
-def ask(prompt: str, model: str = "llama3-70b-8192", temperature: float = 0.3, max_tokens: int = 1024) -> Optional[str]:
+def ask(prompt: str, model: str = "llama-3.3-70b-versatile", temperature: float = 0.3, max_tokens: int = 1024) -> Optional[str]:
     api_key = None
     try:
         api_key = current_app.config.get("GROQ_API_KEY", "")
@@ -51,21 +70,18 @@ def ask_about_analysis(analysis_type: str, location_data: dict, user_question: s
         context_parts.append(f"- {k}: {v}")
     context = "\n".join(context_parts)
 
-    if user_question:
-        prompt = f"""Contexto del análisis ({analysis_type}):
+    base_instruction = user_question or (
+        "Genera un informe ejecutivo estructurado para el equipo directivo, "
+        "con diagnóstico, oportunidades de ahorro y recomendaciones accionables."
+    )
+
+    prompt = f"""Contexto del análisis ({analysis_type}):
 {context}
 
-Pregunta del usuario: {user_question}
+Tarea: {base_instruction}
 
-Responde basándote en el contexto proporcionado y tu conocimiento de normativa y eficiencia energética en España."""
-    else:
-        prompt = f"""Contexto del análisis ({analysis_type}):
-{context}
-
-Genera un resumen ejecutivo para el equipo directivo de la empresa,
-destacando los hallazgos principales, oportunidades de ahorro,
-y recomendaciones accionables."""
-    return ask(prompt)
+{STRUCTURED_SCHEMA}"""
+    return ask(prompt, max_tokens=1400)
 
 
 def _fallback_response(prompt: str) -> str:
