@@ -12,3 +12,4 @@ class Config:
     GEOAPI_ES_KEY = os.getenv('GEOAPI_ES_KEY', '')
     GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
     OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'llama3.2')
+    MAPBOX_TOKEN = os.getenv('MAPBOX_TOKEN', '')

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, render_template, request, redirect, url_for, current_app
 from src.controllers import auth_controller
 
 web_bp = Blueprint('web', __name__)
@@ -11,7 +11,8 @@ def landing():
 
 @web_bp.route('/mapa')
 def dashboard():
-    return render_template('pages/dashboard.html')
+    return render_template('pages/dashboard.html',
+                           mapbox_token=current_app.config.get('MAPBOX_TOKEN', ''))
 
 
 @web_bp.route('/estudio')

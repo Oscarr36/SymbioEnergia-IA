@@ -1,35 +1,42 @@
 {% extends 'layout.html' %}
-{% block title %}Mapa Interactivo · SymbioEnergia IA{% endblock %}
+{% block title %}Mapa 3D · SymbioEnergia IA{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/components/map.css') }}">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components/forms.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
 {% endblock %}
 {% block content %}
-<div class="dashboard-container">
-  <!-- Mapa Fullscreen -->
-  <div id="map" class="map--fullscreen"></div>
+<div class="dashboard">
+  <!-- Mapa 3D fullscreen -->
+  <div id="map" class="dashboard__map"></div>
 
   <!-- Panel izquierdo: Buscador -->
   <div class="floating-panel floating-panel--left">
     <p class="floating-panel__eyebrow">Consultor Energético</p>
-    <h2 class="floating-panel__title">Asesor IA</h2>
-    <p class="floating-panel__subtitle">Haz clic en cualquier edificio industrial del mapa o busca su dirección para iniciar el análisis LiDAR y de simbiosis energética.</p>
-
+    <h2 class="floating-panel__title">Mapa 3D</h2>
+    <p class="floating-panel__subtitle">
+      Haz clic en cualquier edificio industrial o busca su dirección para iniciar el análisis LiDAR y de simbiosis energética.
+    </p>
     <div class="search-box">
       <input type="text" id="search-input" placeholder="Dirección o polígono industrial..." autocomplete="off" class="search-box__input">
       <button id="search-btn" class="search-box__btn">Buscar</button>
       <div id="search-results" class="search-box__results hidden"></div>
     </div>
-
     <div class="demo-coordinates">
       <span class="demo-coordinates__label">Ubicación demo recomendada</span>
       <button id="btn-demo-teruel" class="demo-coordinates__btn">Polígono Teruel Norte</button>
     </div>
+    <!-- Controles de cámara 3D -->
+    <div class="map-controls">
+      <span class="map-controls__label">Vista</span>
+      <div class="map-controls__btns">
+        <button class="map-controls__btn map-controls__btn--active" id="btn-3d" title="Vista 3D">3D</button>
+        <button class="map-controls__btn" id="btn-2d" title="Vista planta">2D</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Panel derecho: KPIs de Aragón -->
+  <!-- Panel derecho: KPIs -->
   <div class="floating-panel floating-panel--right">
     <p class="floating-panel__section-title">Transición Energética Aragón</p>
     <div class="dashboard-kpis">
@@ -51,10 +58,27 @@
       </div>
     </div>
   </div>
+
+  <!-- Leyenda -->
+  <div class="map-legend">
+    <div class="map-legend__item">
+      <span class="map-legend__dot map-legend__dot--teal"></span>
+      <span class="map-legend__lbl">Potencial solar</span>
+    </div>
+    <div class="map-legend__item">
+      <span class="map-legend__dot map-legend__dot--coral"></span>
+      <span class="map-legend__lbl">Red SymbioEnergia</span>
+    </div>
+  </div>
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>window.__SYMBIOSIS = { loggedIn: {{ 'true' if session.user_id else 'false' }} };</script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
+<script>
+  window.__SYMBIOSIS = {
+    loggedIn: {{ 'true' if session.user_id else 'false' }},
+    mapboxToken: '{{ mapbox_token }}'
+  };
+</script>
 <script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
 {% endblock %}
