@@ -218,10 +218,14 @@ SymbioEnergia-IA/
 │   │   ├── climate_controller.py      ← Datos climáticos AEMET + PVGIS
 │   │   ├── symbiosis_controller.py    ← Comunidades energéticas RD 7/2026
 │   │   ├── regulatory_controller.py   ← Subvenciones BOE/BOA/IDAE
-│   │   └── financial_controller.py    ← ROI, payback, escenarios OMIE
+│   │   ├── financial_controller.py    ← ROI, payback, escenarios OMIE
+│   │   ├── llm_controller.py          ← ask_llm(), ask_analysis() con anonimización transparente
+│   │   ├── company_controller.py      ← register_company(), get_companies()
+│   │   └── auth_controller.py         ← login(), registro(), logout(), mi_empresa(), update_company_data()
 │   ├── models/                        ← Esquemas SQLAlchemy
 │   │   ├── __init__.py
-│   │   ├── company_model.py           ← Modelo Empresa
+│   │   ├── company_model.py           ← Modelo Empresa (id, name, lat, lon, sector, solar_capacity_kwp, contact_email)
+│   │   ├── user_model.py              ← Modelo User (email, password_hash, company_name, lat, lon, solar/savings/payback)
 │   │   └── analysis_model.py          ← Modelo ResultadoAnálisis
 │   ├── views/                         ← Templates Jinja2
 │   │   ├── layout.html                ← Shell base (extienden todos los pages)
@@ -236,7 +240,9 @@ SymbioEnergia-IA/
 │   │       ├── climate_analysis.html  ← Página agente Clima
 │   │       ├── symbiosis.html         ← Página agente Simbiosis
 │   │       ├── regulatory.html        ← Página agente Normativa
-│   │       └── financial.html         ← Página agente Financiero
+│   │       ├── financial.html         ← Página agente Financiero
+│   │       ├── login.html             ← Nuevo: login/registro empresa (mode param)
+│   │       └── mi_empresa.html        ← Nuevo: panel empresa autenticada con KPIs y proyección
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── web_routes.py             ← Rutas HTML (Blueprint 'web')
@@ -246,10 +252,12 @@ SymbioEnergia-IA/
 │   └── services/                     ← Integraciones con APIs externas
 │       ├── __init__.py
 │       ├── lidar_service.py          ← PNOA LiDAR (WCS, 0.5 m)
-│       ├── climate_service.py        ← AEMET OpenData + PVGIS
-│       ├── symbiosis_service.py      ← Motor de matching RD 7/2026
-│       ├── regulatory_service.py     ← Scraper BOE/BOA/IDAE
-│       └── financial_service.py      ← Precios OMIE + cálculo ROI
+│       ├── climate_service.py        ← AEMET OpenData + PVGIS (timeout 8s)
+│       ├── symbiosis_service.py      ← Motor de matching RD 7/2026, DB-first (empresas registradas)
+│       ├── regulatory_service.py     ← Subvenciones BOE/BOA/IDAE + 5 proyectos europeos
+│       ├── financial_service.py      ← Precios OMIE + cálculo ROI
+│       ├── llm_service.py            ← Cadena: Ollama → GROQ → fallback estructurado
+│       └── anonymizer_service.py     ← PII anonymization: Presidio + regex fallback
 │
 ├── public/                            ← Ficheros estáticos (Flask sirve como /static/)
 │   ├── css/
@@ -271,7 +279,9 @@ SymbioEnergia-IA/
 │   │       ├── climate.css
 │   │       ├── symbiosis.css
 │   │       ├── financial.css
-│   │       └── regulatory.css
+│   │       ├── regulatory.css
+│   │       ├── login.css              ← Nuevo: formulario login/registro
+│   │       └── mi_empresa.css         ← Nuevo: panel empresa autenticada
 │   ├── js/
 │   │   ├── components/               ← Módulos JS reutilizables
 │   │   │   ├── scene3d.js            ← Three.js viewer 3D (ES module, export class SymbioScene)
@@ -331,6 +341,10 @@ SymbioEnergia-IA/
 | `GET /simbiosis` | `web_routes.py:simbiosis` | `pages/symbiosis.html` |
 | `GET /normativa` | `web_routes.py:normativa` | `pages/regulatory.html` |
 | `GET /financiero` | `web_routes.py:financiero` | `pages/financial.html` |
+| `GET/POST /login` | `web_routes.py:login` → `auth_controller.login` | `pages/login.html` |
+| `GET/POST /registro` | `web_routes.py:registro` → `auth_controller.registro` | `pages/login.html` |
+| `GET /logout` | `web_routes.py:logout` | redirect / |
+| `GET /mi-empresa` | `web_routes.py:mi_empresa` → `auth_controller.mi_empresa` | `pages/mi_empresa.html` |
 
 ### Rutas API (Blueprint 'api', prefix /api)
 | Ruta | Handler | Parámetros | Devuelve |
@@ -340,6 +354,12 @@ SymbioEnergia-IA/
 | `GET /api/symbiosis` | `api_routes.py:symbiosis` | lat, lon | SimbiosisResult JSON |
 | `GET /api/regulatory` | `api_routes.py:regulatory` | lat, lon | RegulatoryResult JSON |
 | `GET /api/financial` | `api_routes.py:financial` | lat, lon, kwh | FinancialResult JSON |
+| `POST /api/llm` | `llm_controller.ask_llm` | {prompt} | {response, provider, anonymization} |
+| `POST /api/llm/analysis` | `llm_controller.ask_analysis` | {analysis_type, location_data} | {structured, report, provider} |
+| `GET /api/llm/health` | `api_routes.py:llm_health` | — | {ollama, groq, active} |
+| `POST /api/companies` | `company_controller.register_company` | {name, lat, lon, ...} | {id} |
+| `GET /api/companies` | `company_controller.get_companies` | lat, lon, radius_km | {companies:[]} |
+| `POST /api/user/company` | `auth_controller.update_company_data` | session + {lat,lon,...} | {ok:true} |
 
 ### Funciones / métodos clave
 | Símbolo | Ubicación | Descripción |
@@ -352,12 +372,24 @@ SymbioEnergia-IA/
 | `SymbioScene` | `public/js/components/scene3d.js:1` | Clase Three.js viewer 3D |
 | `SymbioScene.buildFromFootprint` | `public/js/components/scene3d.js` | Extruye footprint OSM a 3D |
 | `SymbioScene.setMode` | `public/js/components/scene3d.js` | Modos: general, irradiacion, sombras, paneles, lidar |
-| `loadAnalysis()` | `public/js/pages/estudio.js:12` | 5 fetches en paralelo con Promise.all |
+| `loadAnalysis()` | `public/js/pages/estudio.js:42` | 5 fetches en paralelo con Promise.all + AbortController 18s |
+| `_setAgentStatus(agent, state)` | `public/js/pages/estudio.js:35` | Actualiza dot indicador de agente: loading/done/error |
+| `buildAiReport(report)` | `public/js/pages/estudio.js:367` | Renderiza informe estructurado JSON del LLM |
+| `ask(prompt, model, temperature, max_tokens)` | `src/services/llm_service.py:114` | Cadena: Ollama → GROQ → fallback |
+| `_try_ollama(prompt, model, temperature, max_tokens)` | `src/services/llm_service.py:44` | POST http://localhost:11434/api/chat, timeout=25s |
+| `_try_groq(prompt, model, temperature, max_tokens)` | `src/services/llm_service.py:81` | GROQ cloud via SDK |
+| `get_active_provider()` | `src/services/llm_service.py:11` | Devuelve 'ollama'|'groq'|'fallback' |
+| `anonymize(text)` | `src/services/anonymizer_service.py:1` | Presidio + regex fallback; devuelve {anonymized_text, entities_found, method} |
+| `login()` | `src/controllers/auth_controller.py:7` | GET/POST — verifica email+password, crea sesión |
+| `registro()` | `src/controllers/auth_controller.py:22` | GET/POST — crea User, crea sesión |
+| `mi_empresa()` | `src/controllers/auth_controller.py:48` | GET — panel empresa autenticada |
+| `update_company_data()` | `src/controllers/auth_controller.py:57` | POST /api/user/company — sync análisis→perfil |
 
 ### Modelos SQLAlchemy
 | Clase | Fichero | Campos clave |
 |-------|---------|-------------|
-| `Company` | `src/models/company_model.py:1` | id, name, lat, lon, annual_kwh |
+| `Company` | `src/models/company_model.py:1` | id, name, lat, lon, annual_kwh, sector, solar_capacity_kwp, contact_email, registered_at |
+| `User` | `src/models/user_model.py:1` | id, email, password_hash, company_name, lat, lon, solar_capacity_kwp, annual_savings_eur, payback_years, subsidy_eur, surface_m2, created_at |
 | `AnalysisResult` | `src/models/analysis_model.py:1` | id, company_id, agent, result_json |
 
 ---
@@ -477,21 +509,21 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-App funcional con los 5 agentes operativos, diseño profesional aplicado y datos reales. Deadline demo: 29 mayo 2026.
+App funcional con login de empresas, datos cargando en estudio, y seguridad IA (Ollama + Presidio). Deadline demo: 29 mayo 2026 (6 días).
 
 ### Contexto
-Todos los servicios implementados. Diseño warm-light aplicado a todos los CSS con paleta teal/coral. Leaflet cambiado a CartoDB Positron (tiles claros). scene3d.js funcional con modos (general, irradiacion, sombras, paneles, lidar). GROQ key configurada pero aún responde con fallback — pendiente debug.
+Sesión 2026-05-23 (segunda parte): se corrigió bug crítico en estudio.js (2 llaves sobrantes). Se implementó sistema completo de login/empresa. Se añadió Ollama + Presidio para seguridad IA (capa AI Act). Se añadieron proyectos europeos en normativa. Se creó red de simbiosis a partir de empresas registradas en BD.
 
 ### Último paso tomado
-Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TODOS los CSS (variables, navbar, dashboard, estudio, agent-page, kpi_card, forms, charts, map, geo, climate, symbiosis, financial, regulatory). Se eliminaron todos los colores hardcodeados del antiguo tema oscuro (#1FD27A, rgba(31,210,122,*), #0a0e1a, rgba(10,14,26,*)). Navbar/footer ahora claros. Leaflet cambiado a CartoDB Positron (tiles claros). 3D viewer background cambiado a #1a1a2e. Se añadieron nuevas variables: --bg-warm, --surface, --coral, --ink-muted, --leaf-light/mid, --coral-light/mid, --shadow-sm/lg.
+Sistema de login/registro de empresas completo: `/login`, `/registro`, `/mi-empresa`, `User` model con campos energéticos, `auth_controller.py`, sync de datos análisis → perfil usuario. Navbar muestra nombre empresa si hay sesión activa.
 
 ### Próximo paso inmediato
-1. Depurar GROQ — la API key está en .env pero `llm_service.py` podría no leerla bien de Flask config
-2. Mejorar scene3d.js — multiagentes especialistas en visualización
-3. Verificar que el mapa Leaflet carga correctamente con Positron
+1. README documentado (deadline 27 mayo — en 4 días)
+2. Vídeo demo grabado con Polígono Industrial Teruel Norte (deadline 29 mayo)
+3. Evaluación HRIA en hria.eu (deadline 29 mayo)
 
 ### Bloqueantes
-- GROQ key configurada pero fallback activo — posible error en `current_app.config['GROQ_API_KEY']`
+- Ninguno técnico. Pendientes solo son entregables (README, vídeo, HRIA)
 
 ### Preguntas abiertas
 - Ninguna
@@ -511,6 +543,10 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 | 2026-05-23 | Google Geocoding API server-side con rate limit 50/día | Nominatim directo en JS | La clave nunca se expone al cliente; Nominatim como fallback transparente |
 | 2026-05-23 | Diseño claro (--bg: #f5f3ee) con Cabinet Grotesk | Dark glassmorphic anterior | Sistema profesional para hackathon; tipografía de impacto sin emojis |
 | 2026-05-23 | Paleta warm-light: --bg/#fffffe + #f8f5f2 fondo, --ink/#232323, --leaf/#078080 teal, --warning/#f45d48 coral | Blanco puro anterior | El usuario pidió tonos cálidos con personalidad; paleta proporcionada por el usuario |
+| 2026-05-23 | LLM con cadena Ollama→GROQ→fallback estructurado | Solo GROQ | Jurado AESIA premia privacidad; Ollama garantiza que datos no salen del servidor (AI Act) |
+| 2026-05-23 | Presidio para anonimización PII (regex fallback si no disponible) | Sin anonimización | Requisito AI Act evaluado por AESIA; datos sensibles nunca llegan al LLM cloud |
+| 2026-05-23 | Login con Flask session nativa + werkzeug hash | Flask-Login, JWT | Sin dependencias externas; suficiente para hackathon; werkzeug ya incluido con Flask |
+| 2026-05-23 | user_model.py con campos energéticos (lat, lon, capacidad, ahorro, payback) | Tabla separada AnalysisHistory | Perfil autocontenido; una sola query para renderizar /mi-empresa |
 
 ---
 
@@ -521,7 +557,9 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 | #1 | closed | Servicios devolvían NotImplementedError | — | Todos implementados en sesión 2026-05-23 |
 | #2 | closed | scene3d.js es un stub vacío | — | Implementado: SymbioScene con footprint OSM, modos, LiDAR |
 | #3 | open | Open-Meteo bloqueado en redes restrictivas | Fallback AEMET Aragón activo | Firewall/VPN bloquea archive-api.open-meteo.com |
-| #4 | open | GROQ key configurada pero responde con fallback | Validar `current_app.config['GROQ_API_KEY']` en llm_service.py | Posible error al leer config de Flask |
+| #4 | closed | GROQ key configurada pero responde con fallback | — | Resuelto: cadena Ollama→GROQ→fallback estructurado implementada. _try_groq() con GROQ SDK |
+| #5 | closed | estudio.js no cargaba datos — todo quedaba en "--" | — | Causa raíz: 2 llaves sobrantes en bloques clima y simbiosis cerraban el try prematuramente. Eliminadas. |
+| #6 | open | presidio-analyzer requiere spacy model en inglés | pip install presidio-analyzer && python -m spacy download en_core_web_lg | Si Presidio no está instalado usa regex fallback automáticamente |
 
 ---
 
@@ -545,15 +583,23 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 - [x] 2026-05-23 — Paleta warm-light: fondo #f8f5f2, teal #078080, coral #f45d48, texto #232323
 - [x] 2026-05-23 — Rediseño completo estilos: todos CSS reescritos, hardcoded colors eliminados, navbar claro, Leaflet Positron
 
-### En progreso
-- [ ] Arreglar GROQ LLM — API key presente pero responde con fallback
-- [ ] Mejorar scene3d.js — multiagentes especialistas 3D
-- [ ] Verificar mapa Leaflet con Positron
+### En progreso / completado esta sesión
+- [x] 2026-05-23 — Ollama local AI + cadena de proveedores LLM
+- [x] 2026-05-23 — Presidio PII anonymization (AI Act compliance)
+- [x] 2026-05-23 — Registro empresas en BD + red simbiosis DB-first
+- [x] 2026-05-23 — Proyectos europeos en normativa (5 programas: Horizon, LIFE, FEDER/PREAR, InvestEU, REPowerEU)
+- [x] 2026-05-23 — Fix crítico estudio.js: 2 llaves sobrantes que bloqueaban toda carga de datos
+- [x] 2026-05-23 — Sistema login/registro de empresas (Flask session + werkzeug)
+- [x] 2026-05-23 — Panel /mi-empresa con KPIs energéticos y proyección de ahorro a 25 años
+- [x] 2026-05-23 — Navbar con sesión activa (nombre empresa si autenticado)
+- [x] 2026-05-23 — Sync análisis→perfil usuario al guardar empresa
 
 ### Backlog
-- [ ] Tests unitarios
-- [ ] Vídeo demo (deadline 29 mayo 2026)
+- [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
+- [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
 - [ ] Evaluación HRIA en hria.eu (deadline 29 mayo 2026)
+- [ ] Tests unitarios (cobertura mínima agentes)
+- [ ] Historial de análisis por empresa (tabla AnalysisHistory en BD)
 
 ---
 
@@ -567,6 +613,12 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 
 2026-05-23 — Rediseño completo de estilos: se eliminaron todos los colores hardcodeados del antiguo tema oscuro. Se reescribieron todos los archivos CSS con las nuevas variables. Navbar ahora usa fondo claro con blur. Leaflet cambiado a CartoDB Positron (light tiles). 3D viewer background cambiado a #1a1a2e. Se añadieron variables helper: --bg-warm, --surface, --coral, --ink-muted, --leaf-light/mid, --coral-light/mid, --shadow-sm/lg. GROQ LLM: API key configurada en .env pero sigue respondiendo con "Resumen preliminar disponible". Revisar `llm_service.py` línea de `current_app.config['GROQ_API_KEY']` — podría no leer bien la config.
 
+2026-05-23 (sesión tarde) — Bug crítico estudio.js: los bloques de clima y simbiosis tenían una llave sobrante cada uno (heredado de refactor anterior) que cerraba el bloque try de loadAnalysis() prematuramente. Resultado: el script parseaba sin error de sintaxis visible pero todas las variables geo/climate/etc. eran undefined fuera del try. Fix: eliminar la llave sobrante y mover _setAgentStatus() dentro del if correcto.
+
+2026-05-23 — Seguridad IA: el módulo anonymizer_service.py tiene dos capas: Presidio (requiere spacy en_core_web_lg) y regex fallback. En producción hackathon puede que solo esté el fallback activo — es suficiente para CIF/NIF/emails/teléfonos. La cadena llm_service intenta Ollama primero (localhost:11434) — si no corre, pasa a GROQ silenciosamente. get_active_provider() indica cuál respondió.
+
+2026-05-23 — Login: Flask session con SECRET_KEY de app_config. werkzeug.security.generate_password_hash usa PBKDF2 SHA-256 por defecto. La tabla user se crea automáticamente en db.create_all() porque src/__init__.py importa user_model antes de llamar a db.create_all(). Sin este import explícito SQLAlchemy no registra la tabla.
+
 ---
 
 ## 📜 CHANGE LOG
@@ -577,3 +629,5 @@ Rediseño completo de estilos: paleta warm-light aplicada consistentemente a TOD
 | 2026-05-23 | AI | 5 agentes implementados (HTML+JS+CSS). climate_service → Open-Meteo ERA5. geocoding_service → Google API server-side + rate limit. Diseño profesional (Cabinet Grotesk, paleta claro). Google API key en config/.env, protegida. |
 | 2026-05-23 | AI | Paleta warm-light aplicada a variables.css: fondo #f8f5f2, teal #078080, coral #f45d48. Tema oscuro eliminado. |
 | 2026-05-23 | AI | Rediseño completo de estilos: todos los CSS reescritos, hardcoded greens eliminados, navbar/footer claros, Leaflet Positron, 3D viewer #1a1a2e. Nuevas variables CSS consistentes. |
+| 2026-05-23 | AI | Ollama local AI + Presidio PII anonymization + registro empresas BD + red simbiosis DB-first + proyectos europeos normativa + empresas registradas en mapa dashboard. |
+| 2026-05-23 | AI | Fix crítico estudio.js (2 llaves sobrantes que bloqueaban toda carga) + login/registro empresas + panel /mi-empresa con KPIs y proyección ahorro + sync análisis→perfil + navbar con sesión activa. |
