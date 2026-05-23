@@ -413,17 +413,31 @@ function openBuildingPopup(lat, lng, name, claimed) {
     });
 }
 
-// ── Búsqueda ──────────────────────────────────────────────────────────────────
+// ── Búsqueda M3 ───────────────────────────────────────────────────────────────
 const searchInput   = document.getElementById('search-input');
 const searchBtn     = document.getElementById('search-btn');
+const searchClear   = document.getElementById('search-clear');
 const searchResults = document.getElementById('search-results');
+
+function _syncClearBtn() {
+  searchClear.classList.toggle('hidden', searchInput.value.length === 0);
+}
+
+searchInput.addEventListener('input', _syncClearBtn);
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchResults.innerHTML = '';
+  searchResults.classList.add('hidden');
+  searchClear.classList.add('hidden');
+  searchInput.focus();
+});
 
 async function performSearch() {
   const query = searchInput.value.trim();
   if (!query || query.length < 3) return;
 
-  searchBtn.disabled    = true;
-  searchBtn.textContent = '...';
+  searchBtn.disabled = true;
 
   try {
     const res    = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
@@ -432,14 +446,19 @@ async function performSearch() {
     searchResults.innerHTML = '';
 
     if (result.source === 'error' || result.lat === null) {
-      searchResults.innerHTML = '<div class="search-result-item">Sin resultados</div>';
+      const empty = document.createElement('li');
+      empty.className  = 'search-result-item';
+      empty.textContent = 'Sin resultados';
+      empty.setAttribute('role', 'option');
+      searchResults.appendChild(empty);
       searchResults.classList.remove('hidden');
       return;
     }
 
-    const item = document.createElement('div');
-    item.className  = 'search-result-item';
+    const item = document.createElement('li');
+    item.className   = 'search-result-item';
     item.textContent = result.formatted_address || query;
+    item.setAttribute('role', 'option');
     item.addEventListener('click', () => {
       map.flyTo({ center: [result.lon, result.lat], zoom: 17, pitch: PITCH_3D, bearing: BEARING_3D, duration: 1600 });
       searchResults.classList.add('hidden');
@@ -449,19 +468,13 @@ async function performSearch() {
   } catch (err) {
     console.error('Error de geocodificación:', err);
   } finally {
-    searchBtn.disabled    = false;
-    searchBtn.textContent = 'Buscar';
+    searchBtn.disabled = false;
   }
 }
 
 searchBtn.addEventListener('click', performSearch);
-searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') performSearch(); });
-document.addEventListener('click', e => { if (!e.target.closest('.search-box')) searchResults.classList.add('hidden'); });
-
-// ── Demo Teruel Norte ─────────────────────────────────────────────────────────
-document.getElementById('btn-demo-teruel').addEventListener('click', () => {
-  map.flyTo({ center: [DEFAULT_LON, DEFAULT_LAT], zoom: DEFAULT_ZOOM, pitch: PITCH_3D, bearing: BEARING_3D, duration: 1800 });
-});
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') performSearch(); });
+document.addEventListener('click', e => { if (!e.target.closest('.search-m3')) searchResults.classList.add('hidden'); });
 
 // ── Toggle 3D / 2D ────────────────────────────────────────────────────────────
 document.getElementById('btn-3d').addEventListener('click', function () {
