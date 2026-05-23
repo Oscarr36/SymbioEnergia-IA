@@ -14,7 +14,7 @@ mapboxgl.accessToken = window.__SYMBIOSIS.mapboxToken;
 
 const map = new mapboxgl.Map({
   container: 'map',
-  style: 'mapbox://styles/mapbox/light-v11',
+  style: 'mapbox://styles/mapbox/dark-v11',
   center: [DEFAULT_LON, DEFAULT_LAT],
   zoom: DEFAULT_ZOOM,
   pitch: PITCH_3D,
@@ -40,6 +40,7 @@ const claimedLocations = [];
 map.on('load', () => {
   _addTerrain();
   _addFog();
+  _setWarmLight();
   _addBaseBuildings3D();
   _addIndustrialLayers();
   _addRegisteredLayer();
@@ -68,18 +69,28 @@ function _addTerrain() {
   map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.2 });
 }
 
-// ── Fog ───────────────────────────────────────────────────────────────────────
+// ── Fog — niebla oscura con tinte cálido atardecer ───────────────────────────
 function _addFog() {
   map.setFog({
-    color: 'rgb(240, 238, 234)',
-    'high-color': 'rgb(200, 215, 230)',
-    'horizon-blend': 0.02,
-    'space-color': 'rgb(180, 200, 220)',
-    'star-intensity': 0,
+    color: 'rgb(22, 16, 12)',
+    'high-color': 'rgb(38, 26, 40)',
+    'horizon-blend': 0.05,
+    'space-color': 'rgb(8, 5, 18)',
+    'star-intensity': 0.38,
   });
 }
 
-// ── Capa de edificios base del estilo dark-v11 (todos los edificios OSM) ───────
+// ── Luz direccional tipo atardecer desde el suroeste ─────────────────────────
+function _setWarmLight() {
+  map.setLight({
+    anchor: 'map',
+    color: 'hsl(36, 72%, 72%)',
+    intensity: 0.62,
+    position: [1.15, 215, 74],
+  });
+}
+
+// ── Edificios base 3D — arcilla/chocolate con oclusión ambiental ──────────────
 function _addBaseBuildings3D() {
   const labelLayerId = _getFirstLabelLayer();
 
@@ -93,8 +104,9 @@ function _addBaseBuildings3D() {
     paint: {
       'fill-extrusion-color': [
         'interpolate', ['linear'], ['zoom'],
-        13, '#c8cdd6',
-        16, '#b0b8c4',
+        13, '#5c4a43',
+        15, '#4e3f38',
+        17, '#42342e',
       ],
       'fill-extrusion-height': [
         'interpolate', ['linear'], ['zoom'],
@@ -106,7 +118,9 @@ function _addBaseBuildings3D() {
         13, 0,
         13.5, ['get', 'min_height'],
       ],
-      'fill-extrusion-opacity': 0.75,
+      'fill-extrusion-opacity': 0.90,
+      'fill-extrusion-ambient-occlusion-intensity': 0.5,
+      'fill-extrusion-ambient-occlusion-radius': 3.0,
     },
   }, labelLayerId);
 }
@@ -137,7 +151,7 @@ function _addIndustrialLayers() {
         'case',
         ['boolean', ['feature-state', 'hover'], false], '#f45d48',
         ['boolean', ['get', 'claimed'], false], '#f45d48',
-        '#078080',
+        '#0a9090',
       ],
       'fill-extrusion-height': BUILDING_HEIGHT,
       'fill-extrusion-base': 0,
@@ -158,7 +172,7 @@ function _addIndustrialLayers() {
       'line-color': [
         'case',
         ['boolean', ['get', 'claimed'], false], '#f45d48',
-        '#078080',
+        '#0a9090',
       ],
       'line-width': 1.5,
       'line-opacity': 0.7,
