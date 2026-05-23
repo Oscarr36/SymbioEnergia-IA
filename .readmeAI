@@ -290,7 +290,7 @@ SymbioEnergia-IA/
 │   │   │   ├── hero3d.js             ← Three.js escena portada
 │   │   │   └── charts.js             ← Chart.js helpers (export functions)
 │   │   └── pages/                    ← Controladores por página (un fichero por página)
-│   │       ├── dashboard.js          ← Leaflet + Nominatim + Overpass
+│   │       ├── dashboard.js          ← Mapbox Standard style dusk + Overpass + M3 search
 │   │       ├── estudio.js            ← scene3d + 5 API calls en paralelo
 │   │       ├── geo.js
 │   │       ├── climate.js
@@ -379,13 +379,11 @@ SymbioEnergia-IA/
 | `landing()` | `src/routes/web_routes.py` | Ruta GET / → renderiza landing.html |
 | `initWordRotator()` | `public/js/pages/landing.js` | Cicla .hero__word cada 2800ms con animación exit/enter |
 | `animateCount(el)` | `public/js/pages/landing.js` | IntersectionObserver + rAF counter con easing cúbico |
-| `_addTerrain()` | `public/js/pages/dashboard.js` | Añade mapbox-dem source + setTerrain exaggeration 1.2 |
-| `_addFog()` | `public/js/pages/dashboard.js` | Niebla clara light-v11 (rgb 240/238/234) |
-| `_addBaseBuildings3D()` | `public/js/pages/dashboard.js` | fill-extrusion de composite/building layer, gris claro |
 | `_addIndustrialLayers()` | `public/js/pages/dashboard.js` | GeoJSON source con generateId, teal + feature-state hover |
-| `_addRegisteredLayer()` | `public/js/pages/dashboard.js` | Círculos coral para empresas registradas (pulse + dot) |
+| `_handleMapClick()` | `public/js/pages/dashboard.js` | Click genérico — prioriza industrial-3d, luego buildings-hit, luego vacío |
 | `loadBuildingsInView()` | `public/js/pages/dashboard.js` | Overpass API a zoom ≥14, convierte a GeoJSON polygons |
 | `openBuildingPopup()` | `public/js/pages/dashboard.js` | mapboxgl.Popup con estado loading → fetch /api/building-summary |
+| `_syncClearBtn()` | `public/js/pages/dashboard.js` | Muestra/oculta botón X del buscador M3 según longitud del input |
 | `loadAnalysis()` | `public/js/pages/estudio.js:42` | 5 fetches en paralelo con Promise.all + AbortController 18s |
 | `_setAgentStatus(agent, state)` | `public/js/pages/estudio.js:35` | Actualiza dot indicador de agente: loading/done/error |
 | `buildAiReport(report)` | `public/js/pages/estudio.js:367` | Renderiza informe estructurado JSON del LLM |
@@ -523,21 +521,21 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Landing premium + mapa 3D Mapbox implementados. App visualmente completa. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (4 días).
+Mapa 3D con estética de maqueta arquitectónica real (Standard style + dusk). UI del mapa limpia. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (3 días).
 
 ### Contexto
-Sesión 2026-05-23 (Lucía, segunda sesión): mapa reemplazado de Leaflet a Mapbox GL JS 3D con estilo light-v11. Edificios extruidos en 3D con fill-extrusion, terrain DEM, fog claro, toggle 3D/2D. Token Mapbox guardado en .env (gitignored), inyectado server-side via Flask. Empresas registradas como puntos coral, edificios industriales en teal.
+Sesión 2026-05-24 (Lucía): mapa migrado a Standard style de Mapbox v3 con lightPreset 'dusk' — efecto de maqueta física con sombras reales. Panel KPI derecho y sección demo eliminados. Buscador rediseñado con M3 Search Bar spec. Puntos coral de empresas y leyenda eliminados. Barra de búsqueda con tinte teal de marca.
 
 ### Último paso tomado
-Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + industriales teal, empresas coral, fog claro, toggle 3D/2D. Token seguro en .env. Push a GitHub exitoso (commit c0c203f).
+Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con tinte teal M3.
 
 ### Próximo paso inmediato
-1. README documentado (deadline 27 mayo 2026 — URGENTE)
+1. README documentado (deadline 27 mayo 2026 — URGENTE, mañana)
 2. Vídeo demo con Polígono Industrial Teruel Norte (deadline 29 mayo)
 3. Evaluación HRIA en hria.eu (deadline 29 mayo)
 
 ### Bloqueantes
-- Ninguno técnico. Pendientes solo son entregables (README, vídeo, HRIA)
+- Ninguno técnico. Solo entregables pendientes.
 
 ### Preguntas abiertas
 - Ninguna
@@ -565,6 +563,9 @@ Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + in
 | 2026-05-23 | Mapbox GL JS en lugar de Leaflet para el mapa | Leaflet, MapLibre | Lucía pidió mapa 3D estético; Mapbox GL JS es el estándar para extrusión de edificios 3D, terrain DEM y estilos premium |
 | 2026-05-23 | Estilo Mapbox `light-v11` (gris/blanco) | Dark, satellite, tectonic | Usuario prefirió mapa claro y profesional; encaja con paleta warm-light del diseño |
 | 2026-05-23 | Token Mapbox en .env + inyección server-side via Flask | Hardcoded en JS, variable de entorno pública | Repo público → token nunca puede estar en código; Flask lo inyecta en `window.__SYMBIOSIS.mapboxToken` |
+| 2026-05-24 | Mapbox Standard style + lightPreset 'dusk' en lugar de dark-v11 | dark-v11 con colores manuales, night-v11 | Standard style v3 tiene motor de iluminación física real: sombras de edificios, atmósfera crepuscular y materiales — no se puede replicar con colores hardcoded |
+| 2026-05-24 | Capa invisible `buildings-hit` sobre streets-v8 para clics | Clickear directamente sobre Standard buildings | Standard style renderiza edificios internamente, no son queryables con queryRenderedFeatures; streets-v8 proporciona los polígonos de edificios para detección |
+| 2026-05-24 | M3 Search Bar (Material Design 3) para el buscador | Buscador propio con input+botón | Google M3 spec garantiza accesibilidad ARIA, estados de interacción (hover/focus/active), semántica correcta y altura mínima táctil 56px |
 
 ---
 
@@ -619,6 +620,12 @@ Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + in
 - [x] 2026-05-23 — Mapa Leaflet reemplazado por Mapbox GL JS 3D: estilo light-v11, edificios extruidos, terrain, fog, toggle 3D/2D
 - [x] 2026-05-23 — Token Mapbox guardado en config/.env (gitignored), inyectado server-side via Flask template
 - [x] 2026-05-23 — MAPBOX_TOKEN añadido a app_config.py y .env.example (placeholder)
+- [x] 2026-05-24 — Mapa migrado a Standard style + lightPreset 'dusk' (maqueta arquitectónica real con sombras nativas)
+- [x] 2026-05-24 — Panel KPI derecho eliminado del dashboard
+- [x] 2026-05-24 — Sección "Ubicación demo" eliminada del panel izquierdo
+- [x] 2026-05-24 — Buscador rediseñado con M3 Search Bar (56px, pill, tinte teal, clear button, ARIA completo)
+- [x] 2026-05-24 — Puntos coral de empresas registradas eliminados del mapa
+- [x] 2026-05-24 — Leyenda inferior (teal/coral) eliminada del mapa
 
 ### Backlog
 - [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
@@ -649,6 +656,10 @@ Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + in
 
 2026-05-23 — Migración Leaflet → Mapbox GL JS: diferencias clave a recordar: (1) GeoJSON usa [lon, lat] (opuesto a Leaflet); (2) edificios como fill-extrusion layer, no polígonos; (3) hover via feature-state (requiere `generateId:true` en source); (4) popups via `new mapboxgl.Popup()` no `L.popup()`; (5) `from flask import current_app` debe estar en el import del módulo, no dentro de la función.
 
+2026-05-24 — Standard style vs dark-v11: el Standard style de Mapbox v3 tiene su propio motor de renderizado con iluminación física real. `setConfigProperty('basemap', 'lightPreset', 'dusk')` activa el preset crepuscular con sombras de edificios genuinas y atmósfera volumétrica. Los edificios del Standard style no son queryables con `queryRenderedFeatures` — por eso se añade la capa invisible `buildings-hit` sobre `streets-v8` (que sí proporciona polígonos queryables). Esta capa tiene `fill-extrusion-opacity: 0.001` y sirve solo para detección de clics y cursor crosshair.
+
+2026-05-24 — M3 Search Bar: los elementos clave del spec son (1) height 56px, (2) border-radius 28px (pill), (3) leading icon, (4) trailing clear + submit como icon-buttons con ripple via ::after, (5) separador vertical entre trailing buttons, (6) resultados como `<ul>` con `role="listbox"` y `<li>` con `role="option"`. El input debe ser `type="search"` con `::-webkit-search-cancel-button { display: none }` para eliminar el botón nativo del navegador.
+
 ---
 
 ## 📜 CHANGE LOG
@@ -663,3 +674,4 @@ Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + in
 | 2026-05-23 | AI | Fix crítico estudio.js (2 llaves sobrantes que bloqueaban toda carga) + login/registro empresas + panel /mi-empresa con KPIs y proyección ahorro + sync análisis→perfil + navbar con sesión activa. |
 | 2026-05-23 | Lucía/AI | Entorno Lucía configurado (Git, deps, GitHub token). Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final. `/` → landing, `/mapa` → mapa. |
 | 2026-05-23 | Lucía/AI | Mapa reemplazado Leaflet → Mapbox GL JS 3D: estilo light-v11, edificios extruidos fill-extrusion, terrain DEM, fog claro, toggle 3D/2D. Token Mapbox en .env (gitignored), inyectado server-side via Flask. Empresas registradas coral, industriales teal. |
+| 2026-05-24 | Lucía/AI | Mapa migrado a Standard style + dusk preset (maqueta arquitectónica real). Panel KPI derecho y sección demo eliminados. Buscador rediseñado M3 (56px pill, tinte teal, clear button, ARIA). Puntos coral empresas y leyenda eliminados. |
