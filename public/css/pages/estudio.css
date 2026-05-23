@@ -668,6 +668,193 @@
   margin-bottom: 1.5rem;
 }
 
+/* ── KPI grid — usado en tabs geo, clima, financiero ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.22s ease, transform 0.22s var(--ease-spring);
+}
+
+.kpi-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--leaf);
+}
+
+.kpi-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+}
+
+.kpi-item--highlight::before { background: var(--coral); }
+.kpi-item--highlight .kpi-value { color: var(--coral); }
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--ink-muted);
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* ── Chart container ── */
+.chart-container {
+  position: relative;
+  height: 180px;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* ── Payback callout — banner financiero destacado ── */
+.payback-callout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.payback-callout__card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.payback-callout__card--main {
+  background: var(--leaf-light);
+  border: 1px solid rgba(7, 128, 128, 0.2);
+}
+
+.payback-callout__card--alt {
+  background: var(--coral-light);
+  border: 1px solid rgba(244, 93, 72, 0.2);
+}
+
+.payback-callout__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.payback-callout__value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.payback-callout__card--main .payback-callout__value { color: var(--leaf-deep); }
+.payback-callout__card--alt  .payback-callout__value { color: var(--coral); }
+
+.payback-callout__sub {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+/* ── Agent status bar ── */
+.agent-status-bar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-warm);
+}
+
+.agent-status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.agent-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.agent-status--loading .agent-status__dot {
+  background: var(--leaf);
+  animation: teal-pulse 1.2s ease-in-out infinite;
+}
+
+.agent-status--done .agent-status__dot { background: var(--leaf); }
+.agent-status--done { color: var(--leaf-deep); }
+.agent-status--error .agent-status__dot { background: var(--coral); }
+
+/* ── Skeleton loaders ── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--bg-warm) 50%,
+    var(--surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+  border-radius: 6px;
+  height: 1.25rem;
+  width: 80%;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── empty-message ── */
+.empty-message {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
 .tab-content-container::-webkit-scrollbar { width: 4px; }
 .tab-content-container::-webkit-scrollbar-track { background: transparent; }
 .tab-content-container::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }

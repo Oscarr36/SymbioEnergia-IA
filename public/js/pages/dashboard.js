@@ -32,9 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Marcador especial brillante en el centro inicial
   const marker = L.circleMarker([defaultLat, defaultLon], {
-    color: '#00d4ff',
-    fillColor: '#7c3aed',
-    fillOpacity: 0.8,
+    color: '#078080',
+    fillColor: '#f45d48',
+    fillOpacity: 0.85,
     radius: 8,
     weight: 3,
     className: 'pulsing-marker'
@@ -181,27 +181,27 @@ document.addEventListener('DOMContentLoaded', () => {
             const centroid = polygonCentroid(latlngs);
 
             const polygon = L.polygon(latlngs, {
-              color: '#00d4ff',
+              color: '#078080',
               weight: 1.5,
-              fillColor: '#00d4ff',
-              fillOpacity: 0.15,
+              fillColor: '#078080',
+              fillOpacity: 0.12,
               className: 'interactive-building-mesh'
             });
 
             polygon.on('mouseover', () => {
               polygon.setStyle({
-                color: '#7c3aed',
-                fillColor: '#7c3aed',
-                fillOpacity: 0.35,
+                color: '#f45d48',
+                fillColor: '#f45d48',
+                fillOpacity: 0.28,
                 weight: 2.5
               });
             });
 
             polygon.on('mouseout', () => {
               polygon.setStyle({
-                color: '#00d4ff',
-                fillColor: '#00d4ff',
-                fillOpacity: 0.15,
+                color: '#078080',
+                fillColor: '#078080',
+                fillOpacity: 0.12,
                 weight: 1.5
               });
             });
@@ -266,8 +266,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // Colocar marcador temporal
           L.circleMarker([lat, lon], {
-            color: '#7c3aed',
-            fillColor: '#00d4ff',
+            color: '#f45d48',
+            fillColor: '#078080',
+            fillOpacity: 0.85,
             radius: 6,
             weight: 2
           }).addTo(map).bindPopup(`<b>${displayName}</b><br>Haz clic en el mapa para estudiar.`).openPopup();

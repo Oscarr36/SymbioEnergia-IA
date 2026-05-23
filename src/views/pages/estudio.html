@@ -40,6 +40,25 @@
       </div>
     </div>
 
+    <!-- Status bar de agentes -->
+    <div class="agent-status-bar">
+      <div class="agent-status agent-status--loading" id="status-geo">
+        <span class="agent-status__dot"></span>Geo
+      </div>
+      <div class="agent-status agent-status--loading" id="status-clima">
+        <span class="agent-status__dot"></span>Clima
+      </div>
+      <div class="agent-status agent-status--loading" id="status-simbiosis">
+        <span class="agent-status__dot"></span>Simbiosis
+      </div>
+      <div class="agent-status agent-status--loading" id="status-normativa">
+        <span class="agent-status__dot"></span>Normas
+      </div>
+      <div class="agent-status agent-status--loading" id="status-financiero">
+        <span class="agent-status__dot"></span>Finanzas
+      </div>
+    </div>
+
     <!-- Pestañas de los 5 Agentes de IA -->
     <nav class="agent-tabs">
       <button class="tab-btn active" data-tab="geo">Geo</button>
@@ -172,6 +191,21 @@
       <!-- Pestaña 5: Agente Financiero -->
       <section class="tab-pane" id="pane-financiero">
         <h3 class="pane-title">Retorno Financiero y Sizing</h3>
+
+        <!-- Payback callout destacado -->
+        <div class="payback-callout">
+          <div class="payback-callout__card payback-callout__card--main">
+            <span class="payback-callout__label">Payback con subvención</span>
+            <span class="payback-callout__value" id="fin-payback-with-hero">--</span>
+            <span class="payback-callout__sub">años recuperación</span>
+          </div>
+          <div class="payback-callout__card payback-callout__card--alt">
+            <span class="payback-callout__label">Ahorro anual neto</span>
+            <span class="payback-callout__value" id="fin-savings-hero">-- €</span>
+            <span class="payback-callout__sub">después de mantenimiento</span>
+          </div>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-item">
             <span class="kpi-label">Sizing Recomendado</span>

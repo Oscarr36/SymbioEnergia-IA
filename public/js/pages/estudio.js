@@ -31,6 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Helper de formateo de números genéricos
   const numFormatter = new Intl.NumberFormat('es-ES');
 
+  // Helper: actualizar status de agente
+  function _setAgentStatus(agent, state) {
+    const el = document.getElementById(`status-${agent}`);
+    if (!el) return;
+    el.className = `agent-status agent-status--${state}`;
+  }
+
   // 3. Orquestador de peticiones en paralelo
   async function loadAnalysis() {
     try {
@@ -101,9 +108,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (geo.lidar_point_cloud) {
           scene.loadLidarPointCloud(geo.lidar_point_cloud);
         }
+        _setAgentStatus('geo', 'done');
       } else {
         document.getElementById('building-name').textContent = 'Nave Industrial (Error)';
         document.getElementById('transparency-confidence').textContent = 'Error';
+        _setAgentStatus('geo', 'error');
       }
 
       // 5. Renderizar Agente 2: Clima
@@ -126,13 +135,13 @@ document.addEventListener('DOMContentLoaded', () => {
               datasets: [{
                 label: 'Radiación (kWh/kWp)',
                 data: climate.solar_monthly_kwh_per_kwp,
-                borderColor: '#00d4ff',
-                backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                borderColor: '#078080',
+                backgroundColor: 'rgba(7, 128, 128, 0.08)',
                 borderWidth: 2,
                 tension: 0.35,
                 fill: true,
-                pointBackgroundColor: '#7c3aed',
-                pointBorderColor: '#00d4ff',
+                pointBackgroundColor: '#f45d48',
+                pointBorderColor: '#078080',
                 pointHoverRadius: 6,
                 pointRadius: 4
               }]
@@ -143,26 +152,29 @@ document.addEventListener('DOMContentLoaded', () => {
               plugins: {
                 legend: { display: false },
                 tooltip: {
-                  backgroundColor: 'rgba(10, 14, 26, 0.9)',
-                  titleColor: '#00d4ff',
-                  bodyColor: '#e2e8f0',
-                  borderColor: 'rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'rgba(255, 255, 254, 0.98)',
+                  titleColor: '#078080',
+                  bodyColor: '#232323',
+                  borderColor: 'rgba(7, 128, 128, 0.15)',
                   borderWidth: 1
                 }
               },
               scales: {
                 x: {
-                  grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                  ticks: { color: '#94a3b8', font: { family: 'General Sans, system-ui, sans-serif' } }
+                  grid: { color: 'rgba(35, 35, 35, 0.05)' },
+                  ticks: { color: '#8c8c8c', font: { family: 'General Sans, system-ui, sans-serif' } }
                 },
                 y: {
-                  grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                  ticks: { color: '#94a3b8', font: { family: 'General Sans, system-ui, sans-serif' } }
+                  grid: { color: 'rgba(35, 35, 35, 0.05)' },
+                  ticks: { color: '#8c8c8c', font: { family: 'General Sans, system-ui, sans-serif' } }
                 }
               }
             }
           });
         }
+      }
+
+        _setAgentStatus('clima', 'done');
       }
 
       // 6. Renderizar Agente 3: Simbiosis
@@ -229,6 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+        _setAgentStatus('simbiosis', 'done');
+      }
+
       // 7. Renderizar Agente 4: Normativa (Subvenciones)
       if (regulatory.status !== 'error') {
         document.getElementById('regulatory-status').textContent = regulatory.regional_status;
@@ -259,6 +274,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+        _setAgentStatus('normativa', 'done');
+      }
+
       // 8. Renderizar Agente 5: Financiero
       if (financial.status !== 'error') {
         document.getElementById('fin-sizing').textContent = `${numFormatter.format(financial.recommended_capacity_kwp)} kWp`;
@@ -266,10 +284,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('fin-subsidy').textContent = eurFormatter.format(financial.subsidy_amount_eur);
         document.getElementById('fin-net-investment').textContent = eurFormatter.format(financial.net_investment_eur);
 
-        document.getElementById('fin-payback-with').textContent = `${financial.payback_years_with_subsidy} años`;
+        const paybackYears = financial.payback_years_with_subsidy;
+        document.getElementById('fin-payback-with').textContent = `${paybackYears} años`;
         document.getElementById('fin-payback-without').textContent = `${financial.payback_years_without_subsidy} años`;
         document.getElementById('fin-npv').textContent = eurFormatter.format(financial.npv_15_years_eur);
         document.getElementById('fin-irr').textContent = `${financial.irr_15_years_percent}%`;
+
+        // Callout heroes
+        document.getElementById('fin-payback-with-hero').textContent = `${paybackYears}a`;
+        document.getElementById('fin-savings-hero').textContent = eurFormatter.format(financial.annual_savings_net_eur);
 
         // Financiación
         const fs = financial.financing_scenario;
@@ -279,6 +302,10 @@ document.addEventListener('DOMContentLoaded', () => {
           document.getElementById('fin-loan-rate').textContent = fs.loan_interest_rate_percent;
           document.getElementById('fin-annual-pay').textContent = eurFormatter.format(fs.annual_loan_payment_eur);
         }
+
+        _setAgentStatus('financiero', 'done');
+      } else {
+        _setAgentStatus('financiero', 'error');
       }
 
     } catch (e) {

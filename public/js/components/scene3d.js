@@ -52,13 +52,13 @@ export class SymbioScene {
     this.sunLight.shadow.camera.bottom = -d;
     this.scene.add(this.sunLight);
 
-    // Luz de relleno cibernética
-    this.fillLight = new THREE.DirectionalLight(0x7c3aed, 0.6);
+    // Luz de relleno cálida
+    this.fillLight = new THREE.DirectionalLight(0x078080, 0.5);
     this.fillLight.position.set(-20, 20, -20);
     this.scene.add(this.fillLight);
 
     // 4. Grid de suelo y plano
-    this.grid = new THREE.GridHelper(100, 50, 0x00d4ff, 0x1f2937);
+    this.grid = new THREE.GridHelper(100, 50, 0x078080, 0x1a2828);
     this.grid.position.y = -0.05;
     // Hacer el grid ligeramente transparente para estética premium
     this.grid.material.opacity = 0.25;
@@ -151,9 +151,9 @@ export class SymbioScene {
     this.buildingMesh.receiveShadow = true;
     this.buildingGroup.add(this.buildingMesh);
 
-    // 5. Bordes brillantes de Neón
+    // 5. Bordes teal
     const edges = new THREE.EdgesGeometry(geom);
-    this.edgeLine = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x00d4ff, linewidth: 2 }));
+    this.edgeLine = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x078080, linewidth: 2 }));
     this.buildingGroup.add(this.edgeLine);
 
     // 6. Colocar Paneles Solares procedimentales en el Tejado
@@ -274,7 +274,7 @@ export class SymbioScene {
     if (mode === 'general' || mode === 'sombras' || mode === 'paneles') {
       if (this.buildingMesh) {
         this.buildingMesh.material = this.defaultMaterial;
-        this.edgeLine.material.color.setHex(0x00d4ff); // Cian original
+        this.edgeLine.material.color.setHex(0x078080);
       }
     } else if (mode === 'irradiacion') {
       if (this.buildingMesh) {
