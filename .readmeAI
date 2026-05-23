@@ -181,7 +181,7 @@ SymbioEnergia IA es un consultor energético autónomo para empresas industriale
 | CSS | Puro + BEM | — | Sin frameworks CSS |
 | Gráficas | Chart.js | 4.x | Scripts cliente |
 | 3D viewer | Three.js | 0.163.0 | ES modules via importmap |
-| Mapa | Leaflet + OSM | 1.9.x | Dashboard landing page |
+| Mapa | Mapbox GL JS | 3.4.0 | Mapa 3D con fill-extrusion, terrain, fog |
 | Geocodificación | Nominatim (OSM) | — | Gratuito, 1 req/s |
 | Edificios OSM | Overpass API | — | Footprints para 3D |
 | Package manager | pip | — | requirements.txt |
@@ -376,6 +376,16 @@ SymbioEnergia-IA/
 | `SymbioScene` | `public/js/components/scene3d.js:1` | Clase Three.js viewer 3D |
 | `SymbioScene.buildFromFootprint` | `public/js/components/scene3d.js` | Extruye footprint OSM a 3D |
 | `SymbioScene.setMode` | `public/js/components/scene3d.js` | Modos: general, irradiacion, sombras, paneles, lidar |
+| `landing()` | `src/routes/web_routes.py` | Ruta GET / → renderiza landing.html |
+| `initWordRotator()` | `public/js/pages/landing.js` | Cicla .hero__word cada 2800ms con animación exit/enter |
+| `animateCount(el)` | `public/js/pages/landing.js` | IntersectionObserver + rAF counter con easing cúbico |
+| `_addTerrain()` | `public/js/pages/dashboard.js` | Añade mapbox-dem source + setTerrain exaggeration 1.2 |
+| `_addFog()` | `public/js/pages/dashboard.js` | Niebla clara light-v11 (rgb 240/238/234) |
+| `_addBaseBuildings3D()` | `public/js/pages/dashboard.js` | fill-extrusion de composite/building layer, gris claro |
+| `_addIndustrialLayers()` | `public/js/pages/dashboard.js` | GeoJSON source con generateId, teal + feature-state hover |
+| `_addRegisteredLayer()` | `public/js/pages/dashboard.js` | Círculos coral para empresas registradas (pulse + dot) |
+| `loadBuildingsInView()` | `public/js/pages/dashboard.js` | Overpass API a zoom ≥14, convierte a GeoJSON polygons |
+| `openBuildingPopup()` | `public/js/pages/dashboard.js` | mapboxgl.Popup con estado loading → fetch /api/building-summary |
 | `loadAnalysis()` | `public/js/pages/estudio.js:42` | 5 fetches en paralelo con Promise.all + AbortController 18s |
 | `_setAgentStatus(agent, state)` | `public/js/pages/estudio.js:35` | Actualiza dot indicador de agente: loading/done/error |
 | `buildAiReport(report)` | `public/js/pages/estudio.js:367` | Renderiza informe estructurado JSON del LLM |
@@ -513,17 +523,17 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Landing page premium implementada. App lista para demo. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (6 días).
+Landing premium + mapa 3D Mapbox implementados. App visualmente completa. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (4 días).
 
 ### Contexto
-Sesión 2026-05-23 (Lucía): configuración completa del entorno de desarrollo en ordenador de Lucía (Git, Python deps, GitHub token). Implementada landing page estilo Uber/Niba: hero con palabra rotante animada, card de previsualización de app, stats bar, how-it-works, grid de 5 agentes, CTA final. Ruta `/` ahora sirve la landing; mapa movido a `/mapa`.
+Sesión 2026-05-23 (Lucía, segunda sesión): mapa reemplazado de Leaflet a Mapbox GL JS 3D con estilo light-v11. Edificios extruidos en 3D con fill-extrusion, terrain DEM, fog claro, toggle 3D/2D. Token Mapbox guardado en .env (gitignored), inyectado server-side via Flask. Empresas registradas como puntos coral, edificios industriales en teal.
 
 ### Último paso tomado
-Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` → landing, `/mapa` → mapa anterior. Navbar actualizado. Verificado 200 OK en producción local.
+Mapbox GL JS 3D operativo en `/mapa`: estilo light-v11, edificios 3D grises + industriales teal, empresas coral, fog claro, toggle 3D/2D. Token seguro en .env. Push a GitHub exitoso (commit c0c203f).
 
 ### Próximo paso inmediato
-1. README documentado (deadline 27 mayo 2026 — URGENTE, en 4 días)
-2. Vídeo demo grabado con Polígono Industrial Teruel Norte (deadline 29 mayo)
+1. README documentado (deadline 27 mayo 2026 — URGENTE)
+2. Vídeo demo con Polígono Industrial Teruel Norte (deadline 29 mayo)
 3. Evaluación HRIA en hria.eu (deadline 29 mayo)
 
 ### Bloqueantes
@@ -552,6 +562,9 @@ Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` �
 | 2026-05-23 | Login con Flask session nativa + werkzeug hash | Flask-Login, JWT | Sin dependencias externas; suficiente para hackathon; werkzeug ya incluido con Flask |
 | 2026-05-23 | user_model.py con campos energéticos (lat, lon, capacidad, ahorro, payback) | Tabla separada AnalysisHistory | Perfil autocontenido; una sola query para renderizar /mi-empresa |
 | 2026-05-23 | Landing page en `/`, mapa movido a `/mapa` | Mapa como home directamente | El jurado y los usuarios necesitan ver propuesta de valor antes del mapa; patrón estándar en SaaS (Uber, Niba) |
+| 2026-05-23 | Mapbox GL JS en lugar de Leaflet para el mapa | Leaflet, MapLibre | Lucía pidió mapa 3D estético; Mapbox GL JS es el estándar para extrusión de edificios 3D, terrain DEM y estilos premium |
+| 2026-05-23 | Estilo Mapbox `light-v11` (gris/blanco) | Dark, satellite, tectonic | Usuario prefirió mapa claro y profesional; encaja con paleta warm-light del diseño |
+| 2026-05-23 | Token Mapbox en .env + inyección server-side via Flask | Hardcoded en JS, variable de entorno pública | Repo público → token nunca puede estar en código; Flask lo inyecta en `window.__SYMBIOSIS.mapboxToken` |
 
 ---
 
@@ -603,6 +616,9 @@ Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` �
 - [x] 2026-05-23 — Entorno de desarrollo Lucía configurado (Git, Python 3.14, deps, GitHub token)
 - [x] 2026-05-23 — Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final
 - [x] 2026-05-23 — Ruta `/` → landing, `/mapa` → mapa anterior. Navbar actualizado.
+- [x] 2026-05-23 — Mapa Leaflet reemplazado por Mapbox GL JS 3D: estilo light-v11, edificios extruidos, terrain, fog, toggle 3D/2D
+- [x] 2026-05-23 — Token Mapbox guardado en config/.env (gitignored), inyectado server-side via Flask template
+- [x] 2026-05-23 — MAPBOX_TOKEN añadido a app_config.py y .env.example (placeholder)
 
 ### Backlog
 - [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
@@ -629,6 +645,10 @@ Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` �
 
 2026-05-23 — Login: Flask session con SECRET_KEY de app_config. werkzeug.security.generate_password_hash usa PBKDF2 SHA-256 por defecto. La tabla user se crea automáticamente en db.create_all() porque src/__init__.py importa user_model antes de llamar a db.create_all(). Sin este import explícito SQLAlchemy no registra la tabla.
 
+2026-05-23 — Token Mapbox: los tokens pk.* de Mapbox son públicos por naturaleza (se exponen al navegador), pero no deben commitearse al repo. Patrón usado: `.env` (gitignored) → `app_config.py` → Flask route pasa `mapbox_token` al template → template inyecta `window.__SYMBIOSIS.mapboxToken = '{{ mapbox_token }}'` → dashboard.js lee `window.__SYMBIOSIS.mapboxToken`. Nunca hardcodear el token en ningún .js.
+
+2026-05-23 — Migración Leaflet → Mapbox GL JS: diferencias clave a recordar: (1) GeoJSON usa [lon, lat] (opuesto a Leaflet); (2) edificios como fill-extrusion layer, no polígonos; (3) hover via feature-state (requiere `generateId:true` en source); (4) popups via `new mapboxgl.Popup()` no `L.popup()`; (5) `from flask import current_app` debe estar en el import del módulo, no dentro de la función.
+
 ---
 
 ## 📜 CHANGE LOG
@@ -642,3 +662,4 @@ Landing page completa: `landing.html` + `landing.css` + `landing.js`. Ruta `/` �
 | 2026-05-23 | AI | Ollama local AI + Presidio PII anonymization + registro empresas BD + red simbiosis DB-first + proyectos europeos normativa + empresas registradas en mapa dashboard. |
 | 2026-05-23 | AI | Fix crítico estudio.js (2 llaves sobrantes que bloqueaban toda carga) + login/registro empresas + panel /mi-empresa con KPIs y proyección ahorro + sync análisis→perfil + navbar con sesión activa. |
 | 2026-05-23 | Lucía/AI | Entorno Lucía configurado (Git, deps, GitHub token). Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final. `/` → landing, `/mapa` → mapa. |
+| 2026-05-23 | Lucía/AI | Mapa reemplazado Leaflet → Mapbox GL JS 3D: estilo light-v11, edificios extruidos fill-extrusion, terrain DEM, fog claro, toggle 3D/2D. Token Mapbox en .env (gitignored), inyectado server-side via Flask. Empresas registradas coral, industriales teal. |
