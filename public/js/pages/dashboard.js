@@ -2,9 +2,9 @@
    Flujo: init → dusk preset → buildings-hit invisible → industrial/empresas →
           búsqueda geocode → click edificio → popup → /estudio */
 
-const DEFAULT_LAT = 40.364;
-const DEFAULT_LON = -1.102;
-const DEFAULT_ZOOM = 15.5;
+const DEFAULT_LAT = 41.6488;
+const DEFAULT_LON = -0.8913;
+const DEFAULT_ZOOM = 16.2;
 const PITCH_3D    = 52;
 const BEARING_3D  = -18;
 const OVERPASS_MIN_ZOOM = 14;
@@ -13,14 +13,15 @@ const BUILDING_HEIGHT   = 10;
 mapboxgl.accessToken = window.__SYMBIOSIS.mapboxToken;
 
 const map = new mapboxgl.Map({
-  container: 'map',
-  style:     'mapbox://styles/mapbox/standard',
-  center:    [DEFAULT_LON, DEFAULT_LAT],
-  zoom:      DEFAULT_ZOOM,
-  pitch:     PITCH_3D,
-  bearing:   BEARING_3D,
-  antialias: true,
-  maxZoom:   21,
+  container:    'map',
+  style:        'mapbox://styles/mapbox/standard',
+  center:       [DEFAULT_LON, DEFAULT_LAT],
+  zoom:         DEFAULT_ZOOM,
+  pitch:        PITCH_3D,
+  bearing:      BEARING_3D,
+  antialias:    true,
+  maxZoom:      21,
+  fadeDuration: 150,   // tiles aparecen casi al instante (default: 300ms)
 });
 
 map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-right');
@@ -76,11 +77,12 @@ map.on('load', () => {
 
   _addIndustrialLayers();
 
-  loadDashboardKPIs();
-  loadBuildingsInView();
-
+  // Esperar a que el mapa esté completamente renderizado antes de
+  // lanzar llamadas externas (Overpass, KPIs) — el usuario ve el mapa primero
   map.once('idle', () => {
     map.easeTo({ pitch: PITCH_3D, bearing: BEARING_3D, duration: 1800, easing: t => 1 - Math.pow(1 - t, 3) });
+    loadDashboardKPIs();
+    loadBuildingsInView();
   });
 });
 

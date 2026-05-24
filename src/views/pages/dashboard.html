@@ -63,7 +63,7 @@
 <script>
   window.__SYMBIOSIS = {
     loggedIn: {{ 'true' if session.user_id else 'false' }},
-    userCompany: {{ session.user_company | tojson if session.get('user_company') else '""' }},
+    userCompany: {{ session.get('user_company') | tojson }},
     mapboxToken: '{{ mapbox_token }}'
   };
 </script>

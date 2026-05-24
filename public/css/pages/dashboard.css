@@ -1,4 +1,4 @@
-/* ── Dashboard — Mapa 3D Mapbox — Dark Maqueta ── */
+/* ── Dashboard — Mapa 3D Mapbox — Apple Liquid Glass ── */
 
 .dashboard {
   width: 100%;
@@ -12,48 +12,53 @@
   height: 100%;
 }
 
-/* ── Override Mapbox GL ── */
+/* ── Mapbox controls — cristal Apple ── */
 .mapboxgl-canvas { outline: none; }
 .mapboxgl-ctrl-bottom-right { bottom: 2rem; right: 1.5rem; }
 .mapboxgl-ctrl-bottom-left  { bottom: 2rem; left: 1.5rem; }
 
 .mapboxgl-ctrl-group {
-  background: rgba(20, 15, 12, 0.92) !important;
-  backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: var(--radius-sm) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55) !important;
+  background: rgba(0, 0, 0, 0.48) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.30) !important;
 }
 
 .mapboxgl-ctrl-group button {
-  color: rgba(237, 232, 226, 0.80) !important;
+  color: rgba(255, 255, 255, 0.80) !important;
 }
 
 .mapboxgl-ctrl-group button:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.10) !important;
 }
 
 /* ── Popup Mapbox ── */
 .mapboxgl-popup-content {
   background: transparent !important;
   padding: 0 !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: 18px !important;
   box-shadow: none !important;
 }
 
 .mapboxgl-popup-tip {
-  border-top-color: rgba(20, 15, 12, 0.96) !important;
+  border-top-color: rgba(20, 20, 30, 0.55) !important;
 }
 
 .mapboxgl-popup-close-button {
-  color: rgba(237, 232, 226, 0.45) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
   font-size: 1.1rem !important;
   right: 0.5rem !important;
   top: 0.4rem !important;
   z-index: 1;
 }
 
-/* ── Panel flotante izquierdo ── */
+/* ══════════════════════════════════════════════════════════
+   PANEL FLOTANTE — Apple Liquid Glass
+   El panel ve el mapa desenfocado detrás: efecto iOS Control Center
+   ══════════════════════════════════════════════════════════ */
+
 .floating-panel {
   position: absolute;
   top: 1.5rem;
@@ -62,42 +67,68 @@
   max-height: calc(100% - 3rem);
   display: flex;
   flex-direction: column;
-  padding: 1.6rem;
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.022) 1px, transparent 1px) 0 0 / 18px 18px,
-    rgba(20, 15, 12, 0.90);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.6rem;
+
+  /* Mismo gris neutro semitransparente que la atribución Mapbox */
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 24px;
+
   box-shadow:
-    0 8px 40px rgba(0, 0, 0, 0.60),
-    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.40);
+
   overflow-y: auto;
-  animation: panel-reveal 0.65s var(--ease-expo) both;
+  animation: panel-reveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Reflejo diagonal — vidrio curvado iOS */
+.floating-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 35%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+/* Acento teal izquierdo */
 .floating-panel::after {
   content: '';
   position: absolute;
   left: 0;
-  top: 1.2rem;
-  bottom: 1.2rem;
+  top: 1.4rem;
+  bottom: 1.4rem;
   width: 3px;
-  background: linear-gradient(to bottom, var(--leaf), rgba(10, 144, 144, 0.35), transparent);
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 200, 200, 0.90),
+    rgba(10, 144, 144, 0.45),
+    transparent
+  );
   border-radius: 0 2px 2px 0;
   pointer-events: none;
 }
 
 .floating-panel--left { left: 1.5rem; animation-delay: 0ms; }
 
+/* ── Texto del panel sobre cristal ── */
+
 .floating-panel__eyebrow {
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  color: var(--leaf);
+  color: rgba(180, 240, 240, 0.80);   /* teal claro sobre cristal */
   margin-bottom: 0.35rem;
   display: flex;
   align-items: center;
@@ -109,80 +140,101 @@
   display: inline-block;
   width: 12px;
   height: 1.5px;
-  background: var(--leaf);
+  background: rgba(10, 200, 200, 0.70);
   border-radius: 1px;
   flex-shrink: 0;
-  animation: line-expand 0.5s var(--ease-expo) 0.3s both;
+  animation: line-expand 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
 }
 
 .floating-panel__title {
   font-family: var(--font-display);
   font-size: 1.45rem;
   font-weight: 800;
-  color: #ede8e2;
+  color: rgba(255, 255, 255, 0.95);
   margin-bottom: 0.5rem;
   letter-spacing: -0.04em;
   line-height: 1.05;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
 }
 
 .floating-panel__subtitle {
   font-size: 0.82rem;
-  color: rgba(237, 232, 226, 0.48);
-  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.50);
+  line-height: 1.5;
   margin-bottom: 0;
 }
 
-/* ════════════════════════════════════════════════════════
-   BUSCADOR — Material Design 3 Search Bar
-   Spec: m3.material.io/components/search/specs
-   ════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   BUSCADOR — Píldora de cristal dentro del panel
+   Al estar dentro de un panel con backdrop-filter activo,
+   el bar usa un tinte más opaco para diferenciarse visualmente
+   ══════════════════════════════════════════════════════════ */
 
 .search-m3 {
   margin-top: 1.15rem;
   position: relative;
 }
 
-/* Barra principal — contenedor M3 */
 .search-m3__bar {
   display: flex;
   align-items: center;
-  height: 56px;
-  background: rgba(10, 144, 144, 0.11);    /* teal brand tint, armoniza con dusk */
-  border-radius: 28px;
+  height: 52px;
+
+  /* Píldora: más clara que el panel para diferenciarse */
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.20);
+
   padding: 0 4px 0 16px;
   gap: 4px;
   cursor: text;
-  transition:
-    background   0.2s cubic-bezier(0.2, 0, 0, 1),
-    box-shadow   0.2s cubic-bezier(0.2, 0, 0, 1);
   position: relative;
   overflow: hidden;
+  transition:
+    background   0.22s ease,
+    border-color 0.22s ease,
+    box-shadow   0.22s ease;
 }
 
+/* Reflejo superior de la píldora */
 .search-m3__bar::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(10, 144, 144, 0);
-  transition: background 0.2s cubic-bezier(0.2, 0, 0, 1);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
-.search-m3__bar:hover::before {
-  background: rgba(10, 144, 144, 0.06);
+.search-m3__bar:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 4px 18px rgba(0, 0, 0, 0.22);
 }
 
 .search-m3__bar:focus-within {
-  background: rgba(10, 144, 144, 0.16);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.25),
-    0 4px 18px rgba(10, 144, 144, 0.18);   /* glow teal al enfocar */
+    inset 0 1px 0 rgba(255, 255, 255, 0.60),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 0 0 3px rgba(255, 255, 255, 0.10),
+    0 6px 24px rgba(0, 0, 0, 0.25);
 }
 
-/* Icono de búsqueda a la izquierda */
 .search-m3__lead-icon {
-  color: var(--leaf);
+  color: rgba(255, 255, 255, 0.75);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -190,16 +242,15 @@
   width: 24px;
 }
 
-/* Input */
 .search-m3__input {
   flex: 1;
   border: none;
   background: transparent;
-  color: #ede8e2;
+  color: rgba(255, 255, 255, 0.95);
   font-family: var(--font-base);
-  font-size: 1rem;             /* Body Large: 16sp */
+  font-size: 0.97rem;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   line-height: 1.5;
   outline: none;
   padding: 0;
@@ -208,28 +259,26 @@
 }
 
 .search-m3__input::placeholder {
-  color: rgba(237, 232, 226, 0.40);
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 300;
 }
 
-/* Oculta el botón nativo de limpiar de Chrome en inputs type=search */
 .search-m3__input::-webkit-search-decoration,
 .search-m3__input::-webkit-search-cancel-button,
 .search-m3__input::-webkit-search-results-button { display: none; }
 
-/* Separador vertical entre iconos de trailing */
 .search-m3__divider {
   width: 1px;
-  height: 28px;
-  background: rgba(237, 232, 226, 0.12);
+  height: 22px;
+  background: rgba(255, 255, 255, 0.20);
   flex-shrink: 0;
   margin: 0 2px;
 }
 
-/* Botones trailing (clear + submit) */
 .search-m3__icon-btn {
   background: transparent;
   border: none;
-  color: rgba(237, 232, 226, 0.60);
+  color: rgba(255, 255, 255, 0.65);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -238,10 +287,7 @@
   height: 40px;
   border-radius: 50%;
   flex-shrink: 0;
-  transition:
-    background 0.2s cubic-bezier(0.2, 0, 0, 1),
-    color      0.2s cubic-bezier(0.2, 0, 0, 1);
-  /* M3 ripple: handled via ::after */
+  transition: color 0.18s ease;
   position: relative;
   overflow: hidden;
 }
@@ -251,96 +297,72 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  background: rgba(255, 255, 255, 0);
+  transition: background 0.15s ease;
 }
 
-.search-m3__icon-btn:hover::after  { opacity: 0.08; }
-.search-m3__icon-btn:active::after { opacity: 0.12; }
-
-.search-m3__icon-btn--clear:hover {
-  color: #ede8e2;
-}
-
-.search-m3__icon-btn--submit {
-  color: var(--leaf);
-}
-
-.search-m3__icon-btn--submit:hover {
-  color: var(--leaf);
-}
-
-.search-m3__icon-btn--submit:disabled {
-  color: rgba(237, 232, 226, 0.28);
-  cursor: not-allowed;
-}
-
+.search-m3__icon-btn:hover::after  { background: rgba(255, 255, 255, 0.12); }
+.search-m3__icon-btn:active::after { background: rgba(255, 255, 255, 0.20); }
+.search-m3__icon-btn:hover { color: rgba(255, 255, 255, 0.95); }
+.search-m3__icon-btn--submit:disabled { color: rgba(255,255,255,0.25); cursor: not-allowed; }
 .search-m3__icon-btn.hidden { display: none; }
 
-/* Lista de resultados — M3 Menu / Autocomplete */
+/* Lista de resultados — cristal oscuro */
 .search-m3__results {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: rgb(28, 22, 18);
-  border-radius: 16px;                      /* M3 menu shape */
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.25),
-    0 8px 28px rgba(0, 0, 0, 0.55);         /* M3 elevation 3 */
-  border: 1px solid rgba(255, 255, 255, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 32px rgba(0, 0, 0, 0.40);
   z-index: 100;
   overflow: hidden;
   list-style: none;
   margin: 0;
-  padding: 8px 0;                           /* M3 menu top/bottom padding */
+  padding: 6px 0;
 }
 
 .search-m3__results.hidden { display: none; }
 
-/* Ítem individual — M3 List Item */
 .search-result-item {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 0 16px;
-  min-height: 56px;                         /* M3 one-line list item */
+  min-height: 50px;
   font-family: var(--font-base);
-  font-size: 0.9375rem;                     /* Body Large approx */
-  font-weight: 400;
-  color: rgba(237, 232, 226, 0.85);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   user-select: none;
-  transition: background 0.1s cubic-bezier(0.2, 0, 0, 1);
-  position: relative;
+  transition: background 0.12s ease;
 }
 
 .search-result-item::before {
-  /* Icono pin de localización usando SVG inline como background */
   content: '';
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='rgba(237,232,226,0.45)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.40)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
 }
 
-.search-result-item:hover {
-  background: rgba(237, 232, 226, 0.07);   /* M3 hover state layer 8% */
-}
+.search-result-item:hover  { background: rgba(255, 255, 255, 0.08); }
+.search-result-item:active { background: rgba(255, 255, 255, 0.13); }
 
-.search-result-item:active {
-  background: rgba(237, 232, 226, 0.11);
-}
-
-/* ── Controles 3D/2D ── */
+/* ── Controles 3D/2D — píldoras de cristal ── */
 .map-controls {
-  margin-top: 1.15rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -352,7 +374,7 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: rgba(237, 232, 226, 0.36);
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .map-controls__btns {
@@ -361,43 +383,45 @@
 }
 
 .map-controls__btn {
-  padding: 0.3rem 0.8rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  background: transparent;
+  padding: 0.28rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  color: rgba(237, 232, 226, 0.48);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.50);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 }
 
 .map-controls__btn:hover {
-  border-color: var(--leaf);
-  color: var(--leaf);
-  background: rgba(10, 144, 144, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .map-controls__btn--active {
-  background: var(--leaf);
-  border-color: var(--leaf);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.30);
 }
 
-/* ── Building popup ── */
+/* ── Building popup — cristal oscuro ── */
 .building-popup {
   min-width: 240px;
   font-family: var(--font-base);
-  color: #ede8e2;
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.022) 1px, transparent 1px) 0 0 / 18px 18px,
-    rgba(20, 15, 12, 0.96);
-  backdrop-filter: blur(22px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md);
+  color: rgba(255, 255, 255, 0.90);
+  background: rgba(0, 0, 0, 0.50);
+  backdrop-filter: blur(36px);
+  -webkit-backdrop-filter: blur(36px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 18px;
   padding: 1rem 1.1rem 0.9rem;
-  box-shadow: 0 14px 52px rgba(0, 0, 0, 0.70);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 48px rgba(0, 0, 0, 0.50);
   position: relative;
   overflow: hidden;
 }
@@ -407,7 +431,12 @@
   position: absolute;
   left: 0; top: 0; bottom: 0;
   width: 3px;
-  background: linear-gradient(to bottom, var(--leaf), rgba(10, 144, 144, 0.35), transparent);
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 200, 200, 0.90),
+    rgba(10, 144, 144, 0.40),
+    transparent
+  );
   border-radius: 0 2px 2px 0;
 }
 
@@ -416,12 +445,12 @@
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding-bottom: 0.5rem;
 }
 
-.building-popup__name  { font-weight: 700; font-size: 0.88rem; color: #ede8e2; }
-.building-popup__area  { font-family: var(--font-mono); font-size: 0.72rem; color: rgba(237, 232, 226, 0.42); }
+.building-popup__name  { font-weight: 700; font-size: 0.88rem; color: rgba(255,255,255,0.92); }
+.building-popup__area  { font-family: var(--font-mono); font-size: 0.72rem; color: rgba(255,255,255,0.40); }
 
 .building-popup__loading {
   display: flex;
@@ -434,18 +463,18 @@
 .building-popup__spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.10);
-  border-top-color: var(--leaf);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(10, 200, 200, 0.90);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
-.building-popup__loading-text { font-size: 0.78rem; color: rgba(237, 232, 226, 0.42); }
+.building-popup__loading-text { font-size: 0.78rem; color: rgba(255,255,255,0.40); }
 
 .building-popup__metrics  { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.6rem 0; }
 .building-popup__metric   { display: flex; justify-content: space-between; font-size: 0.8rem; }
-.building-popup__metric-label { color: rgba(237, 232, 226, 0.42); }
-.building-popup__metric-value { font-weight: 700; color: #ede8e2; font-family: var(--font-mono); }
+.building-popup__metric-label { color: rgba(255,255,255,0.45); }
+.building-popup__metric-value { font-weight: 700; color: rgba(255,255,255,0.92); font-family: var(--font-mono); }
 
 .building-popup__badge {
   display: inline-block;
@@ -456,11 +485,11 @@
   margin-bottom: 0.5rem;
 }
 
-.building-popup__badge--free   { background: rgba(10, 144, 144, 0.18); color: #0ab8b8; }
-.building-popup__badge--claimed{ background: rgba(244, 93, 72, 0.18);  color: #f45d48; }
+.building-popup__badge--free    { background: rgba(10, 200, 200, 0.18); color: rgba(10, 220, 220, 0.95); }
+.building-popup__badge--claimed { background: rgba(244, 93, 72, 0.18);  color: #f45d48; }
 
 .building-popup__footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 0.55rem;
   display: flex;
   flex-direction: column;
@@ -470,29 +499,33 @@
 .building-popup__cta {
   display: block;
   text-align: center;
-  background: var(--leaf);
+  background: rgba(10, 180, 180, 0.80);
+  backdrop-filter: blur(8px);
   color: #fff;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 0.45rem 1rem;
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
+  border: 1px solid rgba(10, 220, 220, 0.30);
+  transition: background 0.2s, transform 0.18s;
 }
 
-.building-popup__cta:hover { background: var(--leaf-deep); transform: translateY(-1px); }
+.building-popup__cta:hover { background: rgba(10, 200, 200, 0.90); transform: translateY(-1px); }
 
 .building-popup__cta--claim {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: rgba(237, 232, 226, 0.52);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 0.75rem;
+  backdrop-filter: none;
 }
 
 .building-popup__cta--claim:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #ede8e2;
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.26);
+  transform: none;
 }
 
 button.building-popup__cta {
@@ -502,9 +535,9 @@ button.building-popup__cta {
   font-family: inherit;
 }
 
-.building-popup__error { font-size: 0.8rem; color: rgba(237, 232, 226, 0.42); padding: 0.5rem 0; }
+.building-popup__error { font-size: 0.8rem; color: rgba(255,255,255,0.42); padding: 0.5rem 0; }
 
 /* ── Scrollbar ── */
 .floating-panel::-webkit-scrollbar { width: 3px; }
 .floating-panel::-webkit-scrollbar-track { background: transparent; }
-.floating-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 2px; }
+.floating-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 2px; }
