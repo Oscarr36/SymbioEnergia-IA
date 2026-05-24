@@ -78,10 +78,10 @@ map.on('load', () => {
   _addIndustrialLayers();
 
   // Esperar a que el mapa esté completamente renderizado antes de
-  // lanzar llamadas externas (Overpass, KPIs) — el usuario ve el mapa primero
+  // lanzar llamadas externas — el usuario ve el mapa primero
   map.once('idle', () => {
     map.easeTo({ pitch: PITCH_3D, bearing: BEARING_3D, duration: 1800, easing: t => 1 - Math.pow(1 - t, 3) });
-    loadDashboardKPIs();
+    loadRegisteredCompanies();
     loadBuildingsInView();
   });
 });
@@ -160,59 +160,10 @@ function _addIndustrialLayers() {
   });
 }
 
-// ── Capa de empresas registradas (círculos coral) ─────────────────────────────
-function _addRegisteredLayer() {
-  map.addSource('registered-companies', {
-    type: 'geojson',
-    data: { type: 'FeatureCollection', features: [] },
-  });
-
-  map.addLayer({
-    id:     'registered-pulse',
-    type:   'circle',
-    source: 'registered-companies',
-    paint: {
-      'circle-radius':       ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 14],
-      'circle-color':        '#f45d48',
-      'circle-opacity':      0.25,
-      'circle-stroke-width': 0,
-    },
-  });
-
-  map.addLayer({
-    id:     'registered-dots',
-    type:   'circle',
-    source: 'registered-companies',
-    paint: {
-      'circle-radius':        ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 9],
-      'circle-color':         '#f45d48',
-      'circle-stroke-width':  2,
-      'circle-stroke-color':  '#fff',
-      'circle-opacity':       0.9,
-    },
-  });
-
-  map.on('click', 'registered-dots', (e) => {
-    e.preventDefault();
-    const props = e.features[0].properties;
-    const coords = e.lngLat;
-    popup.setLngLat(coords).setHTML(`
-      <div class="building-popup">
-        <div class="building-popup__header">
-          <span class="building-popup__name">${props.name}</span>
-        </div>
-        <span class="building-popup__badge building-popup__badge--claimed">Red SymbioEnergia</span>
-        <div class="building-popup__footer">
-          <a href="/estudio?lat=${coords.lat.toFixed(6)}&lon=${coords.lng.toFixed(6)}" class="building-popup__cta">Ver análisis completo →</a>
-        </div>
-      </div>`).addTo(map);
-  });
-
-  map.on('mouseenter', 'registered-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
-  map.on('mouseleave', 'registered-dots', () => { map.getCanvas().style.cursor = ''; });
-}
-
-// ── Cargar empresas registradas ───────────────────────────────────────────────
+// ── Cargar empresas registradas en claimedLocations ──────────────────────────
+// Popula claimedLocations para que loadBuildingsInView marque edificios claimed.
+// Los puntos coral fueron eliminados del mapa (diseño), pero los datos se
+// siguen necesitando para el color coral de edificios reclamados en industrial-3d.
 async function loadRegisteredCompanies() {
   try {
     const res  = await fetch('/api/companies');
@@ -220,37 +171,10 @@ async function loadRegisteredCompanies() {
     const data = await res.json();
 
     claimedLocations.length = 0;
-    const features = (data.companies || [])
+    (data.companies || [])
       .filter(c => c.lat != null && c.lon != null)
-      .map(c => {
-        claimedLocations.push({ lat: c.lat, lon: c.lon, name: c.name });
-        return {
-          type:       'Feature',
-          geometry:   { type: 'Point', coordinates: [c.lon, c.lat] },
-          properties: { name: c.name, sector: c.sector || '' },
-        };
-      });
-
-    map.getSource('registered-companies').setData({ type: 'FeatureCollection', features });
-  } catch (err) {
-    console.error('Error al cargar empresas registradas:', err);
-  }
-}
-
-// ── Cargar KPIs ───────────────────────────────────────────────────────────────
-async function loadDashboardKPIs() {
-  try {
-    const res  = await fetch('/api/dashboard');
-    if (!res.ok) return;
-    const data = await res.json();
-    document.getElementById('kpi-companies').textContent  = data.total_companies_analyzed;
-    document.getElementById('kpi-potencial').textContent  = `${data.total_solar_potential_mwp} MWp`;
-    document.getElementById('kpi-co2').textContent        = `${data.co2_emissions_saved_tons_year} t/año`;
-    const fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-    document.getElementById('kpi-step').textContent = fmt.format(data.step_aragon_funds_granted_eur);
-  } catch (err) {
-    console.error('Error al cargar KPIs:', err);
-  }
+      .forEach(c => claimedLocations.push({ lat: c.lat, lon: c.lon, name: c.name }));
+  } catch (_) {}
 }
 
 // ── Cargar edificios industriales (Overpass) ──────────────────────────────────
