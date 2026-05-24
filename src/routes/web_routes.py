@@ -69,3 +69,20 @@ def logout():
 @web_bp.route('/mi-empresa')
 def mi_empresa():
     return auth_controller.mi_empresa()
+
+
+@web_bp.route('/verificar-email')
+def verificar_email_pendiente():
+    from flask import render_template
+    return render_template('pages/verificar_email.html', state='pending',
+                           email=None, email_sent=False, dev_url=None)
+
+
+@web_bp.route('/verificar-email/<token>')
+def verificar_email(token):
+    return auth_controller.verificar_email(token)
+
+
+@web_bp.route('/reenviar-verificacion', methods=['POST'])
+def reenviar_verificacion():
+    return auth_controller.reenviar_verificacion()

@@ -1,9 +1,14 @@
 from flask import request, jsonify
+from src import db
 from src.services import lidar_service, climate_service, regulatory_service
 from src.controllers.company_controller import _haversine_km
+from src.services.rate_limiter import is_rate_limited, get_client_ip
 
 
 def get_building_summary():
+    if is_rate_limited(f'bsummary_{get_client_ip()}', max_per_window=30, window_seconds=60):
+        return jsonify({'error': 'Demasiadas consultas. Espera un momento.'}), 429
+
     lat = request.args.get('lat', type=float)
     lon = request.args.get('lon', type=float)
     if lat is None or lon is None:
@@ -34,7 +39,8 @@ def get_building_summary():
     registered_by = None
     try:
         from src.models.company_model import Company
-        for c in Company.query.all():
+        from sqlalchemy import select
+        for c in db.session.execute(select(Company)).scalars().all():
             if c.lat and c.lon and _haversine_km(lat, lon, c.lat, c.lon) < 0.05:
                 registered_by = {"id": c.id, "name": c.name}
                 break

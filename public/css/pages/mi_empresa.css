@@ -7,6 +7,18 @@
   gap: 1.5rem;
 }
 
+.empresa-alert {
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.empresa-alert--success {
+  background: var(--leaf-light);
+  border: 1px solid var(--leaf-mid);
+  color: var(--leaf-deep);
+}
+
 /* Header */
 .empresa-header {
   display: flex;
@@ -262,3 +274,28 @@
   color: var(--text-muted);
   line-height: 1.4;
 }
+
+/* Tabla historial de análisis */
+.historial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .87rem;
+}
+.historial-table th {
+  text-align: left;
+  padding: .55rem .75rem;
+  border-bottom: 2px solid rgba(35,35,35,.08);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.historial-table td {
+  padding: .6rem .75rem;
+  border-bottom: 1px solid rgba(35,35,35,.05);
+  color: var(--text-primary);
+}
+.historial-table tr:last-child td { border-bottom: none; }
+.historial-table tr:hover td { background: rgba(7,128,128,.04); }
+.hidden { display: none !important; }

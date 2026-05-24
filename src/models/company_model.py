@@ -3,13 +3,15 @@ from src import db
 
 
 class Company(db.Model):
+    __tablename__ = 'company'
+
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(200))
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='SET NULL'), nullable=True)
+    name = db.Column(db.String(200), nullable=False)
     lat = db.Column(db.Float)
     lon = db.Column(db.Float)
     annual_kwh = db.Column(db.Float)
-    # Campos ampliados
     sector = db.Column(db.String(100))
     solar_capacity_kwp = db.Column(db.Float)
-    registered_at = db.Column(db.DateTime, default=datetime.utcnow)
     contact_email = db.Column(db.String(200))
+    registered_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

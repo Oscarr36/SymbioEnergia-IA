@@ -22,8 +22,17 @@ Pasos obligatorios — hazlos todos, en orden:
 
 8. **DEPENDENCIES** — Actualiza si se añadieron o eliminaron paquetes de requirements.txt.
 
+**PASO PREVIO AL PUSH — Exportar la BD**
+Antes del git push, ejecuta:
+```
+python scripts/db_export.py
+```
+Esto vuelca la BD MySQL actual a `database/current.sql`.
+Si falla (MySQL no disponible), informa al usuario pero continúa con el push igualmente.
+Incluye `database/current.sql` en el commit si se actualizó.
+
 **PASO FINAL — Git push**
-Después de actualizar `.readmeAI`, ejecuta:
+Después de actualizar `.readmeAI` y exportar la BD, ejecuta:
 ```
 git add -A
 git commit -m "chore(session): cierre de sesión — [resumen de 1 línea de lo trabajado hoy]"

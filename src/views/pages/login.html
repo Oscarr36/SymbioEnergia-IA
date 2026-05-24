@@ -19,7 +19,15 @@
     </p>
 
     {% if error %}
-    <div class="auth-error">{{ error }}</div>
+    <div class="auth-error">
+      {{ error }}
+      {% if unverified_email %}
+      <form method="POST" action="/reenviar-verificacion" style="margin-top:0.6rem;">
+        <input type="hidden" name="email" value="{{ unverified_email }}">
+        <button type="submit" class="auth-resend-btn">Reenviar email de verificación</button>
+      </form>
+      {% endif %}
+    </div>
     {% endif %}
 
     <form class="auth-form" method="POST" autocomplete="on">

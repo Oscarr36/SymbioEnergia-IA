@@ -6,6 +6,12 @@
 {% block content %}
 <div class="empresa-page">
 
+  {% if bienvenida %}
+  <div class="empresa-alert empresa-alert--success">
+    Email verificado. Bienvenido/a a SymbioEnergia IA.
+  </div>
+  {% endif %}
+
   <!-- Header empresa -->
   <div class="empresa-header glassmorphic">
     <div class="empresa-header__info">
@@ -123,11 +129,35 @@
         <span class="empresa-action-card__label">Análisis Financiero</span>
         <span class="empresa-action-card__desc">ROI, VAN, TIR y escenarios</span>
       </a>
-      <a href="/" class="empresa-action-card">
+      <a href="/mapa" class="empresa-action-card">
         <span class="empresa-action-card__icon">🗺</span>
         <span class="empresa-action-card__label">Explorar Mapa</span>
         <span class="empresa-action-card__desc">Analizar otro edificio</span>
       </a>
+    </div>
+  </div>
+
+  <!-- Historial de análisis -->
+  <div class="empresa-section glassmorphic" id="historial-section">
+    <h2 class="empresa-section__title">Historial de Análisis</h2>
+    <div id="historial-loading" style="color:var(--text-secondary);font-size:.9rem;padding:.5rem 0">Cargando...</div>
+    <div id="historial-empty" class="hidden" style="color:var(--text-secondary);font-size:.9rem;padding:.5rem 0">
+      Aún no has realizado ningún análisis. <a href="/mapa" style="color:var(--leaf)">Selecciona un edificio →</a>
+    </div>
+    <div id="historial-table-wrap" class="hidden" style="overflow-x:auto">
+      <table class="historial-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Edificio / Municipio</th>
+            <th>Solar (kWp)</th>
+            <th>Ahorro neto</th>
+            <th>Payback</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="historial-tbody"></tbody>
+      </table>
     </div>
   </div>
 
@@ -160,15 +190,44 @@
 {% endblock %}
 {% block scripts %}
 <script>
-// Sincronizar análisis del estudio con el perfil de usuario
 window.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'symbioenergía_save') {
-    fetch('/api/user/company', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(e.data.payload)
-    });
+    fetch('/api/user/company', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e.data.payload) });
   }
 });
+
+// Cargar historial de análisis
+(async () => {
+  const loading = document.getElementById('historial-loading');
+  const empty = document.getElementById('historial-empty');
+  const tableWrap = document.getElementById('historial-table-wrap');
+  const tbody = document.getElementById('historial-tbody');
+  try {
+    const res = await fetch('/api/user/analyses');
+    const data = await res.json();
+    loading.classList.add('hidden');
+    const analyses = data.analyses || [];
+    if (!analyses.length) { empty.classList.remove('hidden'); return; }
+    const fmtEur = n => n != null ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n) : '—';
+    const fmtNum = n => n != null ? new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(n) : '—';
+    const fmtDate = s => new Date(s).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    analyses.forEach(a => {
+      const tr = document.createElement('tr');
+      const lugar = [a.building_name, a.municipio, a.provincia].filter(Boolean).join(' · ') || `${a.lat?.toFixed(4)}, ${a.lon?.toFixed(4)}`;
+      tr.innerHTML = `
+        <td>${fmtDate(a.analyzed_at)}</td>
+        <td title="${lugar}" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${lugar}</td>
+        <td>${fmtNum(a.solar_capacity_kwp)} kWp</td>
+        <td>${fmtEur(a.annual_savings_net_eur)}/año</td>
+        <td>${fmtNum(a.payback_with_subsidy)} años</td>
+        <td><a href="/estudio?lat=${a.lat}&lon=${a.lon}" style="color:var(--leaf);font-size:.82rem;white-space:nowrap">Ver análisis →</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tableWrap.classList.remove('hidden');
+  } catch {
+    loading.textContent = 'No se pudo cargar el historial.';
+  }
+})();
 </script>
 {% endblock %}

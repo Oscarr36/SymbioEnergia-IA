@@ -317,20 +317,46 @@ function _nearClaimed(lat, lon) {
 
 // ── Click genérico en el mapa ─────────────────────────────────────────────────
 function _handleMapClick(e) {
-  // Los listeners por capa se ejecutan primero; si tocan esas capas, salimos
-  const handled = map.queryRenderedFeatures(e.point, { layers: ['industrial-3d', 'registered-dots'] });
-  if (handled.length > 0) return;
+  // Industrial/registered layers have their own event listeners
+  const specific = map.queryRenderedFeatures(e.point, { layers: ['industrial-3d', 'registered-dots'] });
+  if (specific.length > 0) return;
 
-  // Edificio OSM (buildings-hit) → popup con nombre si existe
+  // Only show popup when clicking an actual building (buildings-hit is the dedicated hit-test layer)
   const buildingHit = map.queryRenderedFeatures(e.point, { layers: ['buildings-hit'] });
-  if (buildingHit.length > 0) {
-    const name = buildingHit[0].properties?.name || null;
-    openBuildingPopup(e.lngLat.lat, e.lngLat.lng, name, false);
-    return;
-  }
+  if (!buildingHit.length) return;
 
-  // Click en mapa vacío → popup genérico de localización
-  openBuildingPopup(e.lngLat.lat, e.lngLat.lng, null, false);
+  const name = buildingHit[0].properties?.name || null;
+  openBuildingPopup(e.lngLat.lat, e.lngLat.lng, name, false);
+}
+
+// ── Registro AJAX de empresa desde popup ──────────────────────────────────────
+async function _claimBuilding(lat, lng) {
+  const btn = document.getElementById('btn-claim');
+  if (btn) { btn.disabled = true; btn.textContent = 'Registrando...'; }
+  const companyName = window.__SYMBIOSIS?.userCompany || 'Mi Empresa';
+  try {
+    const res = await fetch('/api/companies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: companyName, lat, lon: lng }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      const badge = document.createElement('span');
+      badge.className = 'building-popup__badge building-popup__badge--claimed';
+      badge.textContent = data.updated ? `Empresa actualizada ✓` : `Empresa registrada ✓`;
+      btn?.replaceWith(badge);
+      loadRegisteredCompanies();
+    } else if (res.status === 409) {
+      if (btn) { btn.disabled = false; btn.textContent = `Ya reclamado: ${data.registered_by}`; }
+    } else if (res.status === 401) {
+      window.location.href = '/login';
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = data.error || 'Error al registrar'; }
+    }
+  } catch {
+    if (btn) { btn.disabled = false; btn.textContent = 'Error de red. Reintenta.'; }
+  }
 }
 
 // ── Popup de edificio ─────────────────────────────────────────────────────────
@@ -366,7 +392,7 @@ function openBuildingPopup(lat, lng, name, claimed) {
 
       const claimCta = isClaimed ? ''
         : loggedIn
-          ? `<a href="/mi-empresa" class="building-popup__cta building-popup__cta--claim">Registrar mi empresa aquí →</a>`
+          ? `<button onclick="_claimBuilding(${lat},${lng})" id="btn-claim" class="building-popup__cta building-popup__cta--claim">Registrar mi empresa aquí →</button>`
           : `<a href="/registro" class="building-popup__cta building-popup__cta--claim">¿Tu empresa aquí? Regístrate →</a>`;
 
       popup.setHTML(`

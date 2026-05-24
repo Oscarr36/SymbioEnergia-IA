@@ -17,6 +17,9 @@ class User(db.Model):
     subsidy_eur = db.Column(db.Float)
     surface_m2 = db.Column(db.Float)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    email_verified = db.Column(db.Boolean, default=False, nullable=False, server_default='0')
+    verification_token = db.Column(db.String(64), nullable=True, index=True)
+    verification_token_expires = db.Column(db.DateTime, nullable=True)
 
     def set_password(self, password: str):
         self.password_hash = generate_password_hash(password)

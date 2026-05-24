@@ -122,3 +122,54 @@
   padding-top: 0.5rem;
   border-top: 1px solid var(--line);
 }
+
+.auth-submit--ghost {
+  background: transparent;
+  color: var(--leaf);
+  border: 1.5px solid var(--leaf);
+  width: 100%;
+}
+.auth-submit--ghost:hover { background: var(--leaf-light); }
+
+.auth-resend-btn {
+  background: none;
+  border: none;
+  color: var(--leaf);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+/* ── Verificar email page ── */
+.verify-icon {
+  font-size: 2.8rem;
+  text-align: center;
+  color: var(--leaf);
+}
+.verify-icon--warn  { color: #d97706; }
+.verify-icon--error { color: var(--coral); }
+
+.verify-dev-block {
+  background: var(--leaf-light);
+  border: 1px dashed var(--leaf-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+}
+.verify-dev-block__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--leaf);
+  margin: 0 0 0.4rem;
+}
+.verify-dev-block__link {
+  font-size: 0.75rem;
+  color: var(--leaf-deep);
+  word-break: break-all;
+  text-decoration: none;
+  font-family: var(--font-mono);
+}
+.verify-dev-block__link:hover { text-decoration: underline; }

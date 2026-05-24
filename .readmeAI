@@ -176,8 +176,9 @@ SymbioEnergia IA es un consultor energético autónomo para empresas industriale
 | Runtime | Python | 3.11+ | — |
 | Framework web | Flask | 3.x | Backend |
 | Templates | Jinja2 | — | Incluido con Flask |
-| Base de datos | SQLite | — | Desarrollo local |
-| ORM | SQLAlchemy (Flask-SQLAlchemy) | 2.x | — |
+| Base de datos | MySQL (XAMPP local) | 8.x | 10 tablas con FK cascades; schema en database/schema.sql |
+| Driver BD | PyMySQL | 1.2.0 | mysql+pymysql://root:@localhost:3306/symbioenergia |
+| ORM | SQLAlchemy (Flask-SQLAlchemy) | 2.x | Patrón: db.session.execute(select(Model)).scalars().all() |
 | CSS | Puro + BEM | — | Sin frameworks CSS |
 | Gráficas | Chart.js | 4.x | Scripts cliente |
 | 3D viewer | Three.js | 0.163.0 | ES modules via importmap |
@@ -205,28 +206,41 @@ SymbioEnergia-IA/
 │
 ├── config/
 │   ├── __init__.py
-│   ├── app_config.py                  ← Flask Config class + variables de entorno
+│   ├── app_config.py                  ← Flask Config class + variables de entorno + MAPBOX_TOKEN + MYSQL_*
 │   ├── db_config.py                   ← SQLAlchemy config
 │   └── .env.example                   ← Plantilla .env (nunca commitear .env)
+│
+├── database/
+│   ├── schema.sql                     ← Schema MySQL 10 tablas con FKs y cascades
+│   └── current.sql                    ← Volcado actual BD (actualizado en cada /fin)
+│
+├── scripts/
+│   ├── db_init.py                     ← Crea BD, aplica schema, siembra demo user, migraciones
+│   └── db_export.py                   ← Vuelca MySQL → database/current.sql (ejecutar en /fin)
 │
 ├── src/
 │   ├── __init__.py                    ← create_app() — Flask app factory
 │   ├── controllers/                   ← Lógica de negocio — un fichero por agente
 │   │   ├── __init__.py
-│   │   ├── dashboard_controller.py    ← KPIs del dashboard principal
+│   │   ├── dashboard_controller.py    ← KPIs reales desde BD (análisis, solar MWp, CO2, comunidades)
 │   │   ├── geo_controller.py          ← Análisis LiDAR y cubierta
 │   │   ├── climate_controller.py      ← Datos climáticos AEMET + PVGIS
 │   │   ├── symbiosis_controller.py    ← Comunidades energéticas RD 7/2026
 │   │   ├── regulatory_controller.py   ← Subvenciones BOE/BOA/IDAE
 │   │   ├── financial_controller.py    ← ROI, payback, escenarios OMIE
-│   │   ├── llm_controller.py          ← ask_llm(), ask_analysis() con anonimización transparente
-│   │   ├── company_controller.py      ← register_company(), get_companies()
-│   │   └── auth_controller.py         ← login(), registro(), logout(), mi_empresa(), update_company_data()
+│   │   ├── llm_controller.py          ← ask_llm(), ask_analysis() — rate limited 20/h, guarda en llm_report
+│   │   ├── company_controller.py      ← register_company() — 1/user, update si existe, 50m dedup
+│   │   ├── auth_controller.py         ← login, registro (rate limited), verificar_email, mi_empresa, update_company_data
+│   │   ├── building_summary_controller.py ← get_building_summary() — rate limited 30/min
+│   │   └── analysis_save_controller.py   ← save_analysis(), get_user_analyses()
 │   ├── models/                        ← Esquemas SQLAlchemy
-│   │   ├── __init__.py
-│   │   ├── company_model.py           ← Modelo Empresa (id, name, lat, lon, sector, solar_capacity_kwp, contact_email)
-│   │   ├── user_model.py              ← Modelo User (email, password_hash, company_name, lat, lon, solar/savings/payback)
-│   │   └── analysis_model.py          ← Modelo ResultadoAnálisis
+│   │   ├── __init__.py                ← Exporta todos los modelos
+│   │   ├── company_model.py           ← Company (id, user_id FK, name, lat, lon, sector, solar_capacity_kwp)
+│   │   ├── user_model.py              ← User (email, password_hash, email_verified, verification_token, company_name, lat/lon, solar/savings/payback)
+│   │   ├── analysis_model.py          ← BuildingAnalysis — tabla building_analysis, 1 por análisis completo
+│   │   ├── agent_results_model.py     ← GeoResult, ClimateResult, FinancialResult, SymbiosisResult, SymbiosisNeighbor
+│   │   ├── invoice_model.py           ← InvoiceUpload — facturas PDF parseadas
+│   │   └── llm_report_model.py        ← LlmReport — informes IA guardados
 │   ├── views/                         ← Templates Jinja2
 │   │   ├── layout.html                ← Shell base (extienden todos los pages)
 │   │   ├── components/
@@ -241,9 +255,10 @@ SymbioEnergia-IA/
 │   │       ├── symbiosis.html         ← Página agente Simbiosis
 │   │       ├── regulatory.html        ← Página agente Normativa
 │   │       ├── financial.html         ← Página agente Financiero
-│   │       ├── login.html             ← Nuevo: login/registro empresa (mode param)
-│   │       ├── mi_empresa.html        ← Nuevo: panel empresa autenticada con KPIs y proyección
-│   │       └── landing.html           ← Nuevo: home page estilo Uber/Niba (hero + stats + agentes + CTA)
+│   │       ├── login.html             ← login/registro empresa (mode param)
+│   │       ├── mi_empresa.html        ← panel empresa autenticada + historial de análisis
+│   │       ├── verificar_email.html   ← estados: pending, invalido, caducado, reenviado
+│   │       └── landing.html           ← home page estilo Uber/Niba (hero + stats + agentes + CTA)
 │   ├── routes/
 │   │   ├── __init__.py
 │   │   ├── web_routes.py             ← Rutas HTML (Blueprint 'web')
@@ -258,7 +273,9 @@ SymbioEnergia-IA/
 │       ├── regulatory_service.py     ← Subvenciones BOE/BOA/IDAE + 5 proyectos europeos
 │       ├── financial_service.py      ← Precios OMIE + cálculo ROI
 │       ├── llm_service.py            ← Cadena: Ollama → GROQ → fallback estructurado
-│       └── anonymizer_service.py     ← PII anonymization: Presidio + regex fallback
+│       ├── anonymizer_service.py     ← PII anonymization: Presidio + regex fallback
+│       ├── email_service.py          ← send_verification_email() via SMTP (config .env)
+│       └── rate_limiter.py           ← is_rate_limited(), get_client_ip() — in-memory, thread-safe
 │
 ├── public/                            ← Ficheros estáticos (Flask sirve como /static/)
 │   ├── css/
@@ -349,6 +366,8 @@ SymbioEnergia-IA/
 | `GET/POST /registro` | `web_routes.py:registro` → `auth_controller.registro` | `pages/login.html` |
 | `GET /logout` | `web_routes.py:logout` | redirect / |
 | `GET /mi-empresa` | `web_routes.py:mi_empresa` → `auth_controller.mi_empresa` | `pages/mi_empresa.html` |
+| `GET /verificar-email/<token>` | `web_routes.py` → `auth_controller.verificar_email` | `pages/verificar_email.html` |
+| `POST /reenviar-verificacion` | `web_routes.py` → `auth_controller.reenviar_verificacion` | `pages/verificar_email.html` |
 
 ### Rutas API (Blueprint 'api', prefix /api)
 | Ruta | Handler | Parámetros | Devuelve |
@@ -358,12 +377,15 @@ SymbioEnergia-IA/
 | `GET /api/symbiosis` | `api_routes.py:symbiosis` | lat, lon | SimbiosisResult JSON |
 | `GET /api/regulatory` | `api_routes.py:regulatory` | lat, lon | RegulatoryResult JSON |
 | `GET /api/financial` | `api_routes.py:financial` | lat, lon, kwh | FinancialResult JSON |
-| `POST /api/llm` | `llm_controller.ask_llm` | {prompt} | {response, provider, anonymization} |
-| `POST /api/llm/analysis` | `llm_controller.ask_analysis` | {analysis_type, location_data} | {structured, report, provider} |
+| `GET /api/building-summary` | `building_summary_controller.get_building_summary` | lat, lon | {building_name, solar_kwh_year, panel_count, co2, subsidy, registered_by} — rate 30/min |
+| `POST /api/llm` | `llm_controller.ask_llm` | {prompt} | {response, provider, anonymization} — rate 20/h |
+| `POST /api/llm/analysis` | `llm_controller.ask_analysis` | {analysis_type, location_data, analysis_id} | {structured, report, provider} — rate 20/h |
 | `GET /api/llm/health` | `api_routes.py:llm_health` | — | {ollama, groq, active} |
-| `POST /api/companies` | `company_controller.register_company` | {name, lat, lon, ...} | {id} |
+| `POST /api/companies` | `company_controller.register_company` | {name, lat, lon, ...} | {id} — requiere sesión, 1/user |
 | `GET /api/companies` | `company_controller.get_companies` | lat, lon, radius_km | {companies:[]} |
-| `POST /api/user/company` | `auth_controller.update_company_data` | session + {lat,lon,...} | {ok:true} |
+| `POST /api/user/company` | `auth_controller.update_company_data` | session + {lat,lon,...} | {ok:true} — NO sobreescribe company_name |
+| `POST /api/analysis/save` | `analysis_save_controller.save_analysis` | {geo,climate,financial,symbiosis,llm,lat,lon} | {analysis_id} |
+| `GET /api/user/analyses` | `analysis_save_controller.get_user_analyses` | session | {analyses:[]} — últimos 20 |
 
 ### Funciones / métodos clave
 | Símbolo | Ubicación | Descripción |
@@ -392,17 +414,32 @@ SymbioEnergia-IA/
 | `_try_groq(prompt, model, temperature, max_tokens)` | `src/services/llm_service.py:81` | GROQ cloud via SDK |
 | `get_active_provider()` | `src/services/llm_service.py:11` | Devuelve 'ollama'|'groq'|'fallback' |
 | `anonymize(text)` | `src/services/anonymizer_service.py:1` | Presidio + regex fallback; devuelve {anonymized_text, entities_found, method} |
-| `login()` | `src/controllers/auth_controller.py:7` | GET/POST — verifica email+password, crea sesión |
-| `registro()` | `src/controllers/auth_controller.py:22` | GET/POST — crea User, crea sesión |
-| `mi_empresa()` | `src/controllers/auth_controller.py:48` | GET — panel empresa autenticada |
-| `update_company_data()` | `src/controllers/auth_controller.py:57` | POST /api/user/company — sync análisis→perfil |
+| `login()` | `src/controllers/auth_controller.py` | GET/POST — verifica email+password, crea sesión |
+| `registro()` | `src/controllers/auth_controller.py` | GET/POST — rate limited 5/h por IP, crea User + envía email verificación |
+| `verificar_email(token)` | `src/controllers/auth_controller.py` | GET — marca email_verified=True, crea sesión |
+| `reenviar_verificacion()` | `src/controllers/auth_controller.py` | POST — rate limited 3/h por IP |
+| `mi_empresa()` | `src/controllers/auth_controller.py` | GET — panel empresa autenticada |
+| `update_company_data()` | `src/controllers/auth_controller.py` | POST /api/user/company — sync lat/lon/kwp/savings/payback; NO toca company_name |
+| `save_analysis()` | `src/controllers/analysis_save_controller.py` | POST — guarda BuildingAnalysis + 5 sub-tablas en una transacción con db.session.flush() |
+| `get_user_analyses()` | `src/controllers/analysis_save_controller.py` | GET — devuelve últimos 20 análisis del usuario con geo+financial joinados |
+| `is_rate_limited(key, max_per_window, window_seconds)` | `src/services/rate_limiter.py` | Thread-safe; buckets en memoria; devuelve True si se supera el límite |
+| `get_client_ip()` | `src/services/rate_limiter.py` | Lee X-Forwarded-For o request.remote_addr |
+| `_claimBuilding(lat, lng)` | `public/js/pages/dashboard.js` | AJAX POST /api/companies desde popup; muestra badge o error inline |
+| `_security_headers(response)` | `src/__init__.py` (after_request) | X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy |
 
 ### Modelos SQLAlchemy
 | Clase | Fichero | Campos clave |
 |-------|---------|-------------|
-| `Company` | `src/models/company_model.py:1` | id, name, lat, lon, annual_kwh, sector, solar_capacity_kwp, contact_email, registered_at |
-| `User` | `src/models/user_model.py:1` | id, email, password_hash, company_name, lat, lon, solar_capacity_kwp, annual_savings_eur, payback_years, subsidy_eur, surface_m2, created_at |
-| `AnalysisResult` | `src/models/analysis_model.py:1` | id, company_id, agent, result_json |
+| `Company` | `src/models/company_model.py` | id, user_id (FK→user), name, lat, lon, annual_kwh, sector, solar_capacity_kwp, contact_email, registered_at |
+| `User` | `src/models/user_model.py` | id, email, password_hash, email_verified, verification_token, company_name, lat, lon, solar_capacity_kwp, annual_savings_eur, payback_years, subsidy_eur, surface_m2, created_at |
+| `BuildingAnalysis` | `src/models/analysis_model.py` | id, user_id, company_id, lat, lon, kwh_annual_input, sector_input, analyzed_at — tabla building_analysis |
+| `GeoResult` | `src/models/agent_results_model.py` | analysis_id, building_name, total_area_m2, usable_area_m2, solar_capacity_kwp, municipio |
+| `ClimateResult` | `src/models/agent_results_model.py` | analysis_id, solar_annual_kwh_per_kwp, avg_temp, sun_hours, precipitation |
+| `FinancialResult` | `src/models/agent_results_model.py` | analysis_id, investment_eur, subsidy_eur, payback_years, npv_eur, irr_pct |
+| `SymbiosisResult` | `src/models/agent_results_model.py` | analysis_id, hria_score, shared_potential_kwh |
+| `SymbiosisNeighbor` | `src/models/agent_results_model.py` | symbiosis_result_id, company_name, distance_km, compatibility_score |
+| `InvoiceUpload` | `src/models/invoice_model.py` | user_id, analysis_id, kwh_annual, cost_annual_eur, tariff, confidence, source |
+| `LlmReport` | `src/models/llm_report_model.py` | analysis_id, user_id, analysis_type, question, response_json (LONGTEXT), provider, entities_anonymized |
 
 ---
 
@@ -521,24 +558,23 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Mapa 3D con estética de maqueta arquitectónica real (Standard style + dusk). UI del mapa limpia. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (3 días).
+Mapa 3D con estética de maqueta arquitectónica real (Standard style + dusk). BD MySQL real operativa. Rate limiting + security headers. Deadlines: README 27 mayo, vídeo + HRIA 29 mayo (3 días).
 
 ### Contexto
-Sesión 2026-05-24 (Lucía): mapa migrado a Standard style de Mapbox v3 con lightPreset 'dusk' — efecto de maqueta física con sombras reales. Panel KPI derecho y sección demo eliminados. Buscador rediseñado con M3 Search Bar spec. Puntos coral de empresas y leyenda eliminados. Barra de búsqueda con tinte teal de marca.
+Sesión 2026-05-24 (Lucía): mapa migrado a Standard style de Mapbox v3 con lightPreset 'dusk' — efecto de maqueta física con sombras reales. Panel KPI derecho y sección demo eliminados. Buscador rediseñado M3 Search Bar. Puntos coral y leyenda eliminados.
+Sesión 2026-05-24 (Óscar): BD MySQL real de 10 tablas, rate limiting global, security headers, 5 bugs corregidos, rebase sobre 4 commits de Lucía completado.
 
 ### Último paso tomado
-Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con tinte teal M3.
+Rebase exitoso sobre 4 commits de Lucía (Standard style, M3 search, limpieza UI). Push a origin/main completado. Release v0.3.0 pendiente de `gh auth login`.
 
 ### Próximo paso inmediato
-1. README documentado (deadline 27 mayo 2026 — URGENTE, mañana)
-2. Vídeo demo con Polígono Industrial Teruel Norte (deadline 29 mayo)
-3. Evaluación HRIA en hria.eu (deadline 29 mayo)
+1. `gh auth login` → crear release v0.3.0 en GitHub
+2. README documentado (deadline 27 mayo 2026 — URGENTE, HOY)
+3. Vídeo demo con Polígono Industrial Teruel Norte (deadline 29 mayo)
+4. Evaluación HRIA en hria.eu (deadline 29 mayo)
 
 ### Bloqueantes
-- Ninguno técnico. Solo entregables pendientes.
-
-### Preguntas abiertas
-- Ninguna
+- Release GitHub: necesita `gh auth login` (CLI instalada con scoop, no autenticada)
 
 ---
 
@@ -566,6 +602,11 @@ Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con
 | 2026-05-24 | Mapbox Standard style + lightPreset 'dusk' en lugar de dark-v11 | dark-v11 con colores manuales, night-v11 | Standard style v3 tiene motor de iluminación física real: sombras de edificios, atmósfera crepuscular y materiales — no se puede replicar con colores hardcoded |
 | 2026-05-24 | Capa invisible `buildings-hit` sobre streets-v8 para clics | Clickear directamente sobre Standard buildings | Standard style renderiza edificios internamente, no son queryables con queryRenderedFeatures; streets-v8 proporciona los polígonos de edificios para detección |
 | 2026-05-24 | M3 Search Bar (Material Design 3) para el buscador | Buscador propio con input+botón | Google M3 spec garantiza accesibilidad ARIA, estados de interacción (hover/focus/active), semántica correcta y altura mínima táctil 56px |
+| 2026-05-24 | MySQL (pymysql) en lugar de SQLite | PostgreSQL, SQLite | Hackathon con demo real; MySQL ya disponible via XAMPP; 10 tablas con FKs y cascades para demo robusta |
+| 2026-05-24 | Rate limiter en memoria (threading.Lock + defaultdict) | Redis + Flask-Limiter | Single-process en hackathon; sin dependencia de Redis; suficiente para proteger endpoints LLM/email |
+| 2026-05-24 | 1 empresa por usuario (update si existe, 409 si duplicado geográfico) | Múltiples empresas por usuario | Requisito de negocio: cada empresa es un edificio físico; evita spam; edificio != empresa |
+| 2026-05-24 | company_name del usuario NO se sobreescribe al guardar análisis | Permitir override | El análisis retorna el nombre del edificio OSM; no del negocio real del usuario |
+| 2026-05-24 | Security headers via @app.after_request en create_app() | Flask-Talisman, middleware | Cero dependencias extra; suficiente para X-Frame, X-Content-Type, Referrer-Policy para producción |
 
 ---
 
@@ -579,6 +620,11 @@ Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con
 | #4 | closed | GROQ key configurada pero responde con fallback | — | Resuelto: cadena Ollama→GROQ→fallback estructurado implementada. _try_groq() con GROQ SDK |
 | #5 | closed | estudio.js no cargaba datos — todo quedaba en "--" | — | Causa raíz: 2 llaves sobrantes en bloques clima y simbiosis cerraban el try prematuramente. Eliminadas. |
 | #6 | open | presidio-analyzer requiere spacy model en inglés | pip install presidio-analyzer && python -m spacy download en_core_web_lg | Si Presidio no está instalado usa regex fallback automáticamente |
+| #7 | closed | Registro permitía múltiples empresas por usuario | — | company_controller.py: comprueba Company.user_id == user_id antes de crear, actualiza en su lugar |
+| #8 | closed | Clic en mapa vacío abría popup de edificio | — | _handleMapClick ahora consulta buildings-hit layer; sin hit → return sin popup |
+| #9 | closed | Botón "Registrar mi empresa" en popup no hacía nada (link a /mi-empresa) | — | Convertido a button con onclick="_claimBuilding(lat,lng)" → POST /api/companies AJAX |
+| #10 | closed | Registro de empresa sobreescribía nombre de cuenta con nombre del edificio OSM | — | Eliminado `user.company_name = data['company_name']` de update_company_data() |
+| #11 | open | Release v0.3.0 pendiente | Ejecutar `gh auth login` y luego crear el tag+release | gh CLI instalada (scoop) pero no autenticada |
 
 ---
 
@@ -627,12 +673,53 @@ Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con
 - [x] 2026-05-24 — Puntos coral de empresas registradas eliminados del mapa
 - [x] 2026-05-24 — Leyenda inferior (teal/coral) eliminada del mapa
 
+### Completado esta sesión (Óscar, 2026-05-24)
+- [x] 2026-05-24 — BD MySQL real: schema de 10 tablas, scripts/db_init.py, migraciones idempotentes
+- [x] 2026-05-24 — Todos los modelos SQLAlchemy migrados a MySQL (pymysql, SQLAlchemy 2.x patterns)
+- [x] 2026-05-24 — Email verificación: token firmado 24h, reenvío con rate limit, página verificar_email.html
+- [x] 2026-05-24 — Modelos nuevos: BuildingAnalysis, GeoResult, ClimateResult, FinancialResult, SymbiosisResult, SymbiosisNeighbor, InvoiceUpload, LlmReport
+- [x] 2026-05-24 — POST /api/analysis/save + GET /api/user/analyses operativos
+- [x] 2026-05-24 — Historial de análisis en /mi-empresa (tabla dinámica via fetch)
+- [x] 2026-05-24 — estudio.js guarda análisis completo en BD tras Promise.all + pasa analysis_id al LLM
+- [x] 2026-05-24 — KPIs del dashboard leídos de BD real (no hardcoded)
+- [x] 2026-05-24 — Rate limiting global: LLM 20/h, building-summary 30/min, registro 5/h, reenvío email 3/h, empresa 5/h
+- [x] 2026-05-24 — Security headers: X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy
+- [x] 2026-05-24 — Fix: click mapa solo abre popup en edificios reales (capa buildings-hit), no en espacio vacío
+- [x] 2026-05-24 — Fix: "Registrar mi empresa" → botón AJAX POST /api/companies, no link a /mi-empresa
+- [x] 2026-05-24 — Fix: company_name del usuario NO se sobreescribe al guardar datos de análisis
+- [x] 2026-05-24 — Fix: 1 empresa por usuario (update si existe, 50m dedup geográfico para terceros)
+- [x] 2026-05-24 — Rebase sobre 4 commits de Lucía (dark mode, buscador M3, limpieza panel) sin conflictos residuales
+- [x] 2026-05-24 — pdfplumber instalado para lectura real de facturas PDF
+- [x] 2026-05-24 — BD exportada a database/current.sql (17 KB)
+
 ### Backlog
-- [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
+- [ ] Release v0.3.0 en GitHub (necesita `gh auth login` — CLI instalada)
+- [ ] README documentado para GitHub (deadline 27 mayo 2026 — HOY)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
 - [ ] Evaluación HRIA en hria.eu (deadline 29 mayo 2026)
 - [ ] Tests unitarios (cobertura mínima agentes)
-- [ ] Historial de análisis por empresa (tabla AnalysisHistory en BD)
+- [ ] Panel energía → transición energética (derecha del mapa) — solicitado por usuario, no implementado
+
+---
+
+## 📦 DEPENDENCIES
+
+> Paquetes en `requirements.txt`. Actualizar esta tabla cuando se añada o elimine alguno.
+
+| Paquete | Versión | Propósito | Añadido |
+|---------|---------|-----------|---------|
+| Flask | 3.x | Framework web | inicial |
+| Flask-SQLAlchemy | 3.x | ORM + integración Flask | inicial |
+| SQLAlchemy | 2.x | ORM | inicial |
+| Werkzeug | — | Hash contraseñas, WSGI utils | inicial |
+| Jinja2 | — | Templates | inicial (incluido Flask) |
+| requests | — | HTTP calls a APIs externas | inicial |
+| python-dotenv | — | Lectura .env | inicial |
+| PyMySQL | 1.2.0 | Driver MySQL para SQLAlchemy | 2026-05-24 |
+| pdfplumber | — | Lectura real de facturas PDF | 2026-05-24 |
+| groq | — | SDK GROQ cloud LLM | 2026-05-23 |
+| presidio-analyzer | — | Detección PII (requiere spacy en_core_web_lg) | 2026-05-23 |
+| presidio-anonymizer | — | Anonimización PII | 2026-05-23 |
 
 ---
 
@@ -660,6 +747,14 @@ Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con
 
 2026-05-24 — M3 Search Bar: los elementos clave del spec son (1) height 56px, (2) border-radius 28px (pill), (3) leading icon, (4) trailing clear + submit como icon-buttons con ripple via ::after, (5) separador vertical entre trailing buttons, (6) resultados como `<ul>` con `role="listbox"` y `<li>` con `role="option"`. El input debe ser `type="search"` con `::-webkit-search-cancel-button { display: none }` para eliminar el botón nativo del navegador.
 
+2026-05-24 — MySQL con SQLAlchemy 2.x: patrón obligatorio es `db.session.execute(select(Model).filter_by(...)).scalar_one_or_none()`. El antiguo `Model.query.filter_by()` está deprecado en SA 2.x y da warnings. `db.session.flush()` es necesario para obtener IDs autoincrement antes de insertar filas hijas en la misma transacción.
+
+2026-05-24 — Lucía hizo 4 commits mientras Óscar trabajaba (dark maqueta → standard dusk → M3 search → quita puntos coral). Los conflictos en dashboard.js eran en _handleMapClick: Lucía usó una capa buildings-hit invisible dedicada (mejor que buildings-base-3d para hit-testing). En el rebase se adoptó su capa y se conservó nuestro fix de no-popup-vacío + función _claimBuilding. Para futura coordinación: trabajar en ramas distintas (feature/oscar-X, feature/lucia-X) y hacer PR en lugar de commits directos a main.
+
+2026-05-24 — Registro empresa AJAX desde popup: _claimBuilding(lat, lng) está en el scope global de dashboard.js (no en módulo ES) para que el onclick inline del HTML generado pueda encontrarla. No mover a módulo sin adaptar el handler del botón.
+
+2026-05-24 — gh CLI instalada con scoop pero necesita `gh auth login` para crear releases. Una vez autenticada: `git tag v0.3.0 && git push origin v0.3.0 && gh release create v0.3.0 --title "v0.3.0 — BD real, rate limiting, seguridad" --notes "..."` en PowerShell.
+
 ---
 
 ## 📜 CHANGE LOG
@@ -675,3 +770,5 @@ Push a GitHub exitoso (commit da239b3): quita puntos coral/leyenda, buscador con
 | 2026-05-23 | Lucía/AI | Entorno Lucía configurado (Git, deps, GitHub token). Landing page premium: hero rotante, app-card preview, stats bar, how-it-works, agents grid, CTA final. `/` → landing, `/mapa` → mapa. |
 | 2026-05-23 | Lucía/AI | Mapa reemplazado Leaflet → Mapbox GL JS 3D: estilo light-v11, edificios extruidos fill-extrusion, terrain DEM, fog claro, toggle 3D/2D. Token Mapbox en .env (gitignored), inyectado server-side via Flask. Empresas registradas coral, industriales teal. |
 | 2026-05-24 | Lucía/AI | Mapa migrado a Standard style + dusk preset (maqueta arquitectónica real). Panel KPI derecho y sección demo eliminados. Buscador rediseñado M3 (56px pill, tinte teal, clear button, ARIA). Puntos coral empresas y leyenda eliminados. |
+| 2026-05-24 | Óscar/AI | BD MySQL real: 10 tablas con FKs y cascades, scripts/db_init.py, migraciones idempotentes, todos los modelos SQLAlchemy migrados. Email verificación. Historial análisis en /mi-empresa. KPIs dashboard desde BD. |
+| 2026-05-24 | Óscar/AI | Rate limiting global (LLM/building-summary/registro/empresa), security headers, fix 4 bugs críticos (click mapa, registro AJAX, company_name override, 1-empresa/usuario), rebase sobre 4 commits Lucía. BD exportada 17KB. |
