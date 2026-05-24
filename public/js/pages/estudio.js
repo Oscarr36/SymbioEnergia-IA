@@ -135,6 +135,9 @@ document.addEventListener('DOMContentLoaded', () => {
     el.className = `agent-status agent-status--${state}`;
   }
 
+  // ID del análisis guardado — se actualiza en loadAnalysis y lo usa el botón LLM
+  let currentAnalysisId = null;
+
   // 3. Orquestador de peticiones en paralelo
   async function loadAnalysis(kwh) {
     try {
@@ -173,7 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ]);
 
       // 3b. Guardar análisis en BD (silencioso — no bloquea el render)
-      let currentAnalysisId = null;
       fetch('/api/analysis/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
