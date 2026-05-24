@@ -134,13 +134,29 @@
 /* Footer */
 .footer {
   text-align: center;
-  padding: 1rem;
+  padding: 1rem 1rem 0.75rem;
   background: var(--surface);
   border-top: 1px solid var(--line);
   font-size: 0.75rem;
   color: var(--ink-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
+}
+
+.footer__opencode {
+  margin-top: 0.4rem;
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.footer__opencode a {
+  color: var(--leaf);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.footer__opencode a:hover {
+  text-decoration: underline;
 }
 
 /* ══════════════════════════════════════════════
