@@ -558,21 +558,21 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Panel del mapa con cristal Apple gris neutro aplicado. Campus UNIZAR como vista por defecto. Deadlines críticos: README 27 mayo (MAÑANA), vídeo + HRIA 29 mayo.
+Tests unitarios completados (56/56 pass). README publicado. Bugs críticos corregidos. Deadline vídeo demo + HRIA: 29 mayo 2026.
 
 ### Contexto
-Sesión 2026-05-24 (Lucía): configuración entorno Lucía (config/.env, PyMySQL instalado, DB init), rediseño iterativo panel mapa con efecto cristal Apple (3 iteraciones hasta rgba(0,0,0,0.48) + blur neutro sin subtono), campus UNIZAR como vista inicial, carga diferida Overpass/KPIs al evento idle, fix bug Jinja2 &#34; en window.__SYMBIOSIS.
+Sesión 2026-05-24 (Óscar, continuación): bug fixes transversales (loadDashboardKPIs muerta, loadRegisteredCompanies sin source Mapbox, currentAnalysisId scope incorrecto, entities_count tipo erróneo, modo degradado MySQL, parsing múltiples separadores miles). README reescrito para hackathon. 56 tests unitarios creados y pasando: regulatory, financial, symbiosis (Haversine), anonymizer (AI Act), rate_limiter.
 
 ### Último paso tomado
-Push exitoso a origin/main (commit d69f0cd): cristal neutro + campus Unizar + carga diferida + fix Jinja2.
+Push exitoso commit e093fae: 56 tests unitarios — 5 servicios cubiertos.
 
 ### Próximo paso inmediato
-1. README documentado para GitHub (deadline 27 mayo 2026 — URGENTE, MAÑANA)
-2. Vídeo demo con datos reales Polígono Industrial Teruel Norte (29 mayo)
-3. Evaluación HRIA en hria.eu (29 mayo)
+1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
+2. Evaluación HRIA en hria.eu (deadline 29 mayo)
+3. Release GitHub v0.3.0 (`gh auth login` → `gh release create`)
 
 ### Bloqueantes
-- Release GitHub v0.3.0: necesita `gh auth login` (CLI scoop instalada, no autenticada)
+- Release GitHub v0.3.0: tag v0.3.0 ya en GitHub, falta `gh auth login` para crear el release
 
 ---
 
@@ -628,6 +628,12 @@ Push exitoso a origin/main (commit d69f0cd): cristal neutro + campus Unizar + ca
 | #11 | open | Release v0.3.0 pendiente | Ejecutar `gh auth login` y luego crear el tag+release | gh CLI instalada (scoop) pero no autenticada |
 | #12 | closed | window.__SYMBIOSIS roto por Jinja2 escapando `""` a `&#34;&#34;` | — | Cambiado a `session.get('user_company') \| tojson` que produce `null` sin escape HTML |
 | #13 | closed | Mapa tardaba en cargar — Overpass competía con tiles Mapbox | — | loadBuildingsInView y loadDashboardKPIs movidos al evento `idle`; fadeDuration reducido a 150ms |
+| #14 | closed | loadDashboardKPIs() llamaba a IDs DOM (kpi-companies etc.) eliminados de dashboard.html | — | Función eliminada completamente; claimedLocations se carga en idle handler |
+| #15 | closed | loadRegisteredCompanies() accedía a Mapbox source 'registered-companies' nunca añadido | — | Refactorizada: solo popula claimedLocations[], no toca Mapbox |
+| #16 | closed | currentAnalysisId declarado dentro de loadAnalysis() — botón LLM siempre lo leía como undefined | — | Movido a scope DOMContentLoaded exterior |
+| #17 | closed | entities_count = anon['entities_found'] asignaba lista a columna Integer en LlmReport | — | Cambiado a len(anon['entities_found']) |
+| #18 | closed | App crasheaba al arrancar si MySQL no estaba disponible | — | try/except alrededor de db.create_all() + _seed_demo_user() en src/__init__.py |
+| #19 | closed | Parsing euros con replace('.', '') solo eliminaba el primer separador de miles | — | Cambiado a replace(/\./g, '') con flag global en estudio.js |
 
 ---
 
@@ -703,13 +709,23 @@ Push exitoso a origin/main (commit d69f0cd): cristal neutro + campus Unizar + ca
 - [x] 2026-05-24 — Carga diferida: loadBuildingsInView y loadDashboardKPIs movidos al evento idle
 - [x] 2026-05-24 — fadeDuration 150ms para tiles más rápidos
 
+### Completado esta sesión (Óscar, 2026-05-24 noche)
+- [x] 2026-05-24 — Fix: loadDashboardKPIs() eliminada (llamaba a IDs DOM inexistentes en dashboard.html)
+- [x] 2026-05-24 — Fix: loadRegisteredCompanies() refactorizada (no tocaba Mapbox source inexistente)
+- [x] 2026-05-24 — Fix: currentAnalysisId movido al scope externo en estudio.js (botón LLM roto)
+- [x] 2026-05-24 — Fix: entities_count corregido a len() en llm_controller.py (LlmReport.entities_anonymized es Integer)
+- [x] 2026-05-24 — Fix: modo degradado MySQL en src/__init__.py (app arranca aunque MySQL esté apagado)
+- [x] 2026-05-24 — Fix: parsing euros con replace(/\./g) para múltiples separadores de miles en estudio.js
+- [x] 2026-05-24 — README reescrito para hackathon: MySQL, Mapbox GL JS 3D, rate limiting, v0.3.0, HRIA, ODS
+- [x] 2026-05-24 — 56 tests unitarios creados y pasando: regulatory_service, financial_service, symbiosis (Haversine), anonymizer_service (AI Act PII), rate_limiter
+- [x] 2026-05-24 — pytest.ini configurado, requirements.txt ya incluía pytest>=7.4.0
+
 ### Backlog
-- [ ] Release v0.3.0 en GitHub (necesita `gh auth login` — CLI instalada)
-- [ ] README documentado para GitHub (deadline 27 mayo 2026 — URGENTE)
+- [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
 - [ ] Evaluación HRIA en hria.eu (deadline 29 mayo 2026)
-- [ ] Tests unitarios (cobertura mínima agentes)
 - [ ] Panel energía → transición energética (derecha del mapa) — solicitado por usuario, no implementado
+- [ ] Tests de integración (flujo completo: mapa → análisis → guardar BD → informe LLM)
 
 ---
 
@@ -788,3 +804,4 @@ Push exitoso a origin/main (commit d69f0cd): cristal neutro + campus Unizar + ca
 | 2026-05-24 | Óscar/AI | BD MySQL real: 10 tablas con FKs y cascades, scripts/db_init.py, migraciones idempotentes, todos los modelos SQLAlchemy migrados. Email verificación. Historial análisis en /mi-empresa. KPIs dashboard desde BD. |
 | 2026-05-24 | Óscar/AI | Rate limiting global (LLM/building-summary/registro/empresa), security headers, fix 4 bugs críticos (click mapa, registro AJAX, company_name override, 1-empresa/usuario), rebase sobre 4 commits Lucía. BD exportada 17KB. |
 | 2026-05-24 | Lucía/AI | Entorno Lucía configurado (config/.env, PyMySQL instalado, db_init.py ejecutado). Panel mapa rediseñado con cristal Apple gris neutro rgba(0,0,0,0.48)+blur(40px). Fix bug Jinja2 &#34; en window.__SYMBIOSIS. Campus UNIZAR como vista por defecto. Carga diferida Overpass/KPIs al idle. Push a origin/main. |
+| 2026-05-24 | Óscar/AI | Fix 6 bugs transversales (loadDashboardKPIs, loadRegisteredCompanies, currentAnalysisId scope, entities_count Integer, modo degradado MySQL, parsing euros). README reescrito para hackathon (v0.3.0). 56 tests unitarios creados y 100% passing: regulatory, financial, symbiosis Haversine, anonymizer PII, rate_limiter. pytest.ini configurado. |
