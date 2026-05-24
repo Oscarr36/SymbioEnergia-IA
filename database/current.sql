@@ -1,4 +1,4 @@
--- SymbioEnergia IA — DB Export — 2026-05-24 13:51:11
+-- SymbioEnergia IA — DB Export — 2026-05-24 17:17:24
 -- Base de datos: symbioenergia
 
 -- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
@@ -415,4 +415,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-24 13:51:11
+-- Dump completed on 2026-05-24 17:17:24

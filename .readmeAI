@@ -558,13 +558,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Funcionalidad de recuperación de contraseña completada: formulario de solicitud, email SMTP con enlace 24h, restablecimiento con rate limiting. Footer con enlace "Código abierto" al repositorio GitHub. Deadline demo 29 mayo.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Diseño actual conservado — prueba de rediseño completo rechazada y revertida.
 
 ### Contexto
-Sesión 2026-05-24 (Óscar, continuación 5 — cierre): implementado flujo completo de recuperación de contraseña con tres capas de rate limiting (IP, email, global). Columnas reset_token/reset_token_expires añadidas a MySQL vía ALTER TABLE. Footer actualizado con enlace al repositorio GitHub. Push a origin/main.
+Sesión 2026-05-24 (Lucía, cierre): sesión corta de exploración de rediseño visual. Se intentó un rediseño completo de la landing inspirado en imagen de referencia (dark navy + lime green), se rechazó y se revirtió por completo. El directorio quedó limpio sin cambios permanentes. El git pull del inicio de sesión trajo los commits de Óscar de anoche (password reset, footer, rate limiting).
 
 ### Último paso tomado
-Password reset: modelo (reset_token, reset_token_expires), email_service (send_password_reset_email), auth_controller (recuperar_contraseña, reset_contraseña, procesar_reset con rate limiting 2/IP/h + 1/email/15min + 10 global/h), web_routes, template recuperar_contraseña.html, link "He perdido mi contraseña" en login. Footer "Código abierto" → GitHub. ALTER TABLE MySQL. BD exportada. Push.
+Prueba de rediseño visual completo (variables.css + landing.css + landing.js) rechazada por la usuaria. Todos los cambios revertidos con `git restore`. Directorio de trabajo limpio — ningún cambio permanente esta sesión.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
@@ -573,6 +573,7 @@ Password reset: modelo (reset_token, reset_token_expires), email_service (send_p
 
 ### Bloqueantes
 - Release GitHub v0.3.0: tag v0.3.0 ya en GitHub, falta `gh auth login` para crear el release
+- Rediseño visual: pendiente de consenso entre Lucía y Óscar sobre dirección estética antes de implementar
 
 ---
 
@@ -830,3 +831,4 @@ Password reset: modelo (reset_token, reset_token_expires), email_service (send_p
 | 2026-05-24 | Óscar/AI | Rediseño profundo /simbiosis → "Red del Polígono": visualización SVG de red energética entre empresas, ring de autosuficiencia colectiva, sección arquitectura comunidad energética RD 7/2026, KPIs mejorados. Eliminado rombo decorativo del navbar. Push a origin/main. |
 | 2026-05-24 | Óscar/AI | Recuperación de contraseña: modelo (reset_token, reset_token_expires), email SMTP con template HTML, controlador con rate limiting 3 capas (2/IP/h, 1/email/15min, 10 global/h), template multi-estado, link en login. ALTER TABLE MySQL. Push. |
 | 2026-05-24 | Óscar/AI | Footer: añadido enlace "Código abierto" al repositorio GitHub. |
+| 2026-05-24 | Lucía/AI | Sesión corta: prueba de rediseño visual completo (dark navy + lime green) intentada y revertida a petición de la usuaria. Sin cambios permanentes. BD exportada 43 KB. |
