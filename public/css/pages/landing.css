@@ -863,4 +863,116 @@
   .agents { padding: 4rem 1.25rem; }
   .agents__grid { grid-template-columns: 1fr; }
   .final-cta { padding: 5rem 1.25rem; }
+  .responsible-ai { padding: 4rem 1.25rem; }
+  .responsible-ai__pillars { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIBLE AI — HRIA + AI Act + Trazabilidad
+══════════════════════════════════════════════ */
+.responsible-ai {
+  padding: 6rem 2rem;
+  background: var(--bg-warm);
+}
+
+.responsible-ai__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.responsible-ai__header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.responsible-ai__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.responsible-ai__pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.rai-pillar {
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.rai-pillar:hover {
+  border-color: var(--leaf-mid);
+  box-shadow: var(--shadow-sm);
+}
+
+.rai-pillar__icon {
+  width: 44px;
+  height: 44px;
+  background: var(--leaf-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rai-pillar__icon svg {
+  width: 22px;
+  height: 22px;
+  color: var(--leaf);
+}
+
+.rai-pillar__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.rai-pillar__desc {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.rai-pillar__badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--leaf);
+  background: var(--leaf-light);
+  border-radius: 6px;
+  padding: 4px 10px;
+  align-self: flex-start;
+}
+
+.rai-pillar__badge--score {
+  color: var(--surface);
+  background: var(--leaf);
+}
+
+@media (max-width: 1024px) {
+  .responsible-ai__pillars { grid-template-columns: 1fr 1fr; }
+  .rai-pillar:nth-child(3) { grid-column: span 2; }
+}
+
+@media (max-width: 768px) {
+  .responsible-ai__pillars { grid-template-columns: 1fr; }
+  .rai-pillar:nth-child(3) { grid-column: auto; }
 }
