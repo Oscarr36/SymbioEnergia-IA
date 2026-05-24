@@ -62,7 +62,7 @@ def ask_analysis():
         from src.services import anonymizer_service
         anon = anonymizer_service.anonymize(full_prompt)
         anonymization_summary = {'method': anon['method'], 'entities_found': anon['entities_found']}
-        entities_count = anon['entities_found']
+        entities_count = len(anon['entities_found']) if isinstance(anon['entities_found'], list) else 0
     except Exception as e:
         logger.warning('Error anonimización: %s', e)
 
