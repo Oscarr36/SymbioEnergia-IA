@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, current_app, session
 from src.controllers import auth_controller
 
 web_bp = Blueprint('web', __name__)
@@ -21,7 +21,8 @@ def estudio():
     lon = request.args.get('lon')
     if not lat or not lon:
         return redirect(url_for('web.estudio', lat=40.364, lon=-1.102))
-    return render_template('pages/estudio.html', lat=lat, lon=lon)
+    return render_template('pages/estudio.html', lat=lat, lon=lon,
+                           logged_in=bool(session.get('user_id')))
 
 
 @web_bp.route('/geo')

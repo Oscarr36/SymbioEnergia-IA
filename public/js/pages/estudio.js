@@ -610,7 +610,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  _updateSaveBar(_loadSavedCompany());
+  // Solo mostrar "guardada" si las coordenadas coinciden con el edificio actual
+  const _initialSaved = _loadSavedCompany();
+  const _savedMatchesCurrent = _initialSaved &&
+    Math.abs((_initialSaved.lat || 0) - lat) < 0.0005 &&
+    Math.abs((_initialSaved.lon || 0) - lon) < 0.0005;
+  _updateSaveBar(_savedMatchesCurrent ? _initialSaved : null);
 
   document.getElementById('btn-save-company')?.addEventListener('click', async () => {
     const current = _loadSavedCompany();

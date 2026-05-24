@@ -105,11 +105,13 @@
       </div>
     </div>
 
-    <!-- Barra de guardado de empresa -->
+    <!-- Barra de guardado de empresa (solo usuarios autenticados) -->
+    {% if logged_in %}
     <div class="save-company-bar" id="save-company-bar">
       <button class="save-company-btn" id="btn-save-company">Guardar como Mi Empresa</button>
       <span class="save-company-label" id="save-company-label"></span>
     </div>
+    {% endif %}
 
     <!-- Status bar de agentes -->
     <div class="agent-status-bar">
