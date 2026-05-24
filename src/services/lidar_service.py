@@ -42,8 +42,16 @@ def analyze_roof(lat: float, lon: float) -> dict:
             data = response.json()
             elements = data.get("elements", [])
             if elements:
-                # Coger el primer edificio encontrado
-                el = elements[0]
+                # Seleccionar el edificio cuyo centroide esté más cerca del punto clickeado
+                def _centroid_dist(e):
+                    pts = e.get("geometry", [])
+                    if not pts:
+                        return 9999
+                    clat = sum(p["lat"] for p in pts) / len(pts)
+                    clon = sum(p["lon"] for p in pts) / len(pts)
+                    return (clat - lat) ** 2 + (clon - lon) ** 2
+
+                el = min(elements, key=_centroid_dist)
                 geom = el.get("geometry", [])
                 if geom and len(geom) >= 3:
                     footprint = [{"lat": pt["lat"], "lon": pt["lon"]} for pt in geom]

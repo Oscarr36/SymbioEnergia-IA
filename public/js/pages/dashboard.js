@@ -293,13 +293,10 @@ function openBuildingPopup(lat, lng, name, claimed) {
 
   popup.setLngLat([lng, lat]).setHTML(`
     <div class="building-popup">
-      <div class="building-popup__header">
-        <span class="building-popup__name">${displayName}</span>
-        <span class="building-popup__area">Analizando...</span>
-      </div>
       <div class="building-popup__loading">
         <div class="building-popup__spinner"></div>
-        <span class="building-popup__loading-text">Calculando potencial solar...</span>
+        <span class="building-popup__loading-label">SymbioEnergia IA</span>
+        <span class="building-popup__loading-sub">Analizando cubierta y potencial solar…</span>
       </div>
     </div>`).addTo(map);
 
