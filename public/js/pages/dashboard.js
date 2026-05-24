@@ -35,6 +35,7 @@ const popup = new mapboxgl.Popup({
 });
 
 const claimedLocations = [];
+let industrialFeatures = [];
 
 // ── Carga del mapa ────────────────────────────────────────────────────────────
 map.on('load', () => {
@@ -79,9 +80,10 @@ map.on('load', () => {
 
   // Esperar a que el mapa esté completamente renderizado antes de
   // lanzar llamadas externas — el usuario ve el mapa primero
-  map.once('idle', () => {
+  map.once('idle', async () => {
     map.easeTo({ pitch: PITCH_3D, bearing: BEARING_3D, duration: 1800, easing: t => 1 - Math.pow(1 - t, 3) });
-    loadRegisteredCompanies();
+    await loadRegisteredCompanies();
+    _renderMyBuildings();
     loadBuildingsInView();
   });
 });
@@ -156,6 +158,11 @@ function _addIndustrialLayers() {
   map.on('click', 'industrial-3d', (e) => {
     e.preventDefault();
     const props = e.features[0].properties;
+    const geom = e.features[0].geometry;
+    if (geom && geom.coordinates && geom.coordinates[0] && geom.coordinates[0].length >= 3) {
+      const coords = geom.coordinates[0].map(c => ({ lat: c[1], lon: c[0] }));
+      try { sessionStorage.setItem('symbio_footprint', JSON.stringify(coords)); } catch {}
+    }
     openBuildingPopup(e.lngLat.lat, e.lngLat.lng, props.name, props.claimed);
   });
 }
@@ -171,9 +178,15 @@ async function loadRegisteredCompanies() {
     const data = await res.json();
 
     claimedLocations.length = 0;
-    (data.companies || [])
-      .filter(c => c.lat != null && c.lon != null)
-      .forEach(c => claimedLocations.push({ lat: c.lat, lon: c.lon, name: c.name }));
+    const userId = window.__SYMBIOSIS?.loggedIn ? window.__SYMBIOSIS?.userId : null;
+    const myCos = [];
+    (data.companies || []).forEach(c => {
+      if (c.lat != null && c.lon != null) {
+        claimedLocations.push({ lat: c.lat, lon: c.lon, name: c.name });
+        if (userId != null && c.user_id === userId) myCos.push(c);
+      }
+    });
+    window.__SYMBIOSIS.myCompanies = myCos;
   } catch (_) {}
 }
 
@@ -202,8 +215,7 @@ async function loadBuildingsInView() {
     if (!res.ok) return;
     const data = await res.json();
 
-    const existing        = map.getSource('industrial-buildings')._data;
-    const currentFeatures = existing?.features || [];
+    const currentFeatures = [...industrialFeatures];
 
     const newFeatures = (data.elements || [])
       .filter(el => el.geometry?.length >= 3)
@@ -227,9 +239,11 @@ async function loadBuildingsInView() {
         };
       });
 
+    const merged = [...currentFeatures, ...newFeatures];
+    industrialFeatures = merged;
     map.getSource('industrial-buildings').setData({
       type: 'FeatureCollection',
-      features: [...currentFeatures, ...newFeatures],
+      features: merged,
     });
   } catch (err) {
     console.error('Error al cargar edificios Overpass:', err);
@@ -239,6 +253,65 @@ async function loadBuildingsInView() {
 function _nearClaimed(lat, lon) {
   const THRESH = 0.0005;
   return claimedLocations.find(c => Math.abs(c.lat - lat) < THRESH && Math.abs(c.lon - lon) < THRESH) || null;
+}
+
+// ── Refrescar edificios claimed en el mapa ────────────────────────────────────
+function _refreshClaimedBuildings() {
+  for (const f of industrialFeatures) {
+    const props = f.properties || {};
+    if (props.centLat != null && props.centLon != null) {
+      const claimed = _nearClaimed(props.centLat, props.centLon);
+      props.claimed = !!claimed;
+      props.claimedBy = claimed?.name || null;
+    }
+  }
+  const src = map.getSource('industrial-buildings');
+  if (src) src.setData({ type: 'FeatureCollection', features: industrialFeatures });
+}
+
+// ── Renderizar "Mis naves" ───────────────────────────────────────────────────
+function _renderMyBuildings() {
+  const container = document.getElementById('my-buildings-list');
+  if (!container) return;
+
+  const loggedIn = window.__SYMBIOSIS?.loggedIn;
+  const myCos    = window.__SYMBIOSIS?.myCompanies || [];
+
+  if (!loggedIn || myCos.length === 0) {
+    container.innerHTML = '<div class="my-buildings__empty">Aún no tienes naves registradas.</div>';
+    document.querySelector('.my-buildings-section')?.classList.add('my-buildings-section--empty');
+    return;
+  }
+
+  document.querySelector('.my-buildings-section')?.classList.remove('my-buildings-section--empty');
+  container.innerHTML = myCos.map(c => `
+    <div class="my-buildings__item">
+      <span class="my-buildings__item-name">${c.name}</span>
+      <button class="my-buildings__item-btn" data-lat="${c.lat}" data-lon="${c.lon}">Ver →</button>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.my-buildings__item-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lat = parseFloat(btn.dataset.lat);
+      const lon = parseFloat(btn.dataset.lon);
+      map.flyTo({ center: [lon, lat], zoom: 17, pitch: PITCH_3D, bearing: BEARING_3D, duration: 1200 });
+    });
+  });
+}
+
+// ── Toggle "Mis naves" ───────────────────────────────────────────────────────
+function _initMyBuildingsToggle() {
+  const header = document.querySelector('.my-buildings-section__header');
+  const body   = document.querySelector('.my-buildings-section__body');
+  if (!header || !body) return;
+
+  header.addEventListener('click', () => {
+    body.classList.toggle('my-buildings-section__body--open');
+    header.classList.toggle('my-buildings-section__header--open');
+  });
+  body.classList.add('my-buildings-section__body--open');
+  header.classList.add('my-buildings-section__header--open');
 }
 
 // ── Click genérico en el mapa ─────────────────────────────────────────────────
@@ -272,7 +345,9 @@ async function _claimBuilding(lat, lng) {
       badge.className = 'building-popup__badge building-popup__badge--claimed';
       badge.textContent = data.updated ? `Empresa actualizada ✓` : `Empresa registrada ✓`;
       btn?.replaceWith(badge);
-      loadRegisteredCompanies();
+      await loadRegisteredCompanies();
+      _refreshClaimedBuildings();
+      _renderMyBuildings();
     } else if (res.status === 409) {
       if (btn) { btn.disabled = false; btn.textContent = `Ya reclamado: ${data.registered_by}`; }
     } else if (res.status === 401) {
@@ -435,3 +510,6 @@ document.getElementById('btn-2d').addEventListener('click', function () {
   document.getElementById('btn-3d').classList.remove('map-controls__btn--active');
   map.easeTo({ pitch: 0, bearing: 0, duration: 800 });
 });
+
+// ── Init "Mis naves" ─────────────────────────────────────────────────────────
+_initMyBuildingsToggle();

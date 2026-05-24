@@ -297,5 +297,109 @@
   color: var(--text-primary);
 }
 .historial-table tr:last-child td { border-bottom: none; }
-.historial-table tr:hover td { background: rgba(7,128,128,.04); }
+.historial-row { cursor: pointer; transition: background 0.15s; }
+.historial-row:hover td { background: rgba(7,128,128,.06); }
+.historial-row--active td { background: rgba(7,128,128,.10) !important; }
+.historial-row--active td:first-child { border-left: 3px solid var(--leaf, #078080); padding-left: calc(.75rem - 3px); }
+.historial-lugar { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historial-link { color: var(--leaf, #078080); font-size: .82rem; white-space: nowrap; text-decoration: none; }
+.historial-link:hover { text-decoration: underline; }
+
+/* Banner de edificio seleccionado */
+.empresa-selected-building {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: rgba(7, 128, 128, 0.07);
+  border: 1px solid rgba(7, 128, 128, 0.2);
+  border-left: 3px solid var(--leaf, #078080);
+  border-radius: 10px;
+}
+.selected-building__info { display: flex; flex-direction: column; gap: 2px; }
+.selected-building__label { font-size: 0.73rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.07em; }
+.selected-building__name { font-size: 0.92rem; font-weight: 700; color: var(--text-primary); }
+.selected-building__coords { font-family: monospace; font-size: 0.78rem; color: var(--text-secondary); }
+.selected-building__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Lista de edificios guardados */
+.empresa-buildings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.empresa-building-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: rgba(7,128,128,0.03);
+  border: 1px solid var(--line);
+  transition: background 0.15s, border-color 0.15s;
+}
+.empresa-building-item:hover {
+  background: rgba(7,128,128,0.06);
+}
+.empresa-building-item--active {
+  background: rgba(7,128,128,0.08);
+  border-color: rgba(7,128,128,0.25);
+}
+.empresa-building-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.empresa-building-item__name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+.empresa-building-item__coords {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.empresa-building-item__meta {
+  font-size: 0.78rem;
+  color: var(--leaf, #078080);
+  margin-top: 2px;
+}
+.empresa-building-item__actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+.empresa-btn--small {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.65rem;
+}
+.empresa-btn--outline {
+  background: transparent;
+  border: 1px solid var(--leaf, #078080);
+  color: var(--leaf, #078080);
+}
+.empresa-btn--outline:hover {
+  background: rgba(7,128,128,0.1);
+}
+.empresa-badge {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.empresa-badge--active {
+  background: rgba(7,128,128,0.15);
+  color: var(--leaf, #078080);
+  border: 1px solid rgba(7,128,128,0.3);
+}
+
 .hidden { display: none !important; }
+

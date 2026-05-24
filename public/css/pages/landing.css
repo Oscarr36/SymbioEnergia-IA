@@ -635,10 +635,6 @@
   gap: 1.25rem;
 }
 
-/* Last card (featured) spans 2 cols in a subgrid */
-.agent-card:nth-child(4) { grid-column: 1; }
-.agent-card:nth-child(5) { grid-column: 2 / span 2; }
-
 .agent-card {
   background:
     radial-gradient(circle, rgba(35, 35, 35, 0.028) 1px, transparent 1px) 0 0 / 18px 18px,
@@ -845,8 +841,6 @@
   .how__connector { display: none; }
 
   .agents__grid { grid-template-columns: 1fr 1fr; }
-  .agent-card:nth-child(4) { grid-column: auto; }
-  .agent-card:nth-child(5) { grid-column: auto; }
 }
 
 @media (max-width: 640px) {
@@ -1053,8 +1047,6 @@
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  .agent-card:nth-child(4) { grid-column: auto; }
-  .agent-card:nth-child(5) { grid-column: auto; }
 
   /* ── Final CTA ── */
   .final-cta { padding: 4rem 1.25rem; }

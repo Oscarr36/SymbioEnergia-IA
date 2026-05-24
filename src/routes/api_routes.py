@@ -204,3 +204,15 @@ def user_analyses():
     """GET /api/user/analyses — Historial de análisis del usuario autenticado."""
     from src.controllers import analysis_save_controller
     return analysis_save_controller.get_user_analyses()
+
+
+@api_bp.route('/user/companies', methods=['GET'])
+def user_companies():
+    """GET /api/user/companies — Edificios/empresas guardados del usuario."""
+    return company_controller.get_user_companies()
+
+
+@api_bp.route('/user/select-building', methods=['POST'])
+def select_building():
+    """POST /api/user/select-building — Establece el edificio activo en sesión."""
+    return company_controller.select_building()

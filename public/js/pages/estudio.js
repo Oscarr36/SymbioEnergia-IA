@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Inicializar la Escena 3D
   const scene = new SymbioScene('viewer-3d');
+  // Mostrar edificio de espera inmediatamente — se reemplaza cuando llegue la footprint real
+  scene.showFallback();
 
   function _activateModeBtn(mode) {
     document.querySelectorAll('.mode-btn').forEach(b => {
@@ -38,20 +40,34 @@ document.addEventListener('DOMContentLoaded', () => {
     try { return JSON.parse(localStorage.getItem(WIZARD_KEY) || 'null'); } catch { return null; }
   }
 
+  // Timer de eliminación del wizard — se cancela si se reabre antes de que dispare
+  let _wizardRemoveTimer = null;
+
+  function _removeWizardNow() {
+    if (wizard.parentNode) wizard.remove();
+  }
+
   function closeWizard(kwh) {
     userKwh = kwh || null;
     if (userKwh) localStorage.setItem(WIZARD_KEY, JSON.stringify({ kwh: userKwh, savedAt: new Date().toISOString() }));
     wizard.classList.add('wizard--hidden');
-    setTimeout(() => { wizard.remove(); }, 350);
+    _wizardRemoveTimer = setTimeout(_removeWizardNow, 350);
     loadAnalysis(userKwh);
+  }
+
+  function openWizard() {
+    // Cancelar cualquier timer de eliminación pendiente antes de mostrar
+    if (_wizardRemoveTimer) { clearTimeout(_wizardRemoveTimer); _wizardRemoveTimer = null; }
+    if (!wizard.parentNode) document.body.appendChild(wizard);
+    wizard.classList.remove('wizard--hidden');
   }
 
   // Si ya hay datos previos del wizard, saltar directamente al análisis
   const _prevWizard = _loadWizardData();
   if (_prevWizard?.kwh) {
     userKwh = _prevWizard.kwh;
-    wizard.classList.add('wizard--hidden');
-    setTimeout(() => { wizard.remove(); }, 10);
+    wizard.remove(); // sin DOM = sin flash
+
     // Mostrar chip "Actualizar consumo" junto al badge de coordenadas
     const coordBadge = document.querySelector('.coordinates-badge');
     if (coordBadge) {
@@ -59,11 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
       chip.className = 'update-kwh-chip glassmorphic';
       chip.title = `Consumo actual: ${new Intl.NumberFormat('es-ES').format(Math.round(userKwh))} kWh/año`;
       chip.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Actualizar consumo`;
-      chip.addEventListener('click', () => {
-        // Re-insertar el wizard
-        wizard.classList.remove('wizard--hidden');
-        document.body.appendChild(wizard);
-      });
+      chip.addEventListener('click', openWizard);
       coordBadge.insertAdjacentElement('afterend', chip);
     }
     loadAnalysis(userKwh);
@@ -165,11 +177,162 @@ document.addEventListener('DOMContentLoaded', () => {
   // Helper de formateo de números genéricos
   const numFormatter = new Intl.NumberFormat('es-ES');
 
-  // Helper: actualizar status de agente
+  // Dibujar placeholders inmediatamente (antes de que lleguen los datos de la API)
+  // — se actualizan con valores reales cuando el agente de renovables responde
+  setTimeout(() => {
+    _drawSolarHeatmap(null, 0.21, 180);
+    _drawTerrainMap(null, 12, 180);
+  }, 0);
+
+  // Helper: actualizar subtítulo de pestaña
+  function _setTabSub(tab, text) {
+    const el = document.getElementById(`tab-sub-${tab}`);
+    if (el) el.textContent = text;
+  }
+
+  // Helper: dibujar mapa de calor solar sobre canvas
+  function _drawSolarHeatmap(irradiation, slopeRad, orientationDeg) {
+    const canvas = document.getElementById('solar-heatmap');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    // Fondo base: cielo claro
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#f8f5ee';
+    ctx.fillRect(0, 0, W, H);
+
+    // Calcular intensidad normalizada (referencia: 2000 kWh/m² = muy alta)
+    const intensity = Math.min(1, (irradiation || 1200) / 2000);
+
+    // Gradiente radial centrado en la dirección del sol
+    const orientRad = ((orientationDeg || 180) - 180) * Math.PI / 180;
+    const cx = W / 2 + Math.sin(orientRad) * W * 0.15;
+    const cy = H * 0.45 - Math.cos(Math.abs(orientRad)) * H * 0.15;
+
+    const grad = ctx.createRadialGradient(cx, cy, W * 0.05, cx, cy, W * 0.65);
+    const alpha = 0.35 + intensity * 0.5;
+    grad.addColorStop(0,   `rgba(255, 200, 50, ${alpha})`);
+    grad.addColorStop(0.4, `rgba(244, 130, 40, ${alpha * 0.85})`);
+    grad.addColorStop(0.75,`rgba(200, 60, 20, ${alpha * 0.5})`);
+    grad.addColorStop(1,   'rgba(180, 40, 10, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Silueta del tejado (octágono simplificado)
+    const pad = 18, slope = Math.tan(slopeRad || 0.21) * H * 0.3;
+    ctx.beginPath();
+    ctx.moveTo(pad + 12, H - pad);
+    ctx.lineTo(W - pad - 12, H - pad);
+    ctx.lineTo(W - pad, H - pad - 20);
+    ctx.lineTo(W - pad, pad + slope);
+    ctx.lineTo(W / 2, pad);
+    ctx.lineTo(pad, pad + slope);
+    ctx.lineTo(pad, H - pad - 20);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(60,40,20,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+
+    // Etiqueta de valor
+    const label = irradiation ? `${Math.round(irradiation)} kWh/m²` : '--';
+    ctx.fillStyle = 'rgba(40,30,20,0.7)';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, W / 2, H - 6);
+  }
+
+  // Helper: dibujar mapa de relieve procedural
+  function _drawTerrainMap(elevationM, slopeDeg, orientationDeg) {
+    const canvas = document.getElementById('terrain-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Fondo terreno
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, '#e8e4da');
+    bgGrad.addColorStop(1, '#cdc7b6');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Curvas de nivel procedurales (5 capas)
+    const baseElev = elevationM || 600;
+    const hStep = Math.max(10, Math.round(baseElev * 0.04));
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const y = H * (0.15 + t * 0.65);
+      const amplitude = 6 + (1 - t) * 10;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 3) {
+        const wave = Math.sin(x / 35 + i * 1.3) * amplitude + Math.sin(x / 18 + i * 0.9) * (amplitude * 0.4);
+        x === 0 ? ctx.moveTo(x, y + wave) : ctx.lineTo(x, y + wave);
+      }
+      ctx.strokeStyle = `rgba(100,80,50,${0.15 + t * 0.12})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // Cota de altitud
+      if (i % 2 === 0) {
+        const cota = Math.round(baseElev + (2 - i) * hStep);
+        ctx.fillStyle = 'rgba(80,60,30,0.55)';
+        ctx.font = '8px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${cota}m`, 4, y - 2);
+      }
+    }
+
+    // Indicador de orientación de ladera
+    const cx = W * 0.72, cy = H * 0.38, r = 18;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(80,60,30,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+
+    const arrowAngle = ((orientationDeg || 180) - 90) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(arrowAngle) * (r - 4), cy + Math.sin(arrowAngle) * (r - 4));
+    ctx.strokeStyle = '#c04020'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+
+    ctx.fillStyle = 'rgba(40,30,20,0.7)';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(elevationM ? `${Math.round(elevationM)} m s.n.m.` : '-- m', W / 2, H - 6);
+  }
+
+  // Helper: actualizar status de agente + contador de la cabecera IA
+  let _agentsDone = 0;
+  const _TOTAL_AGENTS = 6;
+
   function _setAgentStatus(agent, state) {
     const el = document.getElementById(`status-${agent}`);
     if (!el) return;
     el.className = `agent-status agent-status--${state}`;
+
+    if (state === 'done' || state === 'error') {
+      _agentsDone++;
+      const counter = document.getElementById('agent-bar-count');
+      if (counter) counter.textContent = `${_agentsDone} / ${_TOTAL_AGENTS}`;
+
+      if (_agentsDone >= _TOTAL_AGENTS) {
+        // Todos completados: actualizar cabecera y detener animaciones
+        const label  = document.getElementById('agent-bar-label');
+        const cursor = document.getElementById('agent-bar-cursor');
+        const icon   = document.getElementById('agent-bar-icon');
+        if (label)  label.textContent = 'Análisis completado';
+        if (cursor) cursor.style.display = 'none';
+        if (icon) {
+          icon.style.animation = 'none';
+          // Reemplazar hexágono por checkmark
+          icon.innerHTML = `<path d="M2 9 L7 14 L18 3" stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        }
+        if (counter) counter.textContent = `${_TOTAL_AGENTS} / ${_TOTAL_AGENTS}`;
+      }
+    }
   }
 
   // ID del análisis guardado — se actualiza en loadAnalysis y lo usa el botón LLM
@@ -269,27 +432,47 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('geo-orientation').textContent = `${orientacionText} (Óptimo)`;
 
         // Construir modelo 3D y cargar Nube LiDAR
-        if (geo.footprint_coords && geo.footprint_coords.length >= 3) {
-          scene.buildFromFootprint(geo.footprint_coords, geo.building_height_m, lat, lon);
+        // Priorizar footprint del dashboard (más preciso que la consulta Overpass del backend)
+        let fp = null;
+        try {
+          const stored = sessionStorage.getItem('symbio_footprint');
+          if (stored) { fp = JSON.parse(stored); sessionStorage.removeItem('symbio_footprint'); }
+        } catch {}
+        if (!fp && geo.footprint_coords && geo.footprint_coords.length >= 3) {
+          fp = geo.footprint_coords;
+        }
+
+        // buildFromFootprint espera coordenadas ya proyectadas a metros locales [[x,y],...]
+        // y un objeto buildingData. Proyectamos aquí desde {lat,lon} al sistema local.
+        const _buildingData = {
+          height:      geo.building_height_m,
+          panel_count: Math.round((geo.solar_capacity_kwp || 0) / 0.4) || 350,
+          roof_slope:  geo.roof_slope_deg,
+        };
+
+        if (fp) {
+          const projected = fp.map(pt => [
+            (pt.lon - lon) * 85000.0,
+            (pt.lat - lat) * 111132.0,
+          ]);
+          scene.buildFromFootprint(projected, _buildingData);
         } else if (geo.usable_area_m2 > 0) {
-          // Fallback: rectángulo proporcional derivado del área útil (relación 5:3)
+          // Fallback: rectángulo proporcional derivado del área útil (relación 5:3), en metros locales
           const side = Math.sqrt(geo.usable_area_m2 / 1.5);
           const hw = (side * 0.75) / 2, hd = (side * 0.5) / 2;
-          const rect = [
-            { lat: lat - hd / 111132, lon: lon - hw / 85000 },
-            { lat: lat - hd / 111132, lon: lon + hw / 85000 },
-            { lat: lat + hd / 111132, lon: lon + hw / 85000 },
-            { lat: lat + hd / 111132, lon: lon - hw / 85000 },
-          ];
-          scene.buildFromFootprint(rect, geo.building_height_m, lat, lon);
+          const rect = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+          scene.buildFromFootprint(rect, _buildingData);
         }
+        scene.setLocation(lat, lon);
         if (geo.lidar_point_cloud) {
           scene.loadLidarPointCloud(geo.lidar_point_cloud);
         }
         _setAgentStatus('geo', 'done');
+        _setTabSub('geo', `${numFormatter.format(geo.usable_area_m2)} m²`);
       } else {
         document.getElementById('building-name').textContent = 'Nave Industrial (Error)';
         document.getElementById('transparency-confidence').textContent = 'Error';
+        scene.showFallback();
         _setAgentStatus('geo', 'error');
       }
 
@@ -351,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         }
         _setAgentStatus('clima', 'done');
+        _setTabSub('clima', `${numFormatter.format(climate.solar_annual_kwh_per_kwp)} kWh/kWp`);
       }
 
       // 6. Renderizar Agente 3: Simbiosis
@@ -416,6 +600,8 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         }
         _setAgentStatus('simbiosis', 'done');
+        const _nNeighbors = symbiosis.matching_neighbors?.length || 0;
+        _setTabSub('simbiosis', `${_nNeighbors} vecino${_nNeighbors !== 1 ? 's' : ''}`);
       }
 
       // 7. Renderizar Agente 4: Normativa (Subvenciones + Proyectos Europeos)
@@ -478,6 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         _setAgentStatus('normativa', 'done');
+        _setTabSub('normativa', eurFormatter.format(regulatory.max_subsidy_amount_cap_eur));
       }
 
       // 8. Renderizar Agente 5: Financiero
@@ -507,16 +694,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         _setAgentStatus('financiero', 'done');
-
-        // Breve destello en modo paneles para mostrar la instalación calculada
-        if (scene) {
-          scene.setMode('paneles');
-          _activateModeBtn('paneles');
-          setTimeout(() => {
-            scene.setMode('general');
-            _activateModeBtn('general');
-          }, 2800);
-        }
+        _setTabSub('financiero', `${financial.payback_years_with_subsidy}a payback`);
       } else {
         _setAgentStatus('financiero', 'error');
       }
@@ -525,8 +703,28 @@ document.addEventListener('DOMContentLoaded', () => {
       if (renewables && renewables.status !== 'error') {
         _renderRenewables(renewables);
         _setAgentStatus('renovables', 'done');
+        _setTabSub('renovables', renewables.solar?.classification || '');
+
+        // Rellenar KPIs extra del panel Geo con datos de elevación e irradiación (de PVGIS)
+        const solar = renewables.solar || {};
+        const _el = id => document.getElementById(id);
+        if (solar.elevation_m != null) {
+          if (_el('geo-elevation')) _el('geo-elevation').textContent = `${numFormatter.format(Math.round(solar.elevation_m))} m`;
+          if (_el('geo-terrain-caption')) _el('geo-terrain-caption').textContent = `Alt. ${Math.round(solar.elevation_m)} m s.n.m. · ${geo.roof_slope_deg || '--'}° pendiente`;
+        }
+        if (solar.irradiation_kwh_m2 != null) {
+          if (_el('geo-irrad')) _el('geo-irrad').textContent = `${numFormatter.format(Math.round(solar.irradiation_kwh_m2))} kWh/m²`;
+          if (_el('geo-heatmap-caption')) _el('geo-heatmap-caption').textContent = `${Math.round(solar.irradiation_kwh_m2)} kWh/m²·año · ${solar.classification || ''}`;
+        }
+
+        // Dibujar mapas una vez que tenemos todos los datos
+        _drawSolarHeatmap(solar.irradiation_kwh_m2, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180);
+        _drawTerrainMap(solar.elevation_m, geo.roof_slope_deg || 10, geo.roof_orientation_deg || 180);
       } else {
         _setAgentStatus('renovables', 'error');
+        // Dibujar con datos estimados si renovables falla
+        _drawSolarHeatmap(null, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180);
+        _drawTerrainMap(null, geo.roof_slope_deg || 10, geo.roof_orientation_deg || 180);
       }
 
       // ── Banner hero de resultados clave ──────────────────────────────────
@@ -888,6 +1086,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // La carga la dispara el wizard al cerrarse (closeWizard → loadAnalysis(kwh))
 
+  // ── IA Gestora de Trámites (simulación) ─────────────────────────────────
+  const _tramitesTemplates = {
+    ayuntamiento: {
+      to: 'Secretaría General · Ayuntamiento',
+      subject: 'Solicitud de información sobre licencia de obra menor — instalación solar fotovoltaica',
+      body: (lat, lon, capacity) => `Estimada Secretaría,
+
+En nombre de la empresa titular del inmueble situado en las coordenadas ${lat.toFixed(5)}°N, ${lon.toFixed(5)}°O, nos dirigimos a ese Ayuntamiento para solicitar información sobre los requisitos y trámites necesarios para la obtención de licencia de obra menor correspondiente a la instalación de un sistema solar fotovoltaico de aproximadamente ${capacity || 'XX'} kWp de potencia instalada en cubierta.
+
+Agradecemos de antemano cualquier indicación sobre:
+• Documentación técnica requerida
+• Tasas municipales aplicables
+• Plazos de resolución estimados
+• Posibles bonificaciones fiscales en IBI por instalación renovable
+
+Quedamos a su disposición para cualquier aclaración.
+
+Atentamente,
+[Nombre de la empresa] — Generado por SymbioEnergia IA`
+    },
+    idae: {
+      to: 'Oficina de Registro · IDAE (Instituto para la Diversificación y Ahorro de la Energía)',
+      subject: 'Solicitud de subvención — Programa de ayudas para autoconsumo fotovoltaico industrial',
+      body: (lat, lon, capacity) => `Estimado equipo del IDAE,
+
+Nos ponemos en contacto para iniciar el proceso de solicitud de ayudas económicas del Programa de Autoconsumo en el marco del Plan de Recuperación, Transformación y Resiliencia (PRTR), correspondientes a la instalación solar fotovoltaica de ${capacity || 'XX'} kWp prevista en nuestras instalaciones industriales (${lat.toFixed(5)}°N, ${lon.toFixed(5)}°O).
+
+Según el análisis realizado por nuestra plataforma, el proyecto puede acogerse a:
+• Subvención directa de hasta el 40% de la inversión elegible
+• Préstamo reembolsable complementario
+
+Solicitamos confirmación de los plazos de la convocatoria vigente y la documentación necesaria para la presentación de la solicitud completa.
+
+Un saludo,
+[Nombre de la empresa] — Generado por SymbioEnergia IA`
+    },
+    licencia: {
+      to: 'Delegación Territorial de Industria y Energía · Comunidad Autónoma',
+      subject: 'Notificación previa e inscripción en el Registro de Instalaciones de Producción de Energía Eléctrica (RIPRE)',
+      body: (lat, lon, capacity) => `Estimada Delegación,
+
+Por medio de la presente, y de conformidad con el Real Decreto 244/2019 y la normativa autonómica aplicable, procedemos a notificar la instalación de autoconsumo fotovoltaico de potencia nominal ${capacity || 'XX'} kWp sin excedentes (modalidad de autoconsumo individual tipo 1) en el inmueble ubicado en ${lat.toFixed(5)}°N, ${lon.toFixed(5)}°O.
+
+Documentación que acompañará a la solicitud definitiva:
+• Proyecto técnico firmado por ingeniero competente
+• Certificado de instalación eléctrica (CIE)
+• Seguro de responsabilidad civil de la instalación
+• Plano de situación catastral
+
+Solicitamos confirmación de recepción e instrucciones para la presentación telemática a través de la sede electrónica.
+
+Atentamente,
+[Nombre de la empresa] — Generado por SymbioEnergia IA`
+    }
+  };
+
+  document.querySelectorAll('.ia-tramites__btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tipo = btn.dataset.tramite;
+      const tpl = _tramitesTemplates[tipo];
+      if (!tpl) return;
+
+      const output = document.getElementById('ia-tramites-output');
+      if (!output) return;
+
+      // Obtener capacidad del DOM si ya está disponible
+      const capacityText = document.getElementById('fin-sizing')?.textContent || '';
+      const capacity = capacityText.replace(/[^\d.,]/g, '').replace(',', '.') || null;
+
+      const body = tpl.body(lat, lon, capacity);
+
+      output.innerHTML = `
+        <div class="ia-email-draft">
+          <div class="ia-email-draft__header">
+            <span class="ia-email-draft__badge">Borrador IA · ${new Date().toLocaleDateString('es-ES')}</span>
+            <button class="ia-email-draft__copy" title="Copiar al portapapeles">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar
+            </button>
+          </div>
+          <div class="ia-email-draft__field"><span>Para:</span><strong>${tpl.to}</strong></div>
+          <div class="ia-email-draft__field"><span>Asunto:</span><strong>${tpl.subject}</strong></div>
+          <pre class="ia-email-draft__body">${body}</pre>
+          <p class="ia-email-draft__note">Revisa y personaliza antes de enviar. SymbioEnergia IA puede integrarse con tu gestor de correo para el envío automático.</p>
+        </div>
+      `;
+      output.classList.remove('hidden');
+
+      output.querySelector('.ia-email-draft__copy')?.addEventListener('click', () => {
+        navigator.clipboard.writeText(`Para: ${tpl.to}\nAsunto: ${tpl.subject}\n\n${body}`)
+          .then(() => { output.querySelector('.ia-email-draft__copy').textContent = '✓ Copiado'; })
+          .catch(() => {});
+      });
+    });
+  });
+  // ────────────────────────────────────────────────────────────────────────────
+
   // 9. Controlador de Pestañas (Tabs Sidebar)
   const tabButtons = document.querySelectorAll('.tab-btn');
   const tabPanes = document.querySelectorAll('.tab-pane');
@@ -909,6 +1204,80 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   });
+
+  // ── Selector de edificios del historial ──────────────────────────────────
+  const _bsToggle   = document.getElementById('building-switcher-toggle');
+  const _bsDropdown = document.getElementById('building-switcher-dropdown');
+  const _bsLoading  = document.getElementById('building-switcher-loading');
+
+  if (_bsToggle && _bsDropdown) {
+    let _bsLoaded = false;
+
+    _bsToggle.addEventListener('click', async () => {
+      const open = !_bsDropdown.classList.contains('hidden');
+      _bsDropdown.classList.toggle('hidden', open);
+      if (open || _bsLoaded) return;
+
+      try {
+        const res  = await fetch('/api/user/companies');
+        const data = await res.json();
+        const list = data.companies || [];
+        _bsLoading?.remove();
+
+        if (!list.length) {
+          _bsDropdown.innerHTML = '<p class="building-switcher__empty">Aún no has guardado ningún edificio. Usa "Guardar como Mi Empresa" en un análisis.</p>';
+        } else {
+          _bsDropdown.innerHTML = list.map(c => {
+            const nombre = c.building_name || c.name || 'Edificio';
+            const lugar = `${c.lat?.toFixed(4)}, ${c.lon?.toFixed(4)}`;
+            const cls = c.active ? ' building-switcher__item--active' : '';
+            return `<div class="building-switcher__item${cls}" data-id="${c.id}" data-lat="${c.lat}" data-lon="${c.lon}">
+              <div class="building-switcher__item-main">
+                <span class="building-switcher__item-name">${nombre}</span>
+                <span class="building-switcher__item-date">${lugar}</span>
+              </div>
+              <button class="building-switcher__btn-select" data-id="${c.id}">${c.active ? 'Activo' : 'Seleccionar'}</button>
+            </div>`;
+          }).join('');
+        }
+        _bsLoaded = true;
+      } catch {
+        if (_bsLoading) _bsLoading.textContent = 'Error al cargar empresas.';
+      }
+    });
+
+    _bsDropdown.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.building-switcher__btn-select');
+      if (!btn) return;
+      const item = btn.closest('.building-switcher__item');
+      if (!item) return;
+      const id = item.dataset.id;
+      if (!id || btn.textContent === 'Activo') return;
+      btn.textContent = '...';
+      try {
+        const res = await fetch('/api/user/select-building', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company_id: parseInt(id) }),
+        });
+        if (res.ok) {
+          const lat = item.dataset.lat;
+          const lon = item.dataset.lon;
+          window.location.href = `/estudio?lat=${lat}&lon=${lon}`;
+        } else {
+          btn.textContent = 'Error';
+        }
+      } catch {
+        btn.textContent = 'Error';
+      }
+    });
+
+    // Cerrar al hacer clic fuera
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#building-switcher')) _bsDropdown.classList.add('hidden');
+    });
+  }
+  // ────────────────────────────────────────────────────────────────────────────
 
   // 10. Controlador de Modos Visuales del Visor 3D
   const modeButtons = document.querySelectorAll('.mode-btn');

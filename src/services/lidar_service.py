@@ -26,18 +26,18 @@ def analyze_roof(lat: float, lon: float) -> dict:
     name = f"Nave Industrial · {lat:.4f}°N {abs(lon):.4f}°O"
     source = "Simulación Geométrica Procedimental"
 
-    # Intentar consultar Overpass API para buscar edificios en un radio de 60m
+    # Intentar consultar Overpass API para buscar edificios en un radio de 100m
     try:
         overpass_url = "https://overpass-api.de/api/interpreter"
         query = f"""
-        [out:json][timeout:5];
+        [out:json][timeout:7];
         (
-          way(around:60,{lat},{lon})["building"];
-          relation(around:60,{lat},{lon})["building"];
+          way(around:100,{lat},{lon})["building"];
+          relation(around:100,{lat},{lon})["building"];
         );
         out geom;
         """
-        response = requests.get(overpass_url, params={"data": query}, timeout=6)
+        response = requests.get(overpass_url, params={"data": query}, timeout=8)
         if response.status_code == 200:
             data = response.json()
             elements = data.get("elements", [])
@@ -69,11 +69,21 @@ def analyze_roof(lat: float, lon: float) -> dict:
                     else:
                         name = f"Nave Industrial · {lat:.4f}°N {abs(lon):.4f}°O"
                     
-                    # Estimar altura si no está disponible (OSM suele omitirla, usamos 8m por defecto)
+                    # Estimar altura si no está disponible (OSM suele omitirla)
                     try:
-                        building_height = float(tags.get("height", tags.get("building:levels", 2)) * 4.0 if isinstance(tags.get("building:levels"), int) else 8.5)
+                        levels = tags.get("building:levels")
+                        height_tag = tags.get("height")
+                        if height_tag:
+                            building_height = float(height_tag)
+                        elif levels:
+                            try:
+                                building_height = float(levels) * 3.5
+                            except:
+                                building_height = 6.0
+                        else:
+                            building_height = 6.0
                     except:
-                        building_height = 8.5
+                        building_height = 6.0
                         
                     source = "OpenStreetMap / Overpass API (Datos Reales)"
     except Exception as e:

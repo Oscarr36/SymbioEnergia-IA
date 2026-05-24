@@ -91,8 +91,14 @@ def mi_empresa():
     if not user:
         session.clear()
         return redirect(url_for('web.login'))
+    from src.models.company_model import Company
+    companies = db.session.execute(
+        select(Company).where(Company.user_id == user.id).order_by(Company.registered_at.desc())
+    ).scalars().all()
+    active_company_id = session.get('active_company_id')
     bienvenida = request.args.get('bienvenida') == '1'
-    return render_template('pages/mi_empresa.html', user=user, bienvenida=bienvenida)
+    return render_template('pages/mi_empresa.html', user=user, bienvenida=bienvenida,
+                           companies=companies, active_company_id=active_company_id)
 
 
 def verificar_email(token: str):

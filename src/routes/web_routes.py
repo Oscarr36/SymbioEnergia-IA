@@ -4,6 +4,23 @@ from src.controllers import auth_controller
 web_bp = Blueprint('web', __name__)
 
 
+def _active_building_ctx():
+    """Returns template context indicating whether a building is selected."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return {'needs_selection': True, 'active_company': None}
+    active_id = session.get('active_company_id')
+    if not active_id:
+        return {'needs_selection': True, 'active_company': None}
+    from src.models.company_model import Company
+    from src import db
+    company = db.session.get(Company, active_id)
+    if not company or company.user_id != user_id:
+        session.pop('active_company_id', None)
+        return {'needs_selection': True, 'active_company': None}
+    return {'needs_selection': False, 'active_company': company}
+
+
 @web_bp.route('/')
 def landing():
     return render_template('pages/landing.html')
@@ -27,27 +44,27 @@ def estudio():
 
 @web_bp.route('/geo')
 def geo():
-    return render_template('pages/geo_analysis.html')
+    return render_template('pages/geo_analysis.html', **_active_building_ctx())
 
 
 @web_bp.route('/clima')
 def clima():
-    return render_template('pages/climate_analysis.html')
+    return render_template('pages/climate_analysis.html', **_active_building_ctx())
 
 
 @web_bp.route('/simbiosis')
 def simbiosis():
-    return render_template('pages/symbiosis.html')
+    return render_template('pages/symbiosis.html', **_active_building_ctx())
 
 
 @web_bp.route('/normativa')
 def normativa():
-    return render_template('pages/regulatory.html')
+    return render_template('pages/regulatory.html', **_active_building_ctx())
 
 
 @web_bp.route('/financiero')
 def financiero():
-    return render_template('pages/financial.html')
+    return render_template('pages/financial.html', **_active_building_ctx())
 
 
 # ── Autenticación ──────────────────────────────────────────────────────────────

@@ -80,6 +80,20 @@
       Lat: <span id="badge-lat">--</span> | Lon: <span id="badge-lon">--</span>
     </div>
 
+    <!-- Selector de edificios del historial (logged-in) -->
+    {% if logged_in %}
+    <div class="building-switcher" id="building-switcher">
+      <button class="building-switcher__toggle" id="building-switcher-toggle" title="Cambiar edificio analizado">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Mis edificios
+        <svg class="building-switcher__caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="building-switcher__dropdown hidden" id="building-switcher-dropdown">
+        <div class="building-switcher__loading" id="building-switcher-loading">Cargando...</div>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Leyenda LiDAR (visible solo en modo lidar) -->
     <div class="lidar-legend glassmorphic" id="lidar-legend" style="display:none">
       <span class="lidar-legend__item lidar-legend__item--roof">Tejado</span>
@@ -114,35 +128,58 @@
     {% endif %}
 
     <!-- Status bar de agentes -->
-    <div class="agent-status-bar">
-      <div class="agent-status agent-status--loading" id="status-geo">
-        <span class="agent-status__dot"></span>Geo
+    <div class="agent-status-bar" id="agent-status-bar">
+
+      <!-- Cabecera IA: visible mientras cargan los agentes -->
+      <div class="agent-bar-header" id="agent-bar-header">
+        <svg class="agent-bar-icon" id="agent-bar-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <polygon points="10,1.5 17.5,5.5 17.5,14.5 10,18.5 2.5,14.5 2.5,5.5"
+                   stroke="currentColor" stroke-width="1.4" fill="none"/>
+          <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
+        </svg>
+        <span class="agent-bar-label" id="agent-bar-label">Consultando agentes de IA</span>
+        <span class="agent-bar-cursor" id="agent-bar-cursor" aria-hidden="true">▋</span>
+        <span class="agent-bar-count" id="agent-bar-count">0&thinsp;/&thinsp;6</span>
       </div>
-      <div class="agent-status agent-status--loading" id="status-clima">
-        <span class="agent-status__dot"></span>Clima
+
+      <!-- Chips de cada agente -->
+      <div class="agent-status-chips">
+        <div class="agent-status agent-status--loading" id="status-geo">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Geo</span>
+        </div>
+        <div class="agent-status agent-status--loading" id="status-clima">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Clima</span>
+        </div>
+        <div class="agent-status agent-status--loading" id="status-simbiosis">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Simbiosis</span>
+        </div>
+        <div class="agent-status agent-status--loading" id="status-normativa">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Normas</span>
+        </div>
+        <div class="agent-status agent-status--loading" id="status-financiero">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Finanzas</span>
+        </div>
+        <div class="agent-status agent-status--loading" id="status-renovables">
+          <span class="agent-status__dot"></span>
+          <span class="agent-status__label">Renov.</span>
+        </div>
       </div>
-      <div class="agent-status agent-status--loading" id="status-simbiosis">
-        <span class="agent-status__dot"></span>Simbiosis
-      </div>
-      <div class="agent-status agent-status--loading" id="status-normativa">
-        <span class="agent-status__dot"></span>Normas
-      </div>
-      <div class="agent-status agent-status--loading" id="status-financiero">
-        <span class="agent-status__dot"></span>Finanzas
-      </div>
-      <div class="agent-status agent-status--loading" id="status-renovables">
-        <span class="agent-status__dot"></span>Renov.
-      </div>
+
     </div>
 
     <!-- Pestañas de los 6 Agentes de IA -->
     <nav class="agent-tabs">
-      <button class="tab-btn active" data-tab="geo">Geo</button>
-      <button class="tab-btn" data-tab="clima">Clima</button>
-      <button class="tab-btn" data-tab="simbiosis">Simbiosis</button>
-      <button class="tab-btn" data-tab="normativa">Normas</button>
-      <button class="tab-btn" data-tab="financiero">Finanzas</button>
-      <button class="tab-btn" data-tab="renovables">Renovables</button>
+      <button class="tab-btn active" data-tab="geo">Geo<span class="tab-btn__sub" id="tab-sub-geo"></span></button>
+      <button class="tab-btn" data-tab="clima">Clima<span class="tab-btn__sub" id="tab-sub-clima"></span></button>
+      <button class="tab-btn" data-tab="simbiosis">Simbiosis<span class="tab-btn__sub" id="tab-sub-simbiosis"></span></button>
+      <button class="tab-btn" data-tab="normativa">Normas<span class="tab-btn__sub" id="tab-sub-normativa"></span></button>
+      <button class="tab-btn" data-tab="financiero">Finanzas<span class="tab-btn__sub" id="tab-sub-financiero"></span></button>
+      <button class="tab-btn" data-tab="renovables">Renovables<span class="tab-btn__sub" id="tab-sub-renovables"></span></button>
     </nav>
 
     <!-- Contenedor de Contenidos de Pestañas -->
@@ -168,7 +205,39 @@
             <span class="kpi-label">Capacidad Solar Estimada</span>
             <span class="kpi-value" id="geo-capacity">-- kWp</span>
           </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Altitud</span>
+            <span class="kpi-value" id="geo-elevation">-- m</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Irradiación anual</span>
+            <span class="kpi-value" id="geo-irrad">-- kWh/m²</span>
+          </div>
         </div>
+
+        <!-- Mapas de impacto solar y relieve -->
+        <div class="geo-maps-row">
+          <div class="geo-map-card">
+            <div class="geo-map-card__header">
+              <span class="geo-map-card__title">Impacto Solar</span>
+              <div class="geo-heatmap-legend">
+                <span>Bajo</span>
+                <div class="geo-heatmap-grad"></div>
+                <span>Alto</span>
+              </div>
+            </div>
+            <canvas id="solar-heatmap" class="geo-map-canvas" width="200" height="140"></canvas>
+            <span class="geo-map-caption" id="geo-heatmap-caption">Irradiación kWh/m²·año</span>
+          </div>
+          <div class="geo-map-card">
+            <div class="geo-map-card__header">
+              <span class="geo-map-card__title">Relieve &amp; Altimetría</span>
+            </div>
+            <canvas id="terrain-canvas" class="geo-map-canvas" width="200" height="140"></canvas>
+            <span class="geo-map-caption" id="geo-terrain-caption">Modelo digital del terreno</span>
+          </div>
+        </div>
+
         <div class="details-card">
           <h4>Detalles del escaneo LiDAR procedimental:</h4>
           <ul>
@@ -276,6 +345,33 @@
           <div id="eu-projects-list" class="eu-projects-list">
             <!-- Rellenado dinámicamente -->
           </div>
+        </div>
+
+        <!-- IA Gestora de Trámites -->
+        <div class="ia-tramites glassmorphic">
+          <div class="ia-tramites__header">
+            <span class="ia-tramites__title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              IA Gestora de Trámites
+            </span>
+            <span class="ia-tramites__badge">Simulación</span>
+          </div>
+          <p class="ia-tramites__desc">La IA redacta solicitudes y gestiona comunicaciones con organismos públicos para agilizar tu instalación solar.</p>
+          <div class="ia-tramites__actions">
+            <button class="ia-tramites__btn" data-tramite="ayuntamiento">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="13" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>
+              Solicitar info. al Ayuntamiento
+            </button>
+            <button class="ia-tramites__btn" data-tramite="idae">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Solicitar subvención IDAE
+            </button>
+            <button class="ia-tramites__btn" data-tramite="licencia">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Tramitar licencia de instalación
+            </button>
+          </div>
+          <div id="ia-tramites-output" class="ia-tramites__output hidden"></div>
         </div>
       </section>
 

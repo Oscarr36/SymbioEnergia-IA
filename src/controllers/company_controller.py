@@ -69,33 +69,36 @@ def register_company():
     try:
         all_companies = db.session.execute(select(Company)).scalars().all()
 
-        # Si el usuario ya tiene una empresa registrada, actualízala
-        user_company = next((c for c in all_companies if c.user_id == user_id), None)
-        if user_company:
-            user_company.name = name
-            user_company.lat = lat
-            user_company.lon = lon
-            if annual_kwh is not None:
-                user_company.annual_kwh = annual_kwh
-            if solar_capacity_kwp is not None:
-                user_company.solar_capacity_kwp = solar_capacity_kwp
-            if contact_email:
-                user_company.contact_email = contact_email
-            if sector:
-                user_company.sector = sector
-            db.session.commit()
-            return jsonify({
-                'id': user_company.id,
-                'name': user_company.name,
-                'lat': user_company.lat,
-                'lon': user_company.lon,
-                'message': 'Tu empresa ha sido actualizada en la red SymbioEnergia',
-                'updated': True,
-            }), 200
-
-        # Verificar duplicado geográfico (otra empresa a <50m)
+        # Verificar duplicado geográfico para este usuario en la misma ubicación (<50m)
         for existing in all_companies:
-            if existing.lat and existing.lon:
+            if existing.user_id == user_id and existing.lat and existing.lon:
+                dist_m = _haversine_km(lat, lon, existing.lat, existing.lon) * 1000
+                if dist_m < _DUPLICATE_THRESHOLD_M:
+                    # Actualizar el registro existente en esa ubicación
+                    existing.name = name
+                    existing.lat = lat
+                    existing.lon = lon
+                    if annual_kwh is not None:
+                        existing.annual_kwh = annual_kwh
+                    if solar_capacity_kwp is not None:
+                        existing.solar_capacity_kwp = solar_capacity_kwp
+                    if contact_email:
+                        existing.contact_email = contact_email
+                    if sector:
+                        existing.sector = sector
+                    db.session.commit()
+                    return jsonify({
+                        'id': existing.id,
+                        'name': existing.name,
+                        'lat': existing.lat,
+                        'lon': existing.lon,
+                        'message': 'Tu empresa ha sido actualizada en la red SymbioEnergia',
+                        'updated': True,
+                    }), 200
+
+        # Verificar duplicado geográfico de OTRO usuario (<50m)
+        for existing in all_companies:
+            if existing.user_id != user_id and existing.lat and existing.lon:
                 dist_m = _haversine_km(lat, lon, existing.lat, existing.lon) * 1000
                 if dist_m < _DUPLICATE_THRESHOLD_M:
                     return jsonify({
@@ -161,6 +164,7 @@ def get_companies():
         if include:
             entry = {
                 'id': c.id,
+                'user_id': c.user_id,
                 'name': c.name,
                 'lat': c.lat,
                 'lon': c.lon,
@@ -176,3 +180,54 @@ def get_companies():
             results.append(entry)
 
     return jsonify({'companies': results, 'total': len(results)})
+
+
+def get_user_companies():
+    """GET /api/user/companies — Edificios guardados del usuario autenticado."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    try:
+        companies = db.session.execute(
+            select(Company).where(Company.user_id == user_id).order_by(Company.registered_at.desc())
+        ).scalars().all()
+        active_id = session.get('active_company_id')
+        result = []
+        for c in companies:
+            result.append({
+                'id': c.id,
+                'name': c.name,
+                'building_name': c.building_name,
+                'lat': c.lat,
+                'lon': c.lon,
+                'sector': c.sector,
+                'solar_capacity_kwp': c.solar_capacity_kwp,
+                'annual_savings_eur': c.annual_savings_eur,
+                'payback_years': c.payback_years,
+                'subsidy_eur': c.subsidy_eur,
+                'surface_m2': c.surface_m2,
+                'registered_at': c.registered_at.isoformat() if c.registered_at else None,
+                'active': c.id == active_id,
+            })
+        return jsonify({'companies': result, 'active_company_id': active_id})
+    except Exception as e:
+        logger.error('Error al obtener empresas del usuario: %s', e)
+        return jsonify({'error': 'Error interno'}), 500
+
+
+def select_building():
+    """POST /api/user/select-building — Establece el edificio activo en sesión."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'No autenticado'}), 401
+    data = request.get_json(silent=True) or {}
+    company_id = data.get('company_id')
+    if not company_id:
+        return jsonify({'error': 'company_id requerido'}), 400
+    company = db.session.get(Company, company_id)
+    if not company or company.user_id != user_id:
+        return jsonify({'error': 'Edificio no encontrado'}), 404
+    session['active_company_id'] = company.id
+    session['active_company_lat'] = company.lat
+    session['active_company_lon'] = company.lon
+    return jsonify({'ok': True, 'company_id': company.id, 'name': company.name})

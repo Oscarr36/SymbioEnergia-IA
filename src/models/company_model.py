@@ -15,3 +15,9 @@ class Company(db.Model):
     solar_capacity_kwp = db.Column(db.Float)
     contact_email = db.Column(db.String(200))
     registered_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    # Financial fields saved after estudio analysis
+    building_name = db.Column(db.String(200))
+    annual_savings_eur = db.Column(db.Float)
+    payback_years = db.Column(db.Float)
+    subsidy_eur = db.Column(db.Float)
+    surface_m2 = db.Column(db.Float)
