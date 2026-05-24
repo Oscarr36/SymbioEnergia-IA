@@ -143,19 +143,19 @@
   letter-spacing: 0.04em;
 }
 
-.footer__opencode {
+.footer__opensource {
   margin-top: 0.4rem;
   font-size: 0.65rem;
   opacity: 0.6;
 }
 
-.footer__opencode a {
+.footer__opensource a {
   color: var(--leaf);
   text-decoration: none;
   font-weight: 500;
 }
 
-.footer__opencode a:hover {
+.footer__opensource a:hover {
   text-decoration: underline;
 }
 
