@@ -636,13 +636,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sincronizar datos con el perfil del usuario autenticado
     try {
       const savingsText = document.getElementById('fin-savings-hero')?.textContent || '';
-      const savingsNum = parseFloat(savingsText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+      const _parseEur = s => parseFloat(s.replace(/[^\d.,]/g, '').replace(/\./g, '').replace(',', '.')) || null;
+      const savingsNum = _parseEur(savingsText);
       const paybackText = document.getElementById('fin-payback-with')?.textContent || '';
       const paybackNum = parseFloat(paybackText.replace(/[^\d.,]/g, '').replace(',', '.')) || null;
       const subsidyText = document.getElementById('fin-subsidy')?.textContent || '';
-      const subsidyNum = parseFloat(subsidyText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+      const subsidyNum = _parseEur(subsidyText);
       const surfaceText = document.getElementById('geo-total-area')?.textContent || '';
-      const surfaceNum = parseFloat(surfaceText.replace(/[^\d.,]/g, '').replace('.', '').replace(',', '.')) || null;
+      const surfaceNum = _parseEur(surfaceText);
 
       const profilePayload = {
         company_name: nombre,
