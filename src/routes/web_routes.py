@@ -87,3 +87,20 @@ def verificar_email(token):
 @web_bp.route('/reenviar-verificacion', methods=['POST'])
 def reenviar_verificacion():
     return auth_controller.reenviar_verificacion()
+
+
+# ── Recuperación de contraseña ─────────────────────────────────────────────
+
+@web_bp.route('/recuperar-contraseña', methods=['GET', 'POST'])
+def recuperar_contraseña():
+    return auth_controller.recuperar_contraseña()
+
+
+@web_bp.route('/recuperar-contraseña/<token>')
+def reset_contraseña(token):
+    return auth_controller.reset_contraseña(token)
+
+
+@web_bp.route('/restablecer-contraseña', methods=['POST'])
+def procesar_reset():
+    return auth_controller.procesar_reset()

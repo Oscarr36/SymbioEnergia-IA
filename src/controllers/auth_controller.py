@@ -148,6 +148,79 @@ def reenviar_verificacion():
                            dev_url=dev_url)
 
 
+def recuperar_contraseña():
+    if request.method == 'POST':
+        if is_rate_limited(f'reset_{get_client_ip()}', max_per_window=3, window_seconds=3600):
+            return render_template('pages/recuperar_contraseña.html',
+                                   state='error',
+                                   message='Demasiados intentos. Espera 1 hora.'), 429
+        email = request.form.get('email', '').strip().lower()
+        if not email:
+            return render_template('pages/recuperar_contraseña.html',
+                                   state='error',
+                                   message='Introduce tu email.')
+
+        user = db.session.execute(select(User).filter_by(email=email)).scalar_one_or_none()
+        if user:
+            token = _new_token()
+            user.reset_token = token
+            user.reset_token_expires = datetime.utcnow() + timedelta(hours=_TOKEN_TTL_HOURS)
+            db.session.commit()
+            email_sent = _dispatch_reset(user)
+        else:
+            email_sent = True
+
+        return render_template('pages/recuperar_contraseña.html',
+                               state='enviado',
+                               email=email,
+                               email_sent=email_sent if user else True)
+
+    return render_template('pages/recuperar_contraseña.html', state='form')
+
+
+def reset_contraseña(token: str):
+    if not token:
+        return render_template('pages/recuperar_contraseña.html', state='invalido')
+
+    user = db.session.execute(select(User).filter_by(reset_token=token)).scalar_one_or_none()
+    if not user:
+        return render_template('pages/recuperar_contraseña.html', state='invalido')
+
+    if user.reset_token_expires and datetime.utcnow() > user.reset_token_expires:
+        return render_template('pages/recuperar_contraseña.html', state='expirado')
+
+    return render_template('pages/recuperar_contraseña.html', state='reset', token=token)
+
+
+def procesar_reset():
+    if is_rate_limited(f'procesar_reset_{get_client_ip()}', max_per_window=5, window_seconds=3600):
+        return render_template('pages/recuperar_contraseña.html',
+                               state='error',
+                               message='Demasiados intentos. Espera 1 hora.'), 429
+
+    token = request.form.get('token', '')
+    password = request.form.get('password', '')
+
+    if not token or not password or len(password) < 6:
+        return render_template('pages/recuperar_contraseña.html',
+                               state='error',
+                               message='Contraseña mínima de 6 caracteres.')
+
+    user = db.session.execute(select(User).filter_by(reset_token=token)).scalar_one_or_none()
+    if not user:
+        return render_template('pages/recuperar_contraseña.html', state='invalido')
+
+    if user.reset_token_expires and datetime.utcnow() > user.reset_token_expires:
+        return render_template('pages/recuperar_contraseña.html', state='expirado')
+
+    user.set_password(password)
+    user.reset_token = None
+    user.reset_token_expires = None
+    db.session.commit()
+
+    return render_template('pages/recuperar_contraseña.html', state='exito')
+
+
 def update_company_data():
     if 'user_id' not in session:
         return jsonify({'error': 'No autenticado'}), 401
@@ -185,6 +258,24 @@ def _verification_url(token: str) -> str:
         return f"{app_url}/verificar-email/{token}"
     except Exception:
         return f"http://localhost:5000/verificar-email/{token}"
+
+
+def _reset_url(token: str) -> str:
+    try:
+        app_url = current_app.config.get('APP_URL', 'http://localhost:5000').rstrip('/')
+        return f"{app_url}/recuperar-contraseña/{token}"
+    except Exception:
+        return f"http://localhost:5000/recuperar-contraseña/{token}"
+
+
+def _dispatch_reset(user: User) -> bool:
+    try:
+        from src.services import email_service
+        url = _reset_url(user.reset_token)
+        return email_service.send_password_reset_email(user.email, url)
+    except Exception as exc:
+        logger.error("Error al enviar email de reset: %s", exc)
+        return False
 
 
 def _dispatch_verification(user: User) -> bool:

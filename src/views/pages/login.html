@@ -51,6 +51,9 @@
                placeholder="{{ 'Mínimo 6 caracteres' if mode == 'registro' else '••••••••' }}"
                required autocomplete="{{ 'new-password' if mode == 'registro' else 'current-password' }}"
                minlength="6">
+        {% if mode == 'login' %}
+        <a href="/recuperar-contraseña" class="auth-forgot">He perdido mi contraseña</a>
+        {% endif %}
       </div>
 
       <button class="auth-submit" type="submit">

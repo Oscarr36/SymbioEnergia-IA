@@ -87,6 +87,16 @@
   box-shadow: 0 0 0 3px rgba(7, 128, 128, 0.1);
 }
 
+.auth-forgot {
+  font-size: 0.78rem;
+  color: var(--leaf);
+  text-decoration: none;
+  font-weight: 500;
+  margin-top: 0.15rem;
+  align-self: flex-end;
+}
+.auth-forgot:hover { text-decoration: underline; }
+
 .auth-submit {
   margin-top: 0.25rem;
   padding: 0.75rem 1.5rem;
