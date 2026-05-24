@@ -28,8 +28,16 @@ def create_app() -> Flask:
             company_model, user_model, analysis_model,
             agent_results_model, invoice_model, llm_report_model,
         )
-        db.create_all()
-        _seed_demo_user()
+        try:
+            db.create_all()
+            _seed_demo_user()
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning(
+                "BD no disponible al arrancar (¿MySQL apagado?): %s — "
+                "La app arranca en modo degradado: agentes IA y mapa funcionan, "
+                "BD no disponible.", exc
+            )
 
     return app
 
