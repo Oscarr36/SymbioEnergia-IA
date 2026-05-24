@@ -150,10 +150,16 @@ def reenviar_verificacion():
 
 def recuperar_contraseña():
     if request.method == 'POST':
-        if is_rate_limited(f'reset_{get_client_ip()}', max_per_window=3, window_seconds=3600):
+        ip = get_client_ip()
+        if is_rate_limited(f'reset_ip_{ip}', max_per_window=2, window_seconds=3600):
             return render_template('pages/recuperar_contraseña.html',
                                    state='error',
                                    message='Demasiados intentos. Espera 1 hora.'), 429
+        if is_rate_limited(f'reset_global', max_per_window=10, window_seconds=3600):
+            return render_template('pages/recuperar_contraseña.html',
+                                   state='error',
+                                   message='Demasiados intentos globales. Espera 1 hora.'), 429
+
         email = request.form.get('email', '').strip().lower()
         if not email:
             return render_template('pages/recuperar_contraseña.html',
@@ -162,18 +168,16 @@ def recuperar_contraseña():
 
         user = db.session.execute(select(User).filter_by(email=email)).scalar_one_or_none()
         if user:
-            token = _new_token()
-            user.reset_token = token
-            user.reset_token_expires = datetime.utcnow() + timedelta(hours=_TOKEN_TTL_HOURS)
-            db.session.commit()
-            email_sent = _dispatch_reset(user)
-        else:
-            email_sent = True
+            if not is_rate_limited(f'reset_email_{email}', max_per_window=1, window_seconds=900):
+                token = _new_token()
+                user.reset_token = token
+                user.reset_token_expires = datetime.utcnow() + timedelta(hours=_TOKEN_TTL_HOURS)
+                db.session.commit()
+                email_sent = _dispatch_reset(user)
 
         return render_template('pages/recuperar_contraseña.html',
                                state='enviado',
-                               email=email,
-                               email_sent=email_sent if user else True)
+                               email=email)
 
     return render_template('pages/recuperar_contraseña.html', state='form')
 
