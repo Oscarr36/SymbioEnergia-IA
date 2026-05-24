@@ -30,13 +30,42 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Wizard de datos del edificio ──────────────────────────────────────────
+  const WIZARD_KEY = 'symbioenergía_wizard';
   let userKwh = null;
   const wizard = document.getElementById('estudio-wizard');
 
+  function _loadWizardData() {
+    try { return JSON.parse(localStorage.getItem(WIZARD_KEY) || 'null'); } catch { return null; }
+  }
+
   function closeWizard(kwh) {
     userKwh = kwh || null;
+    if (userKwh) localStorage.setItem(WIZARD_KEY, JSON.stringify({ kwh: userKwh, savedAt: new Date().toISOString() }));
     wizard.classList.add('wizard--hidden');
     setTimeout(() => { wizard.remove(); }, 350);
+    loadAnalysis(userKwh);
+  }
+
+  // Si ya hay datos previos del wizard, saltar directamente al análisis
+  const _prevWizard = _loadWizardData();
+  if (_prevWizard?.kwh) {
+    userKwh = _prevWizard.kwh;
+    wizard.classList.add('wizard--hidden');
+    setTimeout(() => { wizard.remove(); }, 10);
+    // Mostrar chip "Actualizar consumo" junto al badge de coordenadas
+    const coordBadge = document.querySelector('.coordinates-badge');
+    if (coordBadge) {
+      const chip = document.createElement('button');
+      chip.className = 'update-kwh-chip glassmorphic';
+      chip.title = `Consumo actual: ${new Intl.NumberFormat('es-ES').format(Math.round(userKwh))} kWh/año`;
+      chip.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Actualizar consumo`;
+      chip.addEventListener('click', () => {
+        // Re-insertar el wizard
+        wizard.classList.remove('wizard--hidden');
+        document.body.appendChild(wizard);
+      });
+      coordBadge.insertAdjacentElement('afterend', chip);
+    }
     loadAnalysis(userKwh);
   }
 
@@ -491,10 +520,57 @@ document.addEventListener('DOMContentLoaded', () => {
         _setAgentStatus('financiero', 'error');
       }
 
+      // ── Banner hero de resultados clave ──────────────────────────────────
+      _renderHeroBanner(geo, climate, financial);
+
     } catch (e) {
       console.error('Error orquestando resultados de agentes:', e);
       document.getElementById('building-name').textContent = 'Error de conexión';
     }
+  }
+
+  function _renderHeroBanner(geo, climate, financial) {
+    const existing = document.getElementById('analysis-hero');
+    if (existing) existing.remove();
+
+    const savings = financial?.annual_savings_net_eur;
+    const payback = financial?.payback_years_with_subsidy;
+    const capacity = financial?.recommended_capacity_kwp;
+    const co2 = geo?.co2_savings_t_year ?? climate?.co2_savings_t_year ?? null;
+
+    if (!savings && !payback) return;
+
+    const fmtEur = n => n != null ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n) : '—';
+    const fmtN = n => n != null ? new Intl.NumberFormat('es-ES').format(Math.round(n)) : '—';
+
+    const banner = document.createElement('div');
+    banner.id = 'analysis-hero';
+    banner.className = 'analysis-hero glassmorphic';
+    banner.innerHTML = `
+      <div class="analysis-hero__kpi">
+        <span class="analysis-hero__value">${fmtEur(savings)}</span>
+        <span class="analysis-hero__label">Ahorro anual</span>
+      </div>
+      <div class="analysis-hero__divider"></div>
+      <div class="analysis-hero__kpi">
+        <span class="analysis-hero__value">${payback != null ? payback + ' años' : '—'}</span>
+        <span class="analysis-hero__label">Payback c/subvención</span>
+      </div>
+      <div class="analysis-hero__divider"></div>
+      <div class="analysis-hero__kpi">
+        <span class="analysis-hero__value">${capacity != null ? fmtN(capacity) + ' kWp' : '—'}</span>
+        <span class="analysis-hero__label">Capacidad instalada</span>
+      </div>
+      ${co2 != null ? `<div class="analysis-hero__divider"></div>
+      <div class="analysis-hero__kpi">
+        <span class="analysis-hero__value">${fmtN(co2)} t</span>
+        <span class="analysis-hero__label">CO₂ evitado/año</span>
+      </div>` : ''}
+    `;
+
+    // Insertar encima del sidebar
+    const sidebar = document.querySelector('.analysis-sidebar');
+    if (sidebar) sidebar.insertAdjacentElement('beforebegin', banner);
   }
 
   // ── Renderer de informe IA estructurado ──────────────────────────────────

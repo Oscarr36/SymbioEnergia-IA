@@ -231,6 +231,60 @@
 .ai-error { color: var(--color-error); }
 .hidden   { display: none !important; }
 
+/* ── Banner hero de resultados ── */
+.analysis-hero {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.9rem 1.6rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: hero-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  white-space: nowrap;
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.analysis-hero__kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.2rem;
+}
+.analysis-hero__value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--leaf);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.analysis-hero__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--ink-soft);
+  margin-top: 0.2rem;
+}
+.analysis-hero__divider {
+  width: 1px;
+  height: 2rem;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
 .estudio-container {
   display: flex;
   width: 100vw;
@@ -366,6 +420,31 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
 }
+
+.update-kwh-chip {
+  position: absolute;
+  bottom: 3.6rem;
+  left: 1.5rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  background: rgba(255, 255, 254, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-base);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--leaf);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+  box-shadow: var(--shadow-card);
+}
+.update-kwh-chip:hover { background: var(--leaf-light); border-color: var(--leaf-mid); }
+.update-kwh-chip:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 
 .analysis-sidebar {
   width: 480px;

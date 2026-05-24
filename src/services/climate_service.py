@@ -276,8 +276,8 @@ def get_climate(lat: float, lon: float) -> dict:
     if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
         raise ValueError(f"Coordenadas fuera de rango: lat={lat}, lon={lon}")
 
-    # Clave de caché redondeada a 2 decimales (~1 km de precisión)
-    cache_key: Tuple[float, float] = (round(lat, 2), round(lon, 2))
+    # Clave de caché redondeada a 4 decimales (~11 m de precisión — nivel edificio)
+    cache_key: Tuple[float, float] = (round(lat, 4), round(lon, 4))
     if cache_key in _CACHE:
         logger.debug("get_climate: caché hit para %s", cache_key)
         return _CACHE[cache_key]
