@@ -558,13 +558,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Tests unitarios completados (56/56 pass). README publicado. Bugs críticos corregidos. Deadline vídeo demo + HRIA: 29 mayo 2026.
+Visor 3D funcional con edificio por defecto, fallback procedural de footprint, emojis → SVG, touch targets UX corregidos. Deadline demo 29 mayo.
 
 ### Contexto
-Sesión 2026-05-24 (Óscar, continuación): bug fixes transversales (loadDashboardKPIs muerta, loadRegisteredCompanies sin source Mapbox, currentAnalysisId scope incorrecto, entities_count tipo erróneo, modo degradado MySQL, parsing múltiples separadores miles). README reescrito para hackathon. 56 tests unitarios creados y pasando: regulatory, financial, symbiosis (Haversine), anonymizer (AI Act), rate_limiter.
+Sesión 2026-05-24 (Óscar, continuación 2): viewer 3D — edificio placeholder con paneles visibles al cargar, autoRotate en idle, parada suave al recibir footprint real, fallback geométrico cuando la API no devuelve footprint_coords. Emojis eliminados de estudio.html, estudio.js → SVG inline Feather-style. Touch targets mode-btn elevados a ≥44px, focus-visible añadido. Auto-switch a modo paneles al completar agente financiero (2.8s → revert). Sección HRIA añadida en landing.html.
 
 ### Último paso tomado
-Push exitoso commit e093fae: 56 tests unitarios — 5 servicios cubiertos.
+Commit pendiente: scene3d.js + estudio.js + estudio.html + estudio.css (3D viewer + UX fixes).
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)

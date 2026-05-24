@@ -274,18 +274,24 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--ink-soft);
-  padding: 0.4rem 1rem;
+  padding: 0.65rem 1rem;
+  min-height: 44px;
   border-radius: 999px;
   font-family: var(--font-base);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .mode-btn:hover {
   color: var(--ink);
   background: var(--leaf-light);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
 }
 
 .mode-btn.active {

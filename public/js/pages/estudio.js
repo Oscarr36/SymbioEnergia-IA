@@ -21,6 +21,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Inicializar la Escena 3D
   const scene = new SymbioScene('viewer-3d');
 
+  function _activateModeBtn(mode) {
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+    });
+    const ll = document.getElementById('lidar-legend');
+    if (ll) ll.style.display = mode === 'lidar' ? 'flex' : 'none';
+  }
+
   // ── Wizard de datos del edificio ──────────────────────────────────────────
   let userKwh = null;
   const wizard = document.getElementById('estudio-wizard');
@@ -233,6 +241,17 @@ document.addEventListener('DOMContentLoaded', () => {
         // Construir modelo 3D y cargar Nube LiDAR
         if (geo.footprint_coords && geo.footprint_coords.length >= 3) {
           scene.buildFromFootprint(geo.footprint_coords, geo.building_height_m, lat, lon);
+        } else if (geo.usable_area_m2 > 0) {
+          // Fallback: rectángulo proporcional derivado del área útil (relación 5:3)
+          const side = Math.sqrt(geo.usable_area_m2 / 1.5);
+          const hw = (side * 0.75) / 2, hd = (side * 0.5) / 2;
+          const rect = [
+            { lat: lat - hd / 111132, lon: lon - hw / 85000 },
+            { lat: lat - hd / 111132, lon: lon + hw / 85000 },
+            { lat: lat + hd / 111132, lon: lon + hw / 85000 },
+            { lat: lat + hd / 111132, lon: lon - hw / 85000 },
+          ];
+          scene.buildFromFootprint(rect, geo.building_height_m, lat, lon);
         }
         if (geo.lidar_point_cloud) {
           scene.loadLidarPointCloud(geo.lidar_point_cloud);
@@ -317,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'neighbor-card glassmorphic';
             card.innerHTML = `
               <div class="neighbor-card__header">
-                <span class="neighbor-card__name">🏢 ${n.name}</span>
+                <span class="neighbor-card__name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M3 9h6"/><path d="M3 15h6"/></svg>${n.name}</span>
                 <span class="neighbor-card__comp">${n.complementarity}% Afinidad</span>
               </div>
               <div class="neighbor-card__meta">
@@ -358,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             rItem.innerHTML = `
               <div class="risk-item__title">
-                <span>⚠️ ${r.risk}</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>${r.risk}</span>
                 <span class="risk-badge ${impactClass}">${r.impact}</span>
               </div>
               <p class="risk-item__mitigation"><b>Acción correctora:</b> ${r.mitigation}</p>
@@ -458,6 +477,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         _setAgentStatus('financiero', 'done');
+
+        // Breve destello en modo paneles para mostrar la instalación calculada
+        if (scene) {
+          scene.setMode('paneles');
+          _activateModeBtn('paneles');
+          setTimeout(() => {
+            scene.setMode('general');
+            _activateModeBtn('general');
+          }, 2800);
+        }
       } else {
         _setAgentStatus('financiero', 'error');
       }

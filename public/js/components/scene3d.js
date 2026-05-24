@@ -28,6 +28,8 @@ export class SymbioScene {
     this.controls.maxPolarAngle = Math.PI / 2.08;
     this.controls.minDistance = 8;
     this.controls.maxDistance = 180;
+    this.controls.autoRotate = true;
+    this.controls.autoRotateSpeed = 0.45;
 
     // Iluminación — luz hemisférica cielo cálido + suelo tierra
     const hemiLight = new THREE.HemisphereLight(0xfde9c8, 0x2d2820, 0.55);
@@ -90,9 +92,12 @@ export class SymbioScene {
     this.buildingMesh = null;
     this.roofMesh = null;
     this.edgeLine = null;
+    this._defaultBuilding = null;
 
     this.animate = this.animate.bind(this);
     this.animate();
+
+    this._buildDefaultBuilding();
 
     window.addEventListener('resize', () => this.onWindowResize());
   }
@@ -127,7 +132,56 @@ export class SymbioScene {
     });
   }
 
+  _buildDefaultBuilding() {
+    const w = 40, d = 24, h = 8;
+    const group = new THREE.Group();
+
+    const bodyGeo = new THREE.BoxGeometry(w, h, d);
+    const body = new THREE.Mesh(bodyGeo, this.defaultMaterial);
+    body.position.y = h / 2;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    const roofGeo = new THREE.BoxGeometry(w + 0.5, 0.4, d + 0.5);
+    const roof = new THREE.Mesh(roofGeo, this.roofMaterial);
+    roof.position.y = h + 0.2;
+    roof.castShadow = true;
+    group.add(roof);
+
+    const edgeGeo = new THREE.EdgesGeometry(bodyGeo);
+    edgeGeo.translate(0, h / 2, 0);
+    const edge = new THREE.LineSegments(
+      edgeGeo,
+      new THREE.LineBasicMaterial({ color: 0x078080, transparent: true, opacity: 0.45 })
+    );
+    group.add(edge);
+
+    // Paneles decorativos sobre tejado por defecto
+    const panelMat = new THREE.MeshStandardMaterial({
+      color: 0x0a1628, roughness: 0.08, metalness: 0.75,
+      emissive: new THREE.Color(0x001a4d), emissiveIntensity: 0.25,
+    });
+    const cols = 8, rows = 4;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const pg = new THREE.BoxGeometry(1.65, 0.06, 1.0);
+        const pm = new THREE.Mesh(pg, panelMat);
+        pm.position.set(-w / 2 + 3 + c * 4.5, h + 0.35, -d / 2 + 2.5 + r * 4.5);
+        pm.rotation.x = 0.18;
+        group.add(pm);
+      }
+    }
+
+    this._defaultBuilding = group;
+    this.buildingGroup.add(group);
+    this.controls.target.set(0, h / 2, 0);
+    this.camera.position.set(50, 28, 55);
+    this.controls.update();
+  }
+
   buildFromFootprint(footprintCoords, height, centerLat, centerLon) {
+    this.controls.autoRotate = false;
     this._clearScene();
 
     if (!footprintCoords || footprintCoords.length < 3) return;
@@ -255,6 +309,7 @@ export class SymbioScene {
     this.buildingMesh = null;
     this.roofMesh = null;
     this.edgeLine = null;
+    this._defaultBuilding = null;
   }
 
   loadLidarPointCloud(pointCloud) {
