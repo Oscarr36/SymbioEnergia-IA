@@ -250,6 +250,32 @@ def find_compatible_companies(lat: float, lon: float) -> dict:
         )
     }
 
+    # ── 6. Calcular autosuficiencia colectiva ────────────────────────────────
+    total_consumption_kwh = sum(n.get("annual_kwh", 0) for n in valid_neighbors)
+    autosuficiencia_pct = (
+        min(round(total_shared_annual_potential_kwh / total_consumption_kwh * 100, 1), 100.0)
+        if total_consumption_kwh > 0 else 0.0
+    )
+
+    # ── 7. Diseño de arquitectura de red (propuesta comunidad energética) ────
+    network_design = {
+        "model": "Comunidad Energética en Red (RD-ley 7/2026)",
+        "description": (
+            f"Red de {len(valid_neighbors)} empresas en radio de {RADIO_KM} km. "
+            "Cada empresa mantiene su propia instalación renovable y comparte excedentes "
+            "con las empresas vecinas a través de un acuerdo de autoconsumo colectivo."
+        ),
+        "total_capacity_kwp": round(total_shared_annual_potential_kwh / 1200, 1),
+        "storage_recommended": autosuficiencia_pct < 85,
+        "storage_note": (
+            "Se recomienda batería comunitaria compartida para alcanzar >85% de autosuficiencia."
+            if autosuficiencia_pct < 85 else
+            "La generación renovable cubre la mayor parte de la demanda; batería opcional."
+        ),
+        "legal_framework": "RD-ley 7/2026 · Autoconsumo colectivo · Excedentes compensables",
+        "subscription_model": "Distribución dinámica de excedentes según coeficientes de reparto",
+    }
+
     # Determinar fuente combinada
     if registered_neighbors:
         if "OpenStreetMap" in source:
@@ -263,6 +289,9 @@ def find_compatible_companies(lat: float, lon: float) -> dict:
         "max_radius_km": RADIO_KM,
         "matching_neighbors": valid_neighbors,
         "shared_annual_potential_kwh": round(total_shared_annual_potential_kwh, 0),
+        "total_consumption_kwh": round(total_consumption_kwh, 0),
+        "autosuficiencia_pct": autosuficiencia_pct,
+        "network_design": network_design,
         "hria_assessment": hria_analysis,
         "data_source": combined_source,
         "confidence_level": "alta" if (registered_neighbors or "OpenStreetMap" in source) else "media",

@@ -5,7 +5,7 @@ from src.controllers import (
     dashboard_controller
 )
 from src.controllers import weather_controller, building_summary_controller, llm_controller
-from src.controllers import company_controller
+from src.controllers import company_controller, renewables_controller
 from src.services import geocoding_service
 
 api_bp = Blueprint('api', __name__)
@@ -44,6 +44,11 @@ def financial():
     lon = request.args.get('lon', type=float)
     kwh = request.args.get('kwh', type=float, default=185000)
     return jsonify(financial_controller.calculate_financial(lat, lon, kwh))
+
+
+@api_bp.route('/renewables')
+def renewables():
+    return renewables_controller.get_renewables()
 
 
 @api_bp.route('/geocode')

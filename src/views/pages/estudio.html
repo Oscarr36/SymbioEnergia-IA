@@ -130,15 +130,19 @@
       <div class="agent-status agent-status--loading" id="status-financiero">
         <span class="agent-status__dot"></span>Finanzas
       </div>
+      <div class="agent-status agent-status--loading" id="status-renovables">
+        <span class="agent-status__dot"></span>Renov.
+      </div>
     </div>
 
-    <!-- Pestañas de los 5 Agentes de IA -->
+    <!-- Pestañas de los 6 Agentes de IA -->
     <nav class="agent-tabs">
       <button class="tab-btn active" data-tab="geo">Geo</button>
       <button class="tab-btn" data-tab="clima">Clima</button>
       <button class="tab-btn" data-tab="simbiosis">Simbiosis</button>
       <button class="tab-btn" data-tab="normativa">Normas</button>
       <button class="tab-btn" data-tab="financiero">Finanzas</button>
+      <button class="tab-btn" data-tab="renovables">Renovables</button>
     </nav>
 
     <!-- Contenedor de Contenidos de Pestañas -->
@@ -339,6 +343,138 @@
             <li>Préstamo solicitado: <span id="fin-loan-amount">--</span> €</li>
             <li>Cuota anual (7 años al <span id="fin-loan-rate">--</span>%): <span id="fin-annual-pay">--</span> €/año</li>
           </ul>
+        </div>
+      </section>
+
+      <!-- Pestaña 6: Agente Renovables -->
+      <section class="tab-pane" id="pane-renovables">
+        <h3 class="pane-title">Potencial Multi-Renovable</h3>
+
+        <!-- Solar PVGIS -->
+        <div class="renew-card glassmorphic" id="renew-solar-card">
+          <div class="renew-card__header">
+            <span class="renew-card__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </span>
+            <span class="renew-card__title">Solar Fotovoltaica</span>
+            <span class="renew-card__badge renew-badge--solar" id="renew-solar-class">--</span>
+          </div>
+          <div class="renew-card__metrics">
+            <div class="renew-metric">
+              <span class="renew-metric__label">Produccion anual</span>
+              <span class="renew-metric__value" id="renew-solar-annual">-- kWh/kWp</span>
+            </div>
+            <div class="renew-metric">
+              <span class="renew-metric__label">Irradiacion</span>
+              <span class="renew-metric__value" id="renew-solar-irrad">-- kWh/m²</span>
+            </div>
+            <div class="renew-metric">
+              <span class="renew-metric__label">Angulo optimo</span>
+              <span class="renew-metric__value" id="renew-solar-angle">--°</span>
+            </div>
+            <div class="renew-metric">
+              <span class="renew-metric__label">Elevacion</span>
+              <span class="renew-metric__value" id="renew-solar-elev">-- m</span>
+            </div>
+          </div>
+          <div class="renew-card__source">
+            <span class="renew-source-label">Fuente:</span>
+            <a class="renew-source-link" id="renew-solar-source-link" href="https://re.jrc.ec.europa.eu/" target="_blank" rel="noopener noreferrer">PVGIS — JRC European Commission</a>
+          </div>
+        </div>
+
+        <!-- Eolica -->
+        <div class="renew-card glassmorphic" id="renew-wind-card">
+          <div class="renew-card__header">
+            <span class="renew-card__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </span>
+            <span class="renew-card__title">Energia Eolica</span>
+            <span class="renew-card__badge renew-badge--wind" id="renew-wind-class">--</span>
+          </div>
+          <div class="renew-card__metrics">
+            <div class="renew-metric">
+              <span class="renew-metric__label">Velocidad media</span>
+              <span class="renew-metric__value" id="renew-wind-speed">-- m/s</span>
+            </div>
+            <div class="renew-metric">
+              <span class="renew-metric__label">Produccion estimada</span>
+              <span class="renew-metric__value" id="renew-wind-yield">-- kWh/kW</span>
+            </div>
+          </div>
+          <p class="renew-card__desc" id="renew-wind-desc">--</p>
+          <div class="renew-card__source">
+            <span class="renew-source-label">Fuente:</span>
+            <a class="renew-source-link" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ERA5 (2022-2024)</a>
+          </div>
+        </div>
+
+        <!-- Grid de Biomasa + Mini-hidro en dos columnas -->
+        <div class="renew-grid-2">
+          <!-- Biomasa -->
+          <div class="renew-card renew-card--compact glassmorphic">
+            <div class="renew-card__header">
+              <span class="renew-card__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12c0-2.76 1.12-5.26 2.93-7.07"/><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+              </span>
+              <span class="renew-card__title renew-card__title--sm">Biomasa</span>
+            </div>
+            <span class="renew-card__badge renew-badge--biomass" id="renew-biomass-class">--</span>
+            <p class="renew-card__desc renew-card__desc--sm" id="renew-biomass-potential">--</p>
+            <div class="renew-card__source">
+              <a class="renew-source-link" href="https://www.miteco.gob.es/" target="_blank" rel="noopener noreferrer">MITECO</a>
+            </div>
+          </div>
+
+          <!-- Mini-hidro -->
+          <div class="renew-card renew-card--compact glassmorphic">
+            <div class="renew-card__header">
+              <span class="renew-card__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+              </span>
+              <span class="renew-card__title renew-card__title--sm">Mini-hidro</span>
+            </div>
+            <span class="renew-card__badge" id="renew-hydro-class">--</span>
+            <p class="renew-card__desc renew-card__desc--sm" id="renew-hydro-notes">--</p>
+            <div class="renew-card__source">
+              <a class="renew-source-link" href="https://www.aemet.es/" target="_blank" rel="noopener noreferrer">AEMET + PVGIS</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Red electrica -->
+        <div class="renew-section-header">
+          <span class="renew-section-title">Red Electrica Nacional</span>
+          <span class="renew-section-subtitle" id="renew-grid-source">--</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <span class="kpi-label">Intensidad CO2</span>
+            <span class="kpi-value" id="renew-grid-co2">-- gCO2/kWh</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Precio mercado</span>
+            <span class="kpi-value" id="renew-grid-price">-- EUR/MWh</span>
+          </div>
+          <div class="kpi-item kpi-item--highlight">
+            <span class="kpi-label">Mix renovable</span>
+            <span class="kpi-value" id="renew-grid-pct">-- %</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Fuente datos</span>
+            <span class="kpi-value renew-grid-source-badge">
+              <a id="renew-grid-source-link" href="https://api.esios.ree.es/" target="_blank" rel="noopener noreferrer" class="renew-source-link">ESIOS REE</a>
+            </span>
+          </div>
+        </div>
+
+        <!-- Mix recomendado -->
+        <div class="renew-section-header renew-section-header--mix">
+          <span class="renew-section-title">Mix Recomendado</span>
+          <span class="renew-section-subtitle">Top 3 tecnologias por viabilidad</span>
+        </div>
+        <div id="renew-mix-list" class="renew-mix-list">
+          <!-- Rellenado dinamicamente -->
         </div>
       </section>
 

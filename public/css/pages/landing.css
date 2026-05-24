@@ -976,3 +976,263 @@
   .responsible-ai__pillars { grid-template-columns: 1fr; }
   .rai-pillar:nth-child(3) { grid-column: auto; }
 }
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE LANDING — Tablet ≤ 1024px
+   (supplements the existing @media blocks above)
+══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  /* Hero */
+  .hero {
+    padding: 4rem 1.5rem 3rem;
+    min-height: auto;
+  }
+  .hero__headline { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+
+  /* Stats bar: 2-column already handled above, add row-gap */
+  .stats-bar__inner { row-gap: 2rem; }
+  .stats-bar__item  { padding: 0 0.75rem; }
+
+  /* How it works — 1 col already handled; padding tweak */
+  .how { padding: 4.5rem 1.5rem; }
+  .how__steps { gap: 2rem; }
+
+  /* Agents — 2 cols already handled; reset nth rules */
+  .agents__grid { gap: 1rem; }
+
+  /* Final CTA */
+  .final-cta { padding: 5rem 1.5rem; }
+  .final-cta__title { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+
+  /* Responsible AI */
+  .responsible-ai { padding: 4.5rem 1.5rem; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE LANDING — Mobile ≤ 768px
+══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* ── Hero ── */
+  .hero {
+    padding: 3rem 1.25rem 2.5rem;
+    min-height: auto;
+  }
+  .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    text-align: center;
+  }
+  .hero__eyebrow  { justify-content: center; }
+  .hero__headline { font-size: clamp(2rem, 7vw, 2.6rem); }
+  .hero__sub      { max-width: 100%; font-size: 0.95rem; }
+  .hero__actions  { justify-content: center; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .hero__btn      { width: 100%; max-width: 340px; justify-content: center; min-height: 48px; }
+  .hero__trust    { justify-content: center; }
+  .hero__visual   { display: none; }   /* hide app preview card on small phones */
+
+  /* ── Stats bar ── */
+  .stats-bar { padding: 2.5rem 1.25rem; }
+  .stats-bar__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 0.5rem;
+  }
+  .stats-bar__divider { display: none; }
+  .stats-bar__num     { font-size: 2rem; }
+  .stats-bar__lbl     { font-size: 0.72rem; }
+
+  /* ── How it works ── */
+  .how { padding: 3.5rem 1.25rem; }
+  .how__header { margin-bottom: 2.5rem; }
+  .how__steps  { grid-template-columns: 1fr; gap: 2rem; }
+  .how__connector { display: none; }
+  .how__step-num  { font-size: 1.8rem; }
+
+  /* ── Agent cards ── */
+  .agents { padding: 3.5rem 1.25rem; }
+  .agents__grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .agent-card:nth-child(4) { grid-column: auto; }
+  .agent-card:nth-child(5) { grid-column: auto; }
+
+  /* ── Final CTA ── */
+  .final-cta { padding: 4rem 1.25rem; }
+  .final-cta__title { font-size: clamp(1.7rem, 6vw, 2.4rem); margin-bottom: 2rem; }
+  .final-cta__btn {
+    width: 100%;
+    max-width: 340px;
+    justify-content: center;
+    padding: 1rem 1.5rem;
+    min-height: 52px;
+  }
+
+  /* ── Responsible AI ── */
+  .responsible-ai { padding: 3.5rem 1.25rem; }
+  .responsible-ai__header { margin-bottom: 2rem; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE LANDING — Small mobile ≤ 480px
+══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .hero { padding: 2.5rem 1rem 2rem; }
+  .hero__headline { font-size: 1.9rem; }
+  .hero__badge    { font-size: 9px; padding: 0.25rem 0.55rem; }
+
+  .stats-bar { padding: 2rem 1rem; }
+  .stats-bar__inner { grid-template-columns: 1fr 1fr; gap: 1.25rem 0; }
+  .stats-bar__num   { font-size: 1.75rem; }
+
+  .how   { padding: 3rem 1rem; }
+  .agents { padding: 3rem 1rem; }
+  .final-cta { padding: 3rem 1rem; }
+  .responsible-ai { padding: 3rem 1rem; }
+
+  .rai-pillar { padding: 1.5rem; }
+
+  .agent-card { padding: 1.25rem; }
+
+  .final-cta__btn { font-size: 0.95rem; }
+}
+
+/* ══════════════════════════════════════════════
+   VISION — Polígonos autosostenibles
+══════════════════════════════════════════════ */
+.vision {
+  padding: 6rem 2rem;
+  background: var(--surface);
+}
+
+.vision__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.vision__header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.vision__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.vision__sub {
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.vision__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.vision-card {
+  background: var(--bg-warm, #faf9f7);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+}
+
+.vision-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-float);
+}
+
+.vision-card--active {
+  border-color: var(--leaf);
+  background: var(--leaf-light);
+}
+
+.vision-card__icon {
+  width: 44px;
+  height: 44px;
+  background: var(--leaf-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vision-card--active .vision-card__icon {
+  background: var(--leaf);
+}
+
+.vision-card__icon svg {
+  width: 22px;
+  height: 22px;
+  color: var(--leaf);
+}
+
+.vision-card--active .vision-card__icon svg {
+  color: white;
+}
+
+.vision-card__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.vision-card__desc {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.vision-card__tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  background: var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  align-self: flex-start;
+}
+
+.vision-card__tag--active {
+  color: var(--leaf);
+  background: rgba(7, 128, 128, 0.12);
+}
+
+/* roof panel wind variant */
+.roof-viz__panel--wind {
+  background: rgba(100, 180, 255, 0.35);
+}
+
+@media (max-width: 1024px) {
+  .vision__cards { grid-template-columns: 1fr; gap: 1rem; }
+  .vision { padding: 4.5rem 1.5rem; }
+}
+
+@media (max-width: 768px) {
+  .vision { padding: 3.5rem 1.25rem; }
+}
+
+@media (max-width: 480px) {
+  .vision { padding: 3rem 1rem; }
+  .vision-card { padding: 1.5rem; }
+}

@@ -26,23 +26,14 @@
   gap: 0.55rem;
 }
 
-.navbar__logo::before {
-  content: '';
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  background: var(--leaf);
-  border-radius: 2px;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-  transition: transform 0.35s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
-}
-
-.navbar__logo:hover::before {
-  transform: rotate(135deg);
-}
-
 .navbar__logo span { color: var(--leaf); }
+
+.navbar__logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
 
 /* Nav links */
 .navbar__links {
@@ -150,4 +141,140 @@
   color: var(--ink-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
+}
+
+/* ══════════════════════════════════════════════
+   HAMBURGER — hidden by default, shown on mobile
+══════════════════════════════════════════════ */
+.navbar__hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 8px;
+  line-height: 0;
+  transition: background 0.15s ease;
+  /* ensure 44px touch target */
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.navbar__hamburger:hover { background: var(--leaf-light); }
+
+/* Close icon hidden by default */
+.navbar__hamburger-icon--close { display: none; }
+
+/* When drawer is open: swap icons */
+.nav--open .navbar__hamburger-icon--open  { display: none; }
+.nav--open .navbar__hamburger-icon--close { display: block; }
+
+/* Auth row shown inside the drawer on mobile */
+.navbar__drawer-auth { display: none; }
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE NAV — ≤ 768px
+══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 1.25rem;
+    position: relative;   /* drawer is positioned relative to navbar */
+  }
+
+  /* Show hamburger, hide desktop auth */
+  .navbar__hamburger {
+    display: flex;
+    order: 3;
+  }
+  .navbar__auth { display: none; }
+
+  /* Nav links become a full-width drawer that drops below the bar */
+  .navbar__links {
+    display: none;          /* hidden until .nav--open */
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: rgba(255, 255, 254, 0.97);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 8px 24px rgba(35, 35, 35, 0.10);
+    z-index: 999;
+    padding: 0.5rem 0 1rem;
+    animation: drawer-in 0.22s var(--ease-expo) both;
+  }
+
+  @keyframes drawer-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Show the drawer when .nav--open is on the <nav> */
+  .nav--open .navbar__links {
+    display: flex;
+  }
+
+  .navbar__links li {
+    width: 100%;
+  }
+
+  .navbar__links a {
+    display: block;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    /* 44px touch target */
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .navbar__links a.active::after { display: none; }
+  .navbar__links a.active {
+    background: var(--leaf-light);
+    border-left: 3px solid var(--leaf);
+    padding-left: calc(1.5rem - 3px);
+  }
+
+  /* Auth inside the drawer */
+  .navbar__drawer-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 0.25rem;
+    border-top: 1px solid var(--line-strong);
+    margin-top: 0.25rem;
+  }
+
+  .navbar__drawer-auth .navbar__auth-btn {
+    font-size: 0.9rem;
+    padding: 0.65rem 1rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    justify-content: center;
+  }
+  .navbar__drawer-auth .navbar__auth-btn--register {
+    background: var(--leaf);
+    color: #fff;
+    font-size: 0.9rem;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE NAV — ≤ 480px
+══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .navbar { padding: 0 1rem; }
+  .navbar__logo { font-size: 1rem; }
+  .footer { font-size: 0.7rem; padding: 0.75rem 1rem; }
 }

@@ -558,18 +558,18 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Visor 3D funcional con edificio por defecto, fallback procedural de footprint, emojis → SVG, touch targets UX corregidos. Deadline demo 29 mayo.
+Rediseño profundo de Simbiosis → "Red del Polígono" completado: visualización SVG de red energética, ring de autosuficiencia colectiva, diseño de arquitectura de comunidad energética RD 7/2026. Rombo del logo eliminado (favicon/navbar). Push a origin/main completado. Deadline demo 29 mayo.
 
 ### Contexto
-Sesión 2026-05-24 (Óscar, continuación 2): viewer 3D — edificio placeholder con paneles visibles al cargar, autoRotate en idle, parada suave al recibir footprint real, fallback geométrico cuando la API no devuelve footprint_coords. Emojis eliminados de estudio.html, estudio.js → SVG inline Feather-style. Touch targets mode-btn elevados a ≥44px, focus-visible añadido. Auto-switch a modo paneles al completar agente financiero (2.8s → revert). Sección HRIA añadida en landing.html.
+Sesión 2026-05-24 (Óscar, continuación 4 — cierre): finalizado el pivot narrativo completo. Rediseño de la página /simbiosis con visualización de red SVG entre empresas, ring de autosuficiencia, sección de arquitectura de comunidad energética. Rombo decorativo del navbar eliminado. 56 tests unitarios pasando. Push a origin/main.
 
 ### Último paso tomado
-Commit pendiente: scene3d.js + estudio.js + estudio.html + estudio.css (3D viewer + UX fixes).
+Rediseño completo de Simbiosis → "Red del Polígono": symbiosis_service.py (autosuficiencia_pct, network_design), symbiosis.html (layout red + SVG + comunidad), symbiosis.js (renderNetwork SVG, renderAutosufRing, renderNetworkDesign), symbiosis.css (autosuf-ring, network-viz, network-design). Fix navbar rombo. Git push a origin/main.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
 2. Evaluación HRIA en hria.eu (deadline 29 mayo)
-3. Release GitHub v0.3.0 (`gh auth login` → `gh release create`)
+3. Release GitHub v0.3.0: `gh auth login` → `gh release create`
 
 ### Bloqueantes
 - Release GitHub v0.3.0: tag v0.3.0 ya en GitHub, falta `gh auth login` para crear el release
@@ -608,6 +608,12 @@ Commit pendiente: scene3d.js + estudio.js + estudio.html + estudio.css (3D viewe
 | 2026-05-24 | Glass panel con rgba(0,0,0,0.48)+blur(40px) sin saturate/brightness | Tinte blanco, tinte morado, gris claro | El gris neutro semitransparente de la atribución Mapbox es la referencia visual más coherente con el mapa |
 | 2026-05-24 | loadBuildingsInView y loadDashboardKPIs diferidos al evento idle | Lanzar en load | El mapa renderiza primero sin competir con Overpass por ancho de banda; mejora percepción de velocidad |
 | 2026-05-24 | Campus UNIZAR (41.6488, -0.8913, zoom 16.2) como vista inicial | Polígono Teruel Norte (demo) | Demo del hackathon graba en Teruel Norte; mapa arranca en Zaragoza para ser más representativo y familiar |
+| 2026-05-24 | Pivot narrativo: de "consultor solar individual" a "plataforma polígonos autosostenibles" | Mantener foco solar individual | Usuario quiere que la app sirva para redes energéticas en todos los polígonos de España; narrativa anterior demasiado estrecha para el pitch |
+| 2026-05-24 | Logo imagen PNG en navbar y favicon PNG en lugar de texto tipográfico | Texto tipográfico, SVG inline | El usuario tiene identidad de marca ya diseñada; logo PNG sin fondo integrado directamente |
+| 2026-05-24 | Sección Vision 3 fases en landing (empresa → polígono → España/mundo) | Solo hero + agentes | Explicita el roadmap y eleva el pitch: de herramienta táctica a plataforma de impacto sistémico |
+| 2026-05-24 | Visualización SVG inline para red energética en /simbiosis | Canvas, Three.js, Leaflet | SVG es declarativo, responsive, no requiere librerías extra; suficiente para nodos < 20 sin animación continua |
+| 2026-05-24 | Ring SVG para autosuficiencia colectiva en lugar de barra o numeral | Barra horizontal, numeral grande | El anillo circular es más visual para porcentajes; stroke-dashoffset animado vía CSS da feedback inmediato |
+| 2026-05-24 | Eliminar rombo ::before del navbar al usar logo imagen | Mantener rombo + logo | El rombo decorativo choca visualmente con el logo imagen real; sin texto tipográfico ya no tiene sentido |
 
 ---
 
@@ -720,6 +726,14 @@ Commit pendiente: scene3d.js + estudio.js + estudio.html + estudio.css (3D viewe
 - [x] 2026-05-24 — 56 tests unitarios creados y pasando: regulatory_service, financial_service, symbiosis (Haversine), anonymizer_service (AI Act PII), rate_limiter
 - [x] 2026-05-24 — pytest.ini configurado, requirements.txt ya incluía pytest>=7.4.0
 
+### Completado esta sesión (Óscar, 2026-05-24 cierre)
+- [x] 2026-05-24 — Rediseño /simbiosis → "Red del Polígono": layout completo con visualización SVG de red, ring autosuficiencia, arquitectura comunidad
+- [x] 2026-05-24 — symbiosis_service.py: añadido autosuficiencia_pct, total_consumption_kwh, network_design
+- [x] 2026-05-24 — symbiosis.js: renderNetwork SVG, renderAutosufRing, renderNetworkDesign, neighbor cards mejorados
+- [x] 2026-05-24 — symbiosis.css: autosuf-ring, network-viz, network-design, neighbor-card--registered
+- [x] 2026-05-24 — Eliminado rombo ::before del navbar (logo imagen ya no necesita decoración)
+- [x] 2026-05-24 — 56 tests unitarios pasando. BD exportada. Push a origin/main.
+
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -805,3 +819,5 @@ Commit pendiente: scene3d.js + estudio.js + estudio.html + estudio.css (3D viewe
 | 2026-05-24 | Óscar/AI | Rate limiting global (LLM/building-summary/registro/empresa), security headers, fix 4 bugs críticos (click mapa, registro AJAX, company_name override, 1-empresa/usuario), rebase sobre 4 commits Lucía. BD exportada 17KB. |
 | 2026-05-24 | Lucía/AI | Entorno Lucía configurado (config/.env, PyMySQL instalado, db_init.py ejecutado). Panel mapa rediseñado con cristal Apple gris neutro rgba(0,0,0,0.48)+blur(40px). Fix bug Jinja2 &#34; en window.__SYMBIOSIS. Campus UNIZAR como vista por defecto. Carga diferida Overpass/KPIs al idle. Push a origin/main. |
 | 2026-05-24 | Óscar/AI | Fix 6 bugs transversales (loadDashboardKPIs, loadRegisteredCompanies, currentAnalysisId scope, entities_count Integer, modo degradado MySQL, parsing euros). README reescrito para hackathon (v0.3.0). 56 tests unitarios creados y 100% passing: regulatory, financial, symbiosis Haversine, anonymizer PII, rate_limiter. pytest.ini configurado. |
+| 2026-05-24 | Óscar/AI | Pivot narrativo landing → polígonos autosostenibles: hero, stats, sección Vision 3 fases, 6 agentes (añadido Renovables). Logos marca (favicon-logo.png, navbar-logo.png). Navbar Simbiosis → Red Polígono. pvgis_service, esios_service, renewables_service, renewables_controller, GET /api/renewables. BD exportada 38 KB. |
+| 2026-05-24 | Óscar/AI | Rediseño profundo /simbiosis → "Red del Polígono": visualización SVG de red energética entre empresas, ring de autosuficiencia colectiva, sección arquitectura comunidad energética RD 7/2026, KPIs mejorados. Eliminado rombo decorativo del navbar. Push a origin/main. |

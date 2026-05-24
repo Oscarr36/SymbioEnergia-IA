@@ -1,5 +1,5 @@
 {% extends 'layout.html' %}
-{% block title %}Agente Simbiosis · SymbioEnergia IA{% endblock %}
+{% block title %}Red Polígono · SymbioEnergia IA{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/symbiosis.css') }}">
@@ -8,9 +8,9 @@
 <div class="agent-page">
 
   <header class="agent-header" data-aos="fade-up">
-    <span class="agent-header__badge" data-aos="fade-right" data-aos-delay="60">Agente Simbiosis</span>
-    <h1 class="agent-header__title" data-aos="fade-up" data-aos-delay="120">Comunidades Energéticas</h1>
-    <p class="agent-header__subtitle" data-aos="fade-up" data-aos-delay="200">Detección de empresas vecinas en radio de 5 km para autoconsumo compartido según RD-ley 7/2026. Incluye evaluación de impacto social HRIA obligatoria.</p>
+    <span class="agent-header__badge" data-aos="fade-right" data-aos-delay="60">Red Polígono · Simbiosis</span>
+    <h1 class="agent-header__title" data-aos="fade-up" data-aos-delay="120">Red Energética del Polígono</h1>
+    <p class="agent-header__subtitle" data-aos="fade-up" data-aos-delay="200">Detecta empresas vecinas en radio de 5 km, calcula el potencial de autosuficiencia colectiva y diseña la arquitectura de comunidad energética conforme al RD-ley 7/2026. Incluye evaluación HRIA obligatoria.</p>
     <span class="agent-header__coords" id="coords-display"></span>
   </header>
 
@@ -23,14 +23,15 @@
 
   <section id="results" class="agent-section hidden">
 
+    <!-- ── KPI GRID ─────────────────────────────────────────────────────── -->
     <div class="agent-grid">
       <div class="agent-card">
-        <h2 class="agent-card__title">Resumen de Comunidad</h2>
+        <h2 class="agent-card__title">Red del Polígono</h2>
         <div class="kpi-row">
           <div class="kpi-item kpi-item--purple">
-            <span class="kpi-item__label">Vecinos compatibles</span>
+            <span class="kpi-item__label">Empresas en red</span>
             <span class="kpi-item__value" id="neighbor-count">--</span>
-            <span class="kpi-item__unit">empresas</span>
+            <span class="kpi-item__unit">vecinos compatibles</span>
           </div>
           <div class="kpi-item kpi-item--success">
             <span class="kpi-item__label">Potencial compartido</span>
@@ -46,6 +47,70 @@
       </div>
 
       <div class="agent-card">
+        <h2 class="agent-card__title">Autosuficiencia Colectiva</h2>
+        <div class="autosuf-display">
+          <div class="autosuf-ring" id="autosuf-ring">
+            <svg viewBox="0 0 120 120" class="autosuf-ring__svg">
+              <circle cx="60" cy="60" r="50" class="autosuf-ring__bg"/>
+              <circle cx="60" cy="60" r="50" class="autosuf-ring__fill" id="autosuf-ring-fill" style="stroke-dashoffset: 314.16;"/>
+            </svg>
+            <span class="autosuf-ring__label" id="autosuf-pct">0%</span>
+          </div>
+          <div class="autosuf-details">
+            <div class="autosuf-details__row">
+              <span class="autosuf-details__label">Consumo total red</span>
+              <span class="autosuf-details__value" id="total-consumption">--</span>
+            </div>
+            <div class="autosuf-details__row">
+              <span class="autosuf-details__label">Generación renovable</span>
+              <span class="autosuf-details__value" id="shared-kwh-detail">--</span>
+            </div>
+            <div class="autosuf-details__row">
+              <span class="autosuf-details__label">Nivel autosuficiencia</span>
+              <span class="autosuf-details__value autosuf-details__value--pct" id="autosuf-pct-detail">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VISUALIZACIÓN DE RED ────────────────────────────────────────── -->
+    <div class="agent-grid agent-grid--full">
+      <div class="agent-card agent-card--network">
+        <h2 class="agent-card__title">Mapa de la Red Energética</h2>
+        <div class="network-viz" id="network-viz">
+          <svg class="network-viz__svg" id="network-svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="var(--leaf-mid, #078080)"/>
+              </marker>
+            </defs>
+          </svg>
+          <div class="network-viz__legend">
+            <span class="network-viz__legend-item">
+              <span class="network-viz__legend-dot network-viz__legend-dot--origin"></span> Tu empresa
+            </span>
+            <span class="network-viz__legend-item">
+              <span class="network-viz__legend-dot"></span> Vecino
+            </span>
+            <span class="network-viz__legend-item">
+              <span class="network-viz__legend-line"></span> Flujo energía
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DISEÑO DE COMUNIDAD ─────────────────────────────────────────── -->
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h2 class="agent-card__title">Arquitectura de la Comunidad</h2>
+        <div id="network-design" class="network-design">
+          <div class="network-design__loading">Cargando...</div>
+        </div>
+      </div>
+
+      <div class="agent-card">
         <h2 class="agent-card__title">Evaluación HRIA</h2>
         <div class="hria-score-display">
           <span class="hria-score-display__value" id="hria-score">--</span>
@@ -57,6 +122,7 @@
       </div>
     </div>
 
+    <!-- ── EMPRESAS VECINAS ────────────────────────────────────────────── -->
     <div class="agent-grid agent-grid--full">
       <div class="agent-card">
         <h2 class="agent-card__title">Empresas Vecinas Detectadas</h2>
@@ -64,6 +130,7 @@
       </div>
     </div>
 
+    <!-- ── HRIA RISKS ──────────────────────────────────────────────────── -->
     <div class="agent-grid agent-grid--full">
       <div class="agent-card">
         <h2 class="agent-card__title">Análisis de Riesgos HRIA</h2>

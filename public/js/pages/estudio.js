@@ -203,13 +203,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const kwhParam = kwh ? `&kwh=${Math.round(kwh)}` : '';
 
-      // Peticiones en paralelo a los 5 Agentes de IA — se renderizan al completarse
-      const [geo, climate, symbiosis, regulatory, financial] = await Promise.all([
+      // Peticiones en paralelo a los 6 Agentes de IA — se renderizan al completarse
+      const [geo, climate, symbiosis, regulatory, financial, renewables] = await Promise.all([
         fetchJson(`/api/geo?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/climate?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/symbiosis?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/regulatory?lat=${lat}&lon=${lon}`),
-        fetchJson(`/api/financial?lat=${lat}&lon=${lon}${kwhParam}`)
+        fetchJson(`/api/financial?lat=${lat}&lon=${lon}${kwhParam}`),
+        fetchJson(`/api/renewables?lat=${lat}&lon=${lon}`)
       ]);
 
       // 3b. Guardar análisis en BD (silencioso — no bloquea el render)
@@ -520,12 +521,122 @@ document.addEventListener('DOMContentLoaded', () => {
         _setAgentStatus('financiero', 'error');
       }
 
+      // 9. Renderizar Agente 6: Renovables
+      if (renewables && renewables.status !== 'error') {
+        _renderRenewables(renewables);
+        _setAgentStatus('renovables', 'done');
+      } else {
+        _setAgentStatus('renovables', 'error');
+      }
+
       // ── Banner hero de resultados clave ──────────────────────────────────
       _renderHeroBanner(geo, climate, financial);
 
     } catch (e) {
       console.error('Error orquestando resultados de agentes:', e);
       document.getElementById('building-name').textContent = 'Error de conexión';
+    }
+  }
+
+  // ── Clasificacion → clase CSS de badge ──────────────────────────────────
+  function _classToModifier(cls) {
+    const map = {
+      'Excelente': 'excellent',
+      'Muy Bueno': 'very-good',
+      'Bueno': 'good',
+      'Moderado': 'moderate',
+      'Alto': 'high',
+      'Moderado-Alto': 'moderate',
+      'Bajo-Moderado': 'low',
+      'Bajo': 'low',
+    };
+    return map[cls] || 'moderate';
+  }
+
+  // ── Renderizador del agente Renovables ──────────────────────────────────
+  function _renderRenewables(data) {
+    const solar = data.solar || {};
+    const wind = data.wind || {};
+    const biomass = data.biomass || {};
+    const miniHydro = data.mini_hydro || {};
+    const grid = data.grid || {};
+    const mix = data.recommended_mix || [];
+
+    // --- Solar ---
+    const solarAnnual = solar.annual_kwh_per_kwp;
+    const solarIrrad = solar.irradiation_kwh_m2;
+    document.getElementById('renew-solar-class').textContent = solar.classification || '--';
+    document.getElementById('renew-solar-class').className =
+      `renew-card__badge renew-badge--solar renew-badge--${_classToModifier(solar.classification)}`;
+    document.getElementById('renew-solar-annual').textContent =
+      solarAnnual != null ? `${numFormatter.format(Math.round(solarAnnual))} kWh/kWp` : '--';
+    document.getElementById('renew-solar-irrad').textContent =
+      solarIrrad != null ? `${numFormatter.format(Math.round(solarIrrad))} kWh/m²` : '--';
+    document.getElementById('renew-solar-angle').textContent =
+      solar.optimal_angle_deg != null ? `${solar.optimal_angle_deg}°` : '--';
+    document.getElementById('renew-solar-elev').textContent =
+      solar.elevation_m != null ? `${numFormatter.format(Math.round(solar.elevation_m))} m` : '--';
+    const solarLink = document.getElementById('renew-solar-source-link');
+    if (solarLink && solar.data_source) {
+      solarLink.textContent = solar.data_source;
+    }
+
+    // --- Eolica ---
+    document.getElementById('renew-wind-class').textContent = wind.classification || '--';
+    document.getElementById('renew-wind-class').className =
+      `renew-card__badge renew-badge--wind renew-badge--${_classToModifier(wind.classification)}`;
+    document.getElementById('renew-wind-speed').textContent =
+      wind.mean_speed_m_s != null ? `${wind.mean_speed_m_s} m/s` : '--';
+    document.getElementById('renew-wind-yield').textContent =
+      wind.annual_kwh_per_kw != null ? `${numFormatter.format(wind.annual_kwh_per_kw)} kWh/kW` : '--';
+    document.getElementById('renew-wind-desc').textContent = wind.description || '--';
+
+    // --- Biomasa ---
+    document.getElementById('renew-biomass-class').textContent = biomass.classification || '--';
+    document.getElementById('renew-biomass-class').className =
+      `renew-card__badge renew-badge--biomass renew-badge--${_classToModifier(biomass.classification)}`;
+    document.getElementById('renew-biomass-potential').textContent = biomass.potential || '--';
+
+    // --- Mini-hidro ---
+    const hydroViable = miniHydro.viable;
+    const hydroClass = hydroViable ? 'Posible' : 'No viable';
+    document.getElementById('renew-hydro-class').textContent = hydroClass;
+    document.getElementById('renew-hydro-class').className =
+      `renew-card__badge renew-badge--${hydroViable ? 'hydro-ok' : 'hydro-no'}`;
+    document.getElementById('renew-hydro-notes').textContent = miniHydro.notes || '--';
+
+    // --- Red electrica ---
+    document.getElementById('renew-grid-co2').textContent =
+      grid.co2_intensity_g_kwh != null ? `${grid.co2_intensity_g_kwh} gCO₂/kWh` : '--';
+    document.getElementById('renew-grid-price').textContent =
+      grid.electricity_price_eur_mwh != null ? `${grid.electricity_price_eur_mwh} EUR/MWh` : '--';
+    document.getElementById('renew-grid-pct').textContent =
+      grid.renewable_pct != null ? `${grid.renewable_pct}%` : '--';
+    const gridSourceEl = document.getElementById('renew-grid-source');
+    if (gridSourceEl && grid.data_source) gridSourceEl.textContent = grid.data_source;
+
+    // --- Mix recomendado ---
+    const mixList = document.getElementById('renew-mix-list');
+    mixList.innerHTML = '';
+    if (mix.length > 0) {
+      mix.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'renew-mix-card glassmorphic';
+        const lcoe = item.estimated_lcoe_eur_kwh != null
+          ? `LCOE est.: <b>${item.estimated_lcoe_eur_kwh.toFixed(3)} EUR/kWh</b>`
+          : '';
+        card.innerHTML = `
+          <div class="renew-mix-card__header">
+            <span class="renew-mix-card__priority">#${item.priority}</span>
+            <span class="renew-mix-card__tech">${item.technology}</span>
+          </div>
+          <p class="renew-mix-card__rationale">${item.rationale}</p>
+          ${lcoe ? `<div class="renew-mix-card__lcoe">${lcoe}</div>` : ''}
+        `;
+        mixList.appendChild(card);
+      });
+    } else {
+      mixList.innerHTML = '<p class="empty-message">No hay datos suficientes para recomendar un mix.</p>';
     }
   }
 

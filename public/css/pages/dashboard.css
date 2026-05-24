@@ -537,3 +537,113 @@
 .floating-panel::-webkit-scrollbar { width: 3px; }
 .floating-panel::-webkit-scrollbar-track { background: transparent; }
 .floating-panel::-webkit-scrollbar-thumb { background: rgba(35,35,35,0.12); border-radius: 2px; }
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE DASHBOARD — Tablet ≤ 1024px
+══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .floating-panel {
+    width: 280px;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE DASHBOARD — Mobile ≤ 768px
+══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Dashboard is full-viewport; allow scrolling so panel is reachable */
+  .dashboard {
+    height: auto;
+    min-height: calc(100vh - 60px);
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  /* Map fills 55vw of the screen height, capped */
+  .dashboard__map {
+    height: 55vw;
+    min-height: 260px;
+    max-height: 360px;
+    flex-shrink: 0;
+  }
+
+  /* Floating panel becomes a bottom sheet */
+  .floating-panel {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    max-height: none;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-top: 1px solid var(--line-strong);
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 1.25rem 1.25rem 1.5rem;
+    box-shadow: 0 -4px 20px rgba(35, 35, 35, 0.08);
+  }
+
+  /* Reposition pseudo-elements for horizontal-top strip layout */
+  .floating-panel::after {
+    left: 1.8rem;
+    right: 1.8rem;
+    top: 0;
+    bottom: auto;
+    height: 2.5px;
+    width: auto;
+    background: linear-gradient(
+      to right,
+      var(--leaf, #078080),
+      rgba(7,128,128,0.35),
+      transparent
+    );
+    border-radius: 0 0 2px 2px;
+  }
+
+  .floating-panel__title { font-size: 1.1rem; }
+  .floating-panel__subtitle { font-size: 0.75rem; }
+
+  /* Search bar */
+  .search-m3__bar {
+    height: 42px;
+  }
+  .search-m3__input { font-size: 0.9rem; }
+
+  /* Map controls: make buttons easier to tap */
+  .map-controls__btn {
+    min-height: 40px;
+    padding: 0.4rem 1rem;
+  }
+
+  /* Mapbox controls: pull back from edge */
+  .mapboxgl-ctrl-bottom-right { bottom: 1rem; right: 0.75rem; }
+  .mapboxgl-ctrl-bottom-left  { bottom: 1rem; left: 0.75rem; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE DASHBOARD — Small mobile ≤ 480px
+══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .dashboard__map {
+    height: 50vw;
+    min-height: 220px;
+    max-height: 300px;
+  }
+
+  .floating-panel {
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  .floating-panel__title { font-size: 1rem; }
+
+  .search-m3__bar { height: 40px; }
+
+  /* Building popup: constrain width on tiny screens */
+  .building-popup {
+    min-width: 220px;
+    max-width: calc(100vw - 2rem);
+    padding: 0.9rem 1rem 0.85rem;
+  }
+}
