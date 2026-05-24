@@ -558,13 +558,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Rediseño profundo de Simbiosis → "Red del Polígono" completado: visualización SVG de red energética, ring de autosuficiencia colectiva, diseño de arquitectura de comunidad energética RD 7/2026. Rombo del logo eliminado (favicon/navbar). Push a origin/main completado. Deadline demo 29 mayo.
+Funcionalidad de recuperación de contraseña completada: formulario de solicitud, email SMTP con enlace 24h, restablecimiento con rate limiting. Footer con enlace "Código abierto" al repositorio GitHub. Deadline demo 29 mayo.
 
 ### Contexto
-Sesión 2026-05-24 (Óscar, continuación 4 — cierre): finalizado el pivot narrativo completo. Rediseño de la página /simbiosis con visualización de red SVG entre empresas, ring de autosuficiencia, sección de arquitectura de comunidad energética. Rombo decorativo del navbar eliminado. 56 tests unitarios pasando. Push a origin/main.
+Sesión 2026-05-24 (Óscar, continuación 5 — cierre): implementado flujo completo de recuperación de contraseña con tres capas de rate limiting (IP, email, global). Columnas reset_token/reset_token_expires añadidas a MySQL vía ALTER TABLE. Footer actualizado con enlace al repositorio GitHub. Push a origin/main.
 
 ### Último paso tomado
-Rediseño completo de Simbiosis → "Red del Polígono": symbiosis_service.py (autosuficiencia_pct, network_design), symbiosis.html (layout red + SVG + comunidad), symbiosis.js (renderNetwork SVG, renderAutosufRing, renderNetworkDesign), symbiosis.css (autosuf-ring, network-viz, network-design). Fix navbar rombo. Git push a origin/main.
+Password reset: modelo (reset_token, reset_token_expires), email_service (send_password_reset_email), auth_controller (recuperar_contraseña, reset_contraseña, procesar_reset con rate limiting 2/IP/h + 1/email/15min + 10 global/h), web_routes, template recuperar_contraseña.html, link "He perdido mi contraseña" en login. Footer "Código abierto" → GitHub. ALTER TABLE MySQL. BD exportada. Push.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
@@ -614,6 +614,9 @@ Rediseño completo de Simbiosis → "Red del Polígono": symbiosis_service.py (a
 | 2026-05-24 | Visualización SVG inline para red energética en /simbiosis | Canvas, Three.js, Leaflet | SVG es declarativo, responsive, no requiere librerías extra; suficiente para nodos < 20 sin animación continua |
 | 2026-05-24 | Ring SVG para autosuficiencia colectiva en lugar de barra o numeral | Barra horizontal, numeral grande | El anillo circular es más visual para porcentajes; stroke-dashoffset animado vía CSS da feedback inmediato |
 | 2026-05-24 | Eliminar rombo ::before del navbar al usar logo imagen | Mantener rombo + logo | El rombo decorativo choca visualmente con el logo imagen real; sin texto tipográfico ya no tiene sentido |
+| 2026-05-24 | Rate limiting 3 capas para recuperación de contraseña (IP + email + global) | Solo IP, solo email | Protege el SMTP de spam: límite por IP evita abuso, por email evita acoso a una cuenta, global evita sobrecarga del servidor de correo |
+| 2026-05-24 | Reutilizar columnas verification_token para reset | Columnas dedicadas reset_token/reset_token_expires | Separar responsabilidades: el token de verificación no debe compartirse con reset por claridad y seguridad |
+| 2026-05-24 | Footer enlace "Código abierto" al repositorio GitHub | Sin enlace, enlace a opencode.ai | El proyecto es open source (Apache 2.0); el enlace al repo permite a cualquier usuario acceder al código y contribuir |
 
 ---
 
@@ -732,6 +735,10 @@ Rediseño completo de Simbiosis → "Red del Polígono": symbiosis_service.py (a
 - [x] 2026-05-24 — symbiosis.js: renderNetwork SVG, renderAutosufRing, renderNetworkDesign, neighbor cards mejorados
 - [x] 2026-05-24 — symbiosis.css: autosuf-ring, network-viz, network-design, neighbor-card--registered
 - [x] 2026-05-24 — Eliminado rombo ::before del navbar (logo imagen ya no necesita decoración)
+- [x] 2026-05-24 — Recuperación de contraseña: modelo + email SMTP + controlador + template + link en login
+- [x] 2026-05-24 — Rate limiting recuperación: 2/IP/hora, 1/email/15min, 10 global/hora, 5/reset/hora
+- [x] 2026-05-24 — ALTER TABLE MySQL: columnas reset_token, reset_token_expires
+- [x] 2026-05-24 — Footer: enlace "Código abierto" al repositorio GitHub
 - [x] 2026-05-24 — 56 tests unitarios pasando. BD exportada. Push a origin/main.
 
 ### Backlog
@@ -821,3 +828,5 @@ Rediseño completo de Simbiosis → "Red del Polígono": symbiosis_service.py (a
 | 2026-05-24 | Óscar/AI | Fix 6 bugs transversales (loadDashboardKPIs, loadRegisteredCompanies, currentAnalysisId scope, entities_count Integer, modo degradado MySQL, parsing euros). README reescrito para hackathon (v0.3.0). 56 tests unitarios creados y 100% passing: regulatory, financial, symbiosis Haversine, anonymizer PII, rate_limiter. pytest.ini configurado. |
 | 2026-05-24 | Óscar/AI | Pivot narrativo landing → polígonos autosostenibles: hero, stats, sección Vision 3 fases, 6 agentes (añadido Renovables). Logos marca (favicon-logo.png, navbar-logo.png). Navbar Simbiosis → Red Polígono. pvgis_service, esios_service, renewables_service, renewables_controller, GET /api/renewables. BD exportada 38 KB. |
 | 2026-05-24 | Óscar/AI | Rediseño profundo /simbiosis → "Red del Polígono": visualización SVG de red energética entre empresas, ring de autosuficiencia colectiva, sección arquitectura comunidad energética RD 7/2026, KPIs mejorados. Eliminado rombo decorativo del navbar. Push a origin/main. |
+| 2026-05-24 | Óscar/AI | Recuperación de contraseña: modelo (reset_token, reset_token_expires), email SMTP con template HTML, controlador con rate limiting 3 capas (2/IP/h, 1/email/15min, 10 global/h), template multi-estado, link en login. ALTER TABLE MySQL. Push. |
+| 2026-05-24 | Óscar/AI | Footer: añadido enlace "Código abierto" al repositorio GitHub. |
