@@ -1,7 +1,8 @@
 """
 climate_service.py — SymbioEnergia IA
-Obtiene datos climáticos reales usando la API gratuita de Open-Meteo Archive (ERA5).
-No requiere clave de API. Cubre cualquier coordenada global.
+Fuente primaria de radiación: PVGIS (JRC · Comisión Europea).
+Fuente meteo (temp/viento/precipitación): Open-Meteo Archive (ERA5).
+Ninguna de las dos requiere clave de API.
 """
 import logging
 from typing import Dict, List, Tuple
@@ -251,9 +252,10 @@ def get_climate(lat: float, lon: float) -> dict:
     """
     Obtiene el análisis climático y solar para las coordenadas indicadas.
 
-    Usa la API gratuita de Open-Meteo Archive (ERA5) con datos históricos
-    reales de 2022-2024. Si la API no está disponible, usa un fallback
-    basado en datos reales de estaciones de referencia de Aragón.
+    Estrategia de fuentes:
+    - Radiación solar: PVGIS (JRC · Comisión Europea) — precisión institucional.
+    - Temperatura, viento, precipitación: Open-Meteo Archive (ERA5).
+    - Fallback: datos de referencia de estaciones AEMET de Aragón.
 
     Args:
         lat: Latitud en grados decimales (−90 a 90).
@@ -269,6 +271,11 @@ def get_climate(lat: float, lon: float) -> dict:
             wind_speed_m_s            – velocidad media del viento (m/s)
             confidence_level          – descripción del nivel de confianza
             data_source               – fuente de los datos
+            pvgis_irradiation_kwh_m2  – irradiación horizontal anual (kWh/m²)
+            pvgis_source              – base de datos de radiación PVGIS
+            optimal_angle_deg         – ángulo óptimo de inclinación (°)
+            elevation_m               – elevación del lugar (m)
+            solar_classification      – clasificación cualitativa del recurso solar
 
     Raises:
         ValueError: Si las coordenadas están fuera del rango válido.
@@ -276,26 +283,60 @@ def get_climate(lat: float, lon: float) -> dict:
     if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
         raise ValueError(f"Coordenadas fuera de rango: lat={lat}, lon={lon}")
 
-    # Clave de caché redondeada a 4 decimales (~11 m de precisión — nivel edificio)
     cache_key: Tuple[float, float] = (round(lat, 4), round(lon, 4))
     if cache_key in _CACHE:
         logger.debug("get_climate: caché hit para %s", cache_key)
         return _CACHE[cache_key]
 
+    # ── 1. Radiación solar: PVGIS (fuente canónica institucional) ────────────
+    from src.services.pvgis_service import get_pvgis_data
+    pvgis = get_pvgis_data(lat, lon)
+
+    # ── 2. Datos meteo: Open-Meteo / fallback Aragón ─────────────────────────
     try:
-        result = _fetch_open_meteo(lat, lon)
+        meteo = _fetch_open_meteo(lat, lon)
         logger.info(
-            "get_climate: datos reales obtenidos de Open-Meteo para (%.4f, %.4f) — "
-            "solar anual=%.1f kWh/kWp",
-            lat, lon, result["solar_annual_kwh_per_kwp"],
+            "get_climate: meteo obtenidos de Open-Meteo para (%.4f, %.4f)", lat, lon
         )
     except Exception as exc:
         logger.warning(
-            "get_climate: fallo al consultar Open-Meteo para (%.4f, %.4f): %s. "
-            "Usando fallback con datos de referencia de Aragón.",
+            "get_climate: fallo Open-Meteo para (%.4f, %.4f): %s — usando fallback Aragón",
             lat, lon, exc,
         )
-        result = _fallback_aragon(lat, lon)
+        meteo = _fallback_aragon(lat, lon)
+
+    # ── 3. Combinar: PVGIS para solar, meteo para el resto ───────────────────
+    if pvgis["status"] == "ok" and pvgis["pvgis_annual_kwh_per_kwp"]:
+        solar_annual = pvgis["pvgis_annual_kwh_per_kwp"]
+        solar_monthly = pvgis["pvgis_monthly_kwh"]
+        data_source = "PVGIS · JRC Comisión Europea + Open-Meteo ERA5"
+        confidence = "máxima (PVGIS · Joint Research Centre · Comisión Europea)"
+        logger.info(
+            "get_climate: radiación PVGIS para (%.4f, %.4f) — anual=%.1f kWh/kWp, fuente=%s",
+            lat, lon, solar_annual, pvgis["pvgis_source"],
+        )
+    else:
+        solar_annual = meteo["solar_annual_kwh_per_kwp"]
+        solar_monthly = meteo["solar_monthly_kwh_per_kwp"]
+        data_source = meteo["data_source"]
+        confidence = meteo["confidence_level"]
+        logger.warning("get_climate: PVGIS no disponible, usando solar de Open-Meteo/fallback")
+
+    result = {
+        "solar_annual_kwh_per_kwp": solar_annual,
+        "solar_monthly_kwh_per_kwp": solar_monthly,
+        "avg_temp_c": meteo["avg_temp_c"],
+        "annual_hours_sun": meteo["annual_hours_sun"],
+        "precipitation_days": meteo["precipitation_days"],
+        "wind_speed_m_s": meteo["wind_speed_m_s"],
+        "confidence_level": confidence,
+        "data_source": data_source,
+        "pvgis_irradiation_kwh_m2": pvgis.get("pvgis_irradiation_kwh_m2"),
+        "pvgis_source": pvgis.get("pvgis_source"),
+        "optimal_angle_deg": pvgis.get("optimal_angle_deg"),
+        "elevation_m": pvgis.get("elevation_m"),
+        "solar_classification": pvgis.get("classification"),
+    }
 
     _CACHE[cache_key] = result
     return result

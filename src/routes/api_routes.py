@@ -30,7 +30,8 @@ def climate():
 def symbiosis():
     lat = request.args.get('lat', type=float)
     lon = request.args.get('lon', type=float)
-    return jsonify(symbiosis_controller.find_symbiosis(lat, lon))
+    kwp = request.args.get('kwp', type=float)
+    return jsonify(symbiosis_controller.find_symbiosis(lat, lon, kwp=kwp))
 
 @api_bp.route('/regulatory')
 def regulatory():

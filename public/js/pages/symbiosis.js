@@ -6,6 +6,7 @@ const LON_DEFAULT = -1.102;
 const urlParams = new URLSearchParams(location.search);
 const lat = parseFloat(urlParams.get('lat') || LAT_DEFAULT);
 const lon = parseFloat(urlParams.get('lon') || LON_DEFAULT);
+const kwp = parseFloat(urlParams.get('kwp') || 0) || null;
 
 document.getElementById('coords-display').textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 
@@ -167,6 +168,73 @@ function renderHria(hria) {
   `).join('');
 }
 
+// ── Monthly Balance ──────────────────────────────────────────────────────
+
+function openContract() {
+  const company = encodeURIComponent(document.title || 'Tu empresa');
+  const kwpParam = kwp ? `&kwp=${kwp}` : '';
+  window.open(`/contrato-ce?lat=${lat}&lon=${lon}${kwpParam}&company=${company}`, '_blank');
+}
+
+function renderMonthlyBalance(balance) {
+  const wrap = document.getElementById('balance-table-wrap');
+  const summaryEl = document.getElementById('balance-summary');
+  if (!balance || !balance.rows || balance.rows.length === 0) {
+    wrap.innerHTML = '<p class="balance-empty">Balance mensual no disponible — se necesitan datos PVGIS.</p>';
+    return;
+  }
+
+  const annualNet = balance.annual_net_kwh;
+  const annualEur = balance.annual_monetary_eur;
+  const sign = annualNet >= 0 ? '+' : '';
+
+  summaryEl.innerHTML = `
+    <div class="balance-kpi balance-kpi--${annualNet >= 0 ? 'surplus' : 'deficit'}">
+      <span class="balance-kpi__value">${sign}${fmtKwh(annualNet)} kWh</span>
+      <span class="balance-kpi__label">Balance anual neto</span>
+    </div>
+    <div class="balance-kpi balance-kpi--${annualEur >= 0 ? 'surplus' : 'deficit'}">
+      <span class="balance-kpi__value">${sign}${fmtEur(annualEur)} €</span>
+      <span class="balance-kpi__label">Valor monetario anual</span>
+    </div>
+    <div class="balance-kpi">
+      <span class="balance-kpi__value">${balance.price_eur_per_kwh} €/kWh</span>
+      <span class="balance-kpi__label">Precio de referencia</span>
+    </div>
+  `;
+
+  const rows = balance.rows.map(r => `
+    <tr class="${r.surplus ? 'balance-row--surplus' : 'balance-row--deficit'}">
+      <td class="balance-cell--month">${r.month}</td>
+      <td class="balance-cell--num">${fmtKwh(r.production_kwh)}</td>
+      <td class="balance-cell--num">${fmtKwh(r.consumption_kwh)}</td>
+      <td class="balance-cell--num balance-cell--net">${r.net_kwh >= 0 ? '+' : ''}${fmtKwh(r.net_kwh)}</td>
+      <td class="balance-cell--num balance-cell--eur">${r.monetary_eur >= 0 ? '+' : ''}${r.monetary_eur.toFixed(0)} €</td>
+      <td class="balance-cell--tag">${r.surplus ? '<span class="balance-tag balance-tag--surplus">Excedente</span>' : '<span class="balance-tag balance-tag--deficit">Compra</span>'}</td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = `
+    <table class="balance-table">
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Producción<br><small>kWh</small></th>
+          <th>Consumo red<br><small>kWh</small></th>
+          <th>Neto<br><small>kWh</small></th>
+          <th>Valor<br><small>€</small></th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="balance-note">
+      Producción estimada con ${balance.kwp_origin} kWp · Radiación: PVGIS EU-JRC ·
+      Precio: ${balance.price_eur_per_kwh} €/kWh (ref. OMIE media anual)
+    </p>
+  `;
+}
+
 // ── Footer ───────────────────────────────────────────────────────────────
 
 function renderFooter(data) {
@@ -190,6 +258,7 @@ function renderResults(data) {
   renderAutosufRing(pct);
   renderNetwork(neighbors, data.origin_lat, data.origin_lon);
   renderNetworkDesign(data.network_design);
+  renderMonthlyBalance(data.monthly_balance);
   renderNeighbors(neighbors);
   if (data.hria_assessment) renderHria(data.hria_assessment);
 
@@ -204,8 +273,9 @@ function showError(msg) {
 }
 
 async function loadAnalysis() {
+  const kwpParam = kwp ? `&kwp=${kwp}` : '';
   try {
-    const res = await fetch(`/api/symbiosis?lat=${lat}&lon=${lon}`);
+    const res = await fetch(`/api/symbiosis?lat=${lat}&lon=${lon}${kwpParam}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     renderResults(await res.json());
   } catch (err) {

@@ -1,10 +1,16 @@
 import math
 import requests
 import logging
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
 RADIO_KM = 5.0  # RD-ley 7/2026
+_PRICE_EUR_KWH = 0.15  # Precio medio mercado eléctrico español (€/kWh)
+_MONTHS_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+
+# Factores estacionales de consumo industrial (suma ≈ 12)
+_SEASONAL_FACTORS = [1.10, 1.00, 0.90, 0.90, 0.95, 1.10, 1.20, 0.90, 1.00, 1.00, 1.05, 1.15]
 
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -56,7 +62,58 @@ def _get_registered_neighbors(lat: float, lon: float) -> list:
         return []
 
 
-def find_compatible_companies(lat: float, lon: float) -> dict:
+def _calculate_monthly_balance(
+    neighbors: list,
+    pvgis_monthly_kwh: list,
+    kwp: float,
+) -> dict:
+    """
+    Calcula el balance mensual de energía entre la empresa origen y sus vecinos.
+    'Bizum energético': quién debe cuánto cada mes.
+
+    Args:
+        neighbors: Lista de vecinos con annual_kwh.
+        pvgis_monthly_kwh: 12 valores kWh/kWp/mes de PVGIS.
+        kwp: Potencia instalada estimada de la empresa origen (kWp).
+
+    Returns:
+        Dict con filas mensuales, totales y precio aplicado.
+    """
+    if not pvgis_monthly_kwh or len(pvgis_monthly_kwh) != 12:
+        return {}
+
+    total_annual_kwh = sum(n.get("annual_kwh", 0) for n in neighbors)
+    factor_sum = sum(_SEASONAL_FACTORS)
+
+    rows = []
+    annual_net = 0.0
+
+    for m in range(12):
+        production = round(pvgis_monthly_kwh[m] * kwp, 0)
+        seasonal = _SEASONAL_FACTORS[m] / factor_sum * 12
+        consumption = round(total_annual_kwh / 12 * seasonal, 0) if total_annual_kwh else 0.0
+        net = round(production - consumption, 0)
+        monetary = round(net * _PRICE_EUR_KWH, 2)
+        annual_net += net
+        rows.append({
+            "month": _MONTHS_ES[m],
+            "production_kwh": int(production),
+            "consumption_kwh": int(consumption),
+            "net_kwh": int(net),
+            "monetary_eur": monetary,
+            "surplus": net >= 0,
+        })
+
+    return {
+        "rows": rows,
+        "annual_net_kwh": round(annual_net, 0),
+        "annual_monetary_eur": round(annual_net * _PRICE_EUR_KWH, 2),
+        "price_eur_per_kwh": _PRICE_EUR_KWH,
+        "kwp_origin": kwp,
+    }
+
+
+def find_compatible_companies(lat: float, lon: float, kwp: Optional[float] = None) -> dict:
     """
     Busca empresas vecinas en un radio de 5 km para formar una Comunidad Energética (RD-ley 7/2026).
     Evalúa perfiles de consumo complementarios y realiza un análisis ético HRIA obligatorio.
@@ -276,12 +333,22 @@ def find_compatible_companies(lat: float, lon: float) -> dict:
         "subscription_model": "Distribución dinámica de excedentes según coeficientes de reparto",
     }
 
+    # ── 8. Balance mensual ("Bizum energético") ──────────────────────────────
+    estimated_kwp = kwp if kwp and kwp > 0 else 100.0
+    monthly_balance: dict = {}
+    try:
+        from src.services.pvgis_service import get_pvgis_data
+        pvgis = get_pvgis_data(lat, lon)
+        if pvgis["status"] == "ok":
+            monthly_balance = _calculate_monthly_balance(
+                valid_neighbors, pvgis["pvgis_monthly_kwh"], estimated_kwp
+            )
+    except Exception as e:
+        logger.warning("symbiosis_service: no se pudo calcular balance mensual: %s", e)
+
     # Determinar fuente combinada
     if registered_neighbors:
-        if "OpenStreetMap" in source:
-            combined_source = f"BD SymbioEnergia ({len(registered_neighbors)} registradas) + {source}"
-        else:
-            combined_source = f"BD SymbioEnergia ({len(registered_neighbors)} registradas) + {source}"
+        combined_source = f"BD SymbioEnergia ({len(registered_neighbors)} registradas) + {source}"
     else:
         combined_source = source
 
@@ -293,6 +360,7 @@ def find_compatible_companies(lat: float, lon: float) -> dict:
         "autosuficiencia_pct": autosuficiencia_pct,
         "network_design": network_design,
         "hria_assessment": hria_analysis,
+        "monthly_balance": monthly_balance,
         "data_source": combined_source,
         "confidence_level": "alta" if (registered_neighbors or "OpenStreetMap" in source) else "media",
     }

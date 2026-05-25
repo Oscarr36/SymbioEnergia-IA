@@ -121,3 +121,41 @@ def reset_contraseña(token):
 @web_bp.route('/restablecer-contraseña', methods=['POST'])
 def procesar_reset():
     return auth_controller.procesar_reset()
+
+
+# ── Contrato Comunidad Energética ──────────────────────────────────────────
+
+@web_bp.route('/contrato-ce')
+def contrato_ce():
+    """
+    Genera el borrador de estatutos de Comunidad Energética (RD-ley 7/2026).
+    Parámetros: lat, lon, kwp (opcional), company (nombre empresa solicitante, opcional)
+    """
+    lat = request.args.get('lat', type=float, default=40.364)
+    lon = request.args.get('lon', type=float, default=-1.102)
+    kwp = request.args.get('kwp', type=float)
+    company_name = request.args.get('company', 'Empresa Solicitante')
+
+    from src.controllers import symbiosis_controller
+    from datetime import date
+
+    symbiosis_data = symbiosis_controller.find_symbiosis(lat, lon, kwp=kwp)
+    neighbors = symbiosis_data.get('matching_neighbors', [])
+
+    total_kwh = sum(n.get('annual_kwh', 0) for n in neighbors)
+    for n in neighbors:
+        n['coeficiente'] = (
+            round(n.get('annual_kwh', 0) / total_kwh * 100, 1) if total_kwh > 0 else 0
+        )
+
+    return render_template(
+        'pages/contrato_ce.html',
+        lat=lat,
+        lon=lon,
+        kwp=kwp or 100,
+        company_name=company_name,
+        neighbors=neighbors,
+        network_design=symbiosis_data.get('network_design', {}),
+        today=date.today().strftime('%d de %B de %Y'),
+        today_iso=date.today().isoformat(),
+    )

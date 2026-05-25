@@ -558,22 +558,23 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Diseño actual conservado — prueba de rediseño completo rechazada y revertida.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). PVGIS integrado, contrato CE implementado, balance mensual "Bizum energético" operativo.
 
 ### Contexto
-Sesión 2026-05-24 (Lucía, cierre): sesión corta de exploración de rediseño visual. Se intentó un rediseño completo de la landing inspirado en imagen de referencia (dark navy + lime green), se rechazó y se revirtió por completo. El directorio quedó limpio sin cambios permanentes. El git pull del inicio de sesión trajo los commits de Óscar de anoche (password reset, footer, rate limiting).
+Sesión 2026-05-25 (Óscar): implementación de los 3 pilares estratégicos recomendados por Lucía (asesora): (1) PVGIS EU-JRC como fuente primaria de radiación, (2) contrato CE tipo RD-ley 7/2026 listo para imprimir, (3) balance mensual ("Bizum energético") en /simbiosis.
 
 ### Último paso tomado
-Prueba de rediseño visual completo (variables.css + landing.css + landing.js) rechazada por la usuaria. Todos los cambios revertidos con `git restore`. Directorio de trabajo limpio — ningún cambio permanente esta sesión.
+Implementación completa de los 3 pilares: climate_service.py integra PVGIS, symbiosis_service.py calcula balance mensual, contrato_ce.html es plantilla standalone imprimible en /contrato-ce. Todos los endpoints testados y funcionando.
 
 ### Próximo paso inmediato
-1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
-2. Evaluación HRIA en hria.eu (deadline 29 mayo)
-3. Release GitHub v0.3.0: `gh auth login` → `gh release create`
+1. Git commit y push de los cambios de esta sesión
+2. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
+3. Evaluación HRIA en hria.eu (deadline 29 mayo)
+4. Release GitHub v0.3.0: `gh auth login` → `gh release create`
 
 ### Bloqueantes
 - Release GitHub v0.3.0: tag v0.3.0 ya en GitHub, falta `gh auth login` para crear el release
-- Rediseño visual: pendiente de consenso entre Lucía y Óscar sobre dirección estética antes de implementar
+- MySQL: necesita XAMPP activo para la demo (BD en modo degradado sin XAMPP)
 
 ---
 
@@ -618,6 +619,9 @@ Prueba de rediseño visual completo (variables.css + landing.css + landing.js) r
 | 2026-05-24 | Rate limiting 3 capas para recuperación de contraseña (IP + email + global) | Solo IP, solo email | Protege el SMTP de spam: límite por IP evita abuso, por email evita acoso a una cuenta, global evita sobrecarga del servidor de correo |
 | 2026-05-24 | Reutilizar columnas verification_token para reset | Columnas dedicadas reset_token/reset_token_expires | Separar responsabilidades: el token de verificación no debe compartirse con reset por claridad y seguridad |
 | 2026-05-24 | Footer enlace "Código abierto" al repositorio GitHub | Sin enlace, enlace a opencode.ai | El proyecto es open source (Apache 2.0); el enlace al repo permite a cualquier usuario acceder al código y contribuir |
+| 2026-05-25 | PVGIS (JRC EU) como fuente primaria de radiación solar en climate_service | Open-Meteo como fuente única | Argumento K.O. para el jurado: "precisión institucional del Centro Común de Investigación de la Comisión Europea"; Open-Meteo se mantiene para temperatura/viento/precipitación |
+| 2026-05-25 | Balance mensual ("Bizum energético") en symbiosis_service | Sin liquidación mensual | Lucía (asesora hackathon) identificó el mecanismo de liquidación mensual como diferenciador clave para el contrato CE; cálculo PVGIS×kWp - consumo_vecinos×factor_estacional |
+| 2026-05-25 | Contrato CE en plantilla standalone `/contrato-ce` (Jinja2 no extend layout) | Modal JS, API JSON, PDF server-side | Contrato imprimible como GET HTML es la solución más simple y portable; el jurado puede hacer Ctrl+P directamente en la demo; ruta `GET /contrato-ce?lat&lon&kwp&company` |
 
 ---
 
@@ -742,6 +746,14 @@ Prueba de rediseño visual completo (variables.css + landing.css + landing.js) r
 - [x] 2026-05-24 — Footer: enlace "Código abierto" al repositorio GitHub
 - [x] 2026-05-24 — 56 tests unitarios pasando. BD exportada. Push a origin/main.
 
+### Completado esta sesión (Óscar/Lucía, 2026-05-25)
+- [x] 2026-05-25 — PVGIS JRC EU como fuente primaria de radiación solar (climate_service.py) — argumento K.O. jurado: "precisión institucional 100%"
+- [x] 2026-05-25 — Balance mensual "Bizum energético" en symbiosis_service: producción PVGIS×kWp vs consumo vecinos con factores estacionales; 12 filas mensuales con kWh neto y valor €
+- [x] 2026-05-25 — Contrato Comunidad Energética tipo RD-ley 7/2026: plantilla standalone imprimible en /contrato-ce; 9 capítulos (denominación, objeto, instalaciones, partes+coeficientes, liquidación mensual, gobernanza, subvenciones, duración, firmas)
+- [x] 2026-05-25 — Botón "Generar Contrato CE" en /simbiosis → abre /contrato-ce en nueva pestaña
+- [x] 2026-05-25 — Parámetro kwp en GET /api/symbiosis para cálculo preciso del balance mensual
+- [x] 2026-05-25 — Nuevos campos en respuesta /api/climate: pvgis_irradiation_kwh_m2, pvgis_source, optimal_angle_deg, elevation_m, solar_classification
+
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -832,3 +844,4 @@ Prueba de rediseño visual completo (variables.css + landing.css + landing.js) r
 | 2026-05-24 | Óscar/AI | Recuperación de contraseña: modelo (reset_token, reset_token_expires), email SMTP con template HTML, controlador con rate limiting 3 capas (2/IP/h, 1/email/15min, 10 global/h), template multi-estado, link en login. ALTER TABLE MySQL. Push. |
 | 2026-05-24 | Óscar/AI | Footer: añadido enlace "Código abierto" al repositorio GitHub. |
 | 2026-05-24 | Lucía/AI | Sesión corta: prueba de rediseño visual completo (dark navy + lime green) intentada y revertida a petición de la usuaria. Sin cambios permanentes. BD exportada 43 KB. |
+| 2026-05-25 | Óscar/AI | PVGIS JRC EU como fuente primaria radiación solar en climate_service (Open-Meteo para meteo). Balance mensual "Bizum energético" en symbiosis_service (PVGIS×kWp - consumo vecinos). Contrato CE tipo RD-ley 7/2026 imprimible en /contrato-ce. Botón "Generar Contrato CE" en /simbiosis. Parámetro ?kwp en /api/symbiosis. |
