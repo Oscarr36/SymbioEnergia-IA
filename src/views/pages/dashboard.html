@@ -121,7 +121,7 @@
 <script>
   window.__SYMBIOSIS = {
     loggedIn: {{ 'true' if session.user_id else 'false' }},
-    userId: {{ session.user_id | tojson }},
+    userId: {{ session.get('user_id') | tojson }},
     userCompany: {{ session.get('user_company') | tojson }},
     mapboxToken: '{{ mapbox_token }}'
   };

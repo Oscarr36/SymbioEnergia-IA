@@ -419,6 +419,18 @@
   color: var(--ink-soft);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.badge-kwp-chip {
+  background: rgba(7, 128, 128, 0.12);
+  color: var(--leaf);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .update-kwh-chip {
@@ -2209,6 +2221,51 @@
   letter-spacing: 0.04em;
 }
 
+/* ── Leaflet mini-map (geo tab) ── */
+.geo-location-map {
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-warm);
+  min-height: 100px;
+}
+
+/* ── Territorio / municipio strip ── */
+.geo-territory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.geo-territory__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.geo-territory__label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.geo-territory__value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .geo-territory { grid-template-columns: 1fr 1fr; }
+}
+
 /* ── IA Gestora de Trámites ── */
 .ia-tramites {
   margin-top: 16px;
@@ -2376,3 +2433,88 @@
   }
   .analysis-hero__kpi { padding: 0 0.75rem; }
 }
+
+/* ── No-building screen ── */
+.no-building-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 80px);
+  padding: 2rem 1rem;
+  background: var(--bg-warm);
+}
+.no-building-card {
+  max-width: 480px;
+  width: 100%;
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius-lg, 16px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.no-building-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--leaf-light, rgba(7,128,128,0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--leaf);
+  margin-bottom: 0.25rem;
+}
+.no-building-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.no-building-desc {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin: 0;
+}
+.no-building-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.no-building-btn {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.no-building-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.no-building-btn--primary {
+  background: var(--leaf);
+  color: #fff;
+}
+.no-building-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--line-strong, #c8c0b0);
+  color: var(--ink-soft);
+}
+.no-building-demo {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.no-building-demo-link {
+  color: var(--leaf);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+

@@ -92,13 +92,12 @@
   width: 100%;
 }
 
-.network-viz__svg {
+.network-map {
   width: 100%;
-  height: auto;
-  min-height: 300px;
-  background: var(--bg-warm);
+  height: 380px;
   border-radius: var(--radius-sm);
-  display: block;
+  overflow: hidden;
+  z-index: 0;
 }
 
 .network-viz__link {
@@ -169,6 +168,10 @@
   background: var(--coral, #f45d48);
   border: 2px solid white;
   box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+.network-viz__legend-dot--low {
+  background: var(--coral, #f45d48);
 }
 
 .network-viz__legend-line {
@@ -594,4 +597,77 @@
   font-size: 0.8rem;
   color: var(--ink-soft);
   line-height: 1.4;
+}
+
+/* ── Balance header actions ────────────────────────────────────────────── */
+
+.balance-header__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.btn-contract {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-contract--secondary {
+  background: transparent;
+  color: var(--leaf);
+  border: 1.5px solid var(--leaf);
+}
+
+.btn-contract--secondary:hover {
+  background: var(--leaf-light);
+  transform: translateY(-1px);
+}
+
+/* ── Callout legal CE ──────────────────────────────────────────────────── */
+
+.ce-callout {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(7,128,128,0.06) 0%, rgba(7,128,128,0.02) 100%);
+  border: 1px solid var(--leaf-mid);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.ce-callout__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+.ce-callout__icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.ce-callout__item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ce-callout__item strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ce-callout__item span {
+  font-size: 0.73rem;
+  color: var(--ink-soft);
+  line-height: 1.3;
 }

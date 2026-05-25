@@ -218,6 +218,7 @@ export class SymbioScene {
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
+    this.buildingMesh = body;
 
     const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.4, d + 0.5), this.roofMaterial);
     roof.position.y = h + 0.2;

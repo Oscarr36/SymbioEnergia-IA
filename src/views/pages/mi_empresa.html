@@ -6,6 +6,17 @@
 {% block content %}
 <div class="empresa-page">
 
+  {# Resolve coords/kwp from active company (if any), falling back to user profile #}
+  {% if active_company_id and companies %}
+    {% set _candidates = companies | selectattr('id', 'equalto', active_company_id) | list %}
+    {% set _active = _candidates[0] if _candidates else None %}
+  {% else %}
+    {% set _active = None %}
+  {% endif %}
+  {% set _lat  = _active.lat  if _active else user.lat %}
+  {% set _lon  = _active.lon  if _active else user.lon %}
+  {% set _kwp  = _active.solar_capacity_kwp if _active else user.solar_capacity_kwp %}
+
   {% if bienvenida %}
   <div class="empresa-alert empresa-alert--success">
     Email verificado. Bienvenido/a a SymbioEnergia IA.
@@ -23,8 +34,8 @@
       </div>
     </div>
     <div class="empresa-header__actions">
-      {% if user.lat and user.lon %}
-      <a href="/estudio?lat={{ user.lat }}&lon={{ user.lon }}" class="empresa-btn empresa-btn--primary">
+      {% if _lat and _lon %}
+      <a href="/estudio?lat={{ _lat }}&lon={{ _lon }}{% if _kwp %}&kwp={{ _kwp }}{% endif %}" class="empresa-btn empresa-btn--primary">
         Ver análisis completo →
       </a>
       {% else %}
@@ -112,13 +123,13 @@
   <div class="empresa-section glassmorphic">
     <h2 class="empresa-section__title">Acciones disponibles</h2>
     <div class="empresa-actions">
-      {% if user.lat and user.lon %}
-      <a href="/estudio?lat={{ user.lat }}&lon={{ user.lon }}" class="empresa-action-card">
+      {% if _lat and _lon %}
+      <a href="/estudio?lat={{ _lat }}&lon={{ _lon }}{% if _kwp %}&kwp={{ _kwp }}{% endif %}" class="empresa-action-card">
         <span class="empresa-action-card__icon">🏗</span>
         <span class="empresa-action-card__label">Análisis Completo</span>
         <span class="empresa-action-card__desc">Geo, clima, financiero y normativa</span>
       </a>
-      <a href="/simbiosis" class="empresa-action-card">
+      <a href="/simbiosis?lat={{ _lat }}&lon={{ _lon }}{% if _kwp %}&kwp={{ _kwp }}{% endif %}" class="empresa-action-card">
         <span class="empresa-action-card__icon">🔗</span>
         <span class="empresa-action-card__label">Red de Simbiosis</span>
         <span class="empresa-action-card__desc">Empresas vecinas compatibles</span>
@@ -162,7 +173,7 @@
           {% else %}
           <button class="empresa-btn empresa-btn--small empresa-btn--outline select-building-btn" data-id="{{ c.id }}">Seleccionar</button>
           {% endif %}
-          <a href="/estudio?lat={{ c.lat }}&lon={{ c.lon }}" class="empresa-btn empresa-btn--small empresa-btn--ghost">Ver</a>
+          <a href="/estudio?lat={{ c.lat }}&lon={{ c.lon }}{% if c.solar_capacity_kwp %}&kwp={{ c.solar_capacity_kwp }}{% endif %}" class="empresa-btn empresa-btn--small empresa-btn--ghost">Ver</a>
         </div>
       </div>
       {% endfor %}
@@ -265,7 +276,8 @@ window.addEventListener('message', (e) => {
     const lugar = [a.building_name, a.municipio, a.provincia].filter(Boolean).join(' · ') || `${a.lat?.toFixed(4)}, ${a.lon?.toFixed(4)}`;
     document.getElementById('selected-building-name').textContent = lugar;
     document.getElementById('selected-building-coords').textContent = `${a.lat?.toFixed(5)}, ${a.lon?.toFixed(5)}`;
-    document.getElementById('selected-building-link').href = `/estudio?lat=${a.lat}&lon=${a.lon}`;
+    const _kwpSuffix = a.solar_capacity_kwp ? `&kwp=${a.solar_capacity_kwp}` : '';
+    document.getElementById('selected-building-link').href = `/estudio?lat=${a.lat}&lon=${a.lon}${_kwpSuffix}`;
     banner.classList.remove('hidden');
   }
 
@@ -294,7 +306,7 @@ window.addEventListener('message', (e) => {
         <td>${fmtNum(a.solar_capacity_kwp)} kWp</td>
         <td>${fmtEur(a.annual_savings_net_eur)}/año</td>
         <td>${fmtNum(a.payback_with_subsidy)} años</td>
-        <td><a href="/estudio?lat=${a.lat}&lon=${a.lon}" class="historial-link" onclick="event.stopPropagation()">Ver →</a></td>
+        <td><a href="/estudio?lat=${a.lat}&lon=${a.lon}${a.solar_capacity_kwp ? '&kwp=' + a.solar_capacity_kwp : ''}" class="historial-link" onclick="event.stopPropagation()">Ver →</a></td>
       `;
       tr.addEventListener('click', () => selectAnalysis(a, tr));
       tbody.appendChild(tr);

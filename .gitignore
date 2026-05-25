@@ -17,3 +17,4 @@ data/lidar/
 *.las
 .claude/
 backup/
+.codegraph/

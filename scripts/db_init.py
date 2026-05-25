@@ -112,6 +112,10 @@ def run_migrations():
             "ALTER TABLE `company` ADD COLUMN `user_id` INT",
             "ALTER TABLE `company` ADD KEY `idx_company_user` (`user_id`)",
             "ALTER TABLE `company` ADD CONSTRAINT `fk_company_user` FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON DELETE SET NULL",
+            # confidence_level columns ampliados a 200 (PVGIS strings superan VARCHAR(30))
+            "ALTER TABLE `climate_result` MODIFY COLUMN `confidence_level` VARCHAR(200)",
+            "ALTER TABLE `symbiosis_result` MODIFY COLUMN `confidence_level` VARCHAR(200)",
+            "ALTER TABLE `geo_result` MODIFY COLUMN `confidence_level` VARCHAR(200)",
         ]
         for sql in migrations:
             try:

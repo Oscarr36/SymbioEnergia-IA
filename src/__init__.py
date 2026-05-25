@@ -14,6 +14,19 @@ def create_app() -> Flask:
     app.register_blueprint(web_bp)
     app.register_blueprint(api_bp, url_prefix='/api')
 
+    from sqlalchemy.exc import OperationalError
+
+    @app.errorhandler(OperationalError)
+    def _db_unavailable(e):
+        from flask import request as _req, jsonify, render_template
+        import logging
+        logging.getLogger(__name__).error("MySQL no disponible: %s", e)
+        if _req.path.startswith('/api/'):
+            return jsonify({'status': 'error', 'message': 'Base de datos no disponible. Inicia XAMPP/MySQL.'}), 503
+        return render_template('pages/login.html',
+                               error='Base de datos no disponible. Inicia XAMPP/MySQL primero.',
+                               mode='login'), 503
+
     @app.after_request
     def _security_headers(response):
         response.headers['X-Frame-Options'] = 'SAMEORIGIN'
@@ -22,6 +35,31 @@ def create_app() -> Flask:
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response.headers['Permissions-Policy'] = 'geolocation=(self), microphone=()'
         return response
+
+    @app.context_processor
+    def inject_active_building():
+        """Inyecta coords del edificio activo en todos los templates."""
+        from flask import session as _sess
+        user_id = _sess.get('user_id')
+        empty = {'active_lat': None, 'active_lon': None, 'active_kwp': None, 'active_building_name': None}
+        if not user_id:
+            return empty
+        active_id = _sess.get('active_company_id')
+        if not active_id:
+            return empty
+        try:
+            from src.models.company_model import Company
+            company = db.session.get(Company, active_id)
+            if company and company.user_id == user_id and company.lat and company.lon:
+                return {
+                    'active_lat': company.lat,
+                    'active_lon': company.lon,
+                    'active_kwp': company.solar_capacity_kwp,
+                    'active_building_name': company.building_name or company.name,
+                }
+        except Exception:
+            pass
+        return empty
 
     with app.app_context():
         from src.models import (  # noqa: F401 — registra todas las tablas

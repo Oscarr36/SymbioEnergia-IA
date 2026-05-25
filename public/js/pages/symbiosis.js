@@ -26,60 +26,72 @@ function fmtEur(val) {
       : String(Math.round(val));
 }
 
-// ── SVG Network Visualization ───────────────────────────────────────────
+// ── Interactive Network Map (Leaflet) ───────────────────────────────────
+
+let _networkMap = null;
 
 function renderNetwork(neighbors, originLat, originLon) {
-  const svg = document.getElementById('network-svg');
-  if (!svg) return;
+  const mapDiv = document.getElementById('network-map');
+  if (!mapDiv) return;
 
-  const allNodes = [(originLat || lat), (originLon || lon), ...neighbors.flatMap(n => [n.lat, n.lon])];
-  const minLat = Math.min(...allNodes.filter((_, i) => i % 2 === 0));
-  const maxLat = Math.max(...allNodes.filter((_, i) => i % 2 === 0));
-  const minLon = Math.min(...allNodes.filter((_, i) => i % 2 === 1));
-  const maxLon = Math.max(...allNodes.filter((_, i) => i % 2 === 1));
+  const oLat = originLat || lat;
+  const oLon = originLon || lon;
 
-  const pad = 0.005;
-  const latRange = (maxLat - minLat) || 0.01;
-  const lonRange = (maxLon - minLon) || 0.01;
-  const cLat = (minLat + maxLat) / 2;
-  const cLon = (minLon + maxLon) / 2;
-  const scale = Math.max(latRange, lonRange) / 2 + pad;
+  if (_networkMap) { _networkMap.remove(); _networkMap = null; }
 
-  function toX(lonVal) { return 300 + (lonVal - cLon) / scale * 280; }
-  function toY(latVal) { return 200 - (latVal - cLat) / scale * 260; }
+  const map = L.map('network-map', { zoomControl: true, attributionControl: false }).setView([oLat, oLon], 14);
+  _networkMap = map;
 
-  const ox = toX(originLon || lon);
-  const oy = toY(originLat || lat);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  L.control.attribution({ prefix: false }).addTo(map);
 
-  let html = '';
+  // ── Origin marker ────────────────────────────────────────────────────────
+  const originIcon = L.divIcon({
+    html: `<div style="background:#078080;border-radius:50%;width:28px;height:28px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:900;box-shadow:0 2px 10px rgba(7,128,128,0.5);cursor:default">★</div>`,
+    className: '', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -16]
+  });
+  L.marker([oLat, oLon], { icon: originIcon })
+    .addTo(map)
+    .bindPopup(`<div style="text-align:center"><strong>Tu empresa</strong><br><small>${oLat.toFixed(5)}, ${oLon.toFixed(5)}</small></div>`);
 
-  // Arrows from origin to each neighbor
+  // ── Neighbor markers + connection lines ──────────────────────────────────
   neighbors.forEach(n => {
-    const nx = toX(n.lon);
-    const ny = toY(n.lat);
-    const opacity = Math.max(0.2, (n.complementarity || 50) / 100);
-    html += `<line x1="${ox}" y1="${oy}" x2="${nx}" y2="${ny}"
-      class="network-viz__link" style="opacity:${opacity}" marker-end="url(#arrowhead)"/>`;
+    const pct = n.complementarity || 50;
+    const color = pct >= 75 ? '#078080' : pct >= 55 ? '#f4a261' : '#f45d48';
+    const r = 8 + Math.round(pct / 12);
+
+    L.polyline([[oLat, oLon], [n.lat, n.lon]], {
+      color, weight: 1.5 + pct / 50,
+      opacity: 0.25 + pct / 130,
+      dashArray: '6, 5'
+    }).addTo(map);
+
+    const neighborIcon = L.divIcon({
+      html: `<div style="background:${color};border-radius:50%;width:${r*2}px;height:${r*2}px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:10px">${pct}%</div>`,
+      className: '', iconSize: [r*2, r*2], iconAnchor: [r, r], popupAnchor: [0, -r-4]
+    });
+
+    L.marker([n.lat, n.lon], { icon: neighborIcon })
+      .addTo(map)
+      .bindPopup(`
+        <div style="min-width:170px;line-height:1.5">
+          <strong>${n.name}</strong><br>
+          <span style="color:#555;font-size:.82em">${n.sector}</span><br>
+          <span style="color:${color};font-weight:700">${pct}% compatibilidad</span><br>
+          <span style="font-size:.82em">${n.distance_km ?? '?'} km · ${fmtKwh(n.annual_kwh)} kWh/año</span><br>
+          <span style="font-size:.78em;color:#777">${n.notes}</span>
+        </div>
+      `);
   });
 
-  // Neighbor nodes
-  neighbors.forEach(n => {
-    const nx = toX(n.lon);
-    const ny = toY(n.lat);
-    html += `<g class="network-viz__node">
-      <circle cx="${nx}" cy="${ny}" r="${8 + (n.complementarity || 50) / 25}" class="network-viz__node-circle"/>
-      <text x="${nx}" y="${ny + 22}" text-anchor="middle" class="network-viz__node-label">${n.name.length > 15 ? n.name.slice(0, 14) + '…' : n.name}</text>
-    </g>`;
-  });
-
-  // Origin node (bigger, highlighted)
-  html += `<g class="network-viz__node">
-    <circle cx="${ox}" cy="${oy}" r="14" class="network-viz__node-origin"/>
-    <text x="${ox}" y="${oy + 28}" text-anchor="middle" font-weight="700" class="network-viz__node-label">Tu empresa</text>
-    <text x="${ox}" y="${oy + 4}" text-anchor="middle" fill="white" font-size="16" font-weight="800">★</text>
-  </g>`;
-
-  svg.innerHTML = svg.innerHTML.split('<defs>')[0] + svg.querySelector('defs')?.outerHTML + html;
+  // ── Fit bounds ───────────────────────────────────────────────────────────
+  const allLatLons = [[oLat, oLon], ...neighbors.map(n => [n.lat, n.lon])];
+  if (allLatLons.length > 1) {
+    map.fitBounds(allLatLons, { padding: [40, 40], maxZoom: 15 });
+  }
 }
 
 // ── Autosuficiencia Ring ─────────────────────────────────────────────────
@@ -174,6 +186,12 @@ function openContract() {
   const company = encodeURIComponent(document.title || 'Tu empresa');
   const kwpParam = kwp ? `&kwp=${kwp}` : '';
   window.open(`/contrato-ce?lat=${lat}&lon=${lon}${kwpParam}&company=${company}`, '_blank');
+}
+
+function openInvoice() {
+  const company = encodeURIComponent(document.title || 'Tu empresa');
+  const kwpParam = kwp ? `&kwp=${kwp}` : '';
+  window.open(`/factura-mensual?lat=${lat}&lon=${lon}${kwpParam}&company=${company}`, '_blank');
 }
 
 function renderMonthlyBalance(balance) {

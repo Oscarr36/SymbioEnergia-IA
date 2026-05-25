@@ -55,7 +55,7 @@ class ClimateResult(db.Model):
     annual_hours_sun = db.Column(db.Float)
     precipitation_days = db.Column(db.Integer)
     wind_speed_m_s = db.Column(db.Float)
-    confidence_level = db.Column(db.String(30))
+    confidence_level = db.Column(db.String(200))
     data_source = db.Column(db.String(300))
 
     analysis = db.relationship('BuildingAnalysis', back_populates='climate')
@@ -132,7 +132,7 @@ class SymbiosisResult(db.Model):
     hria_score = db.Column(db.Integer)
     hria_transparency = db.Column(db.Text)
     shared_potential_kwh = db.Column(db.Float)
-    confidence_level = db.Column(db.String(30))
+    confidence_level = db.Column(db.String(200))
     data_source = db.Column(db.String(300))
 
     analysis = db.relationship('BuildingAnalysis', back_populates='symbiosis')

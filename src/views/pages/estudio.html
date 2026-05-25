@@ -2,8 +2,25 @@
 {% block title %}Estudio LiDAR y Simbiosis · SymbioEnergia IA{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/estudio.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 {% endblock %}
 {% block content %}
+{% if no_building %}
+<div class="no-building-screen">
+  <div class="no-building-card glassmorphic">
+    <div class="no-building-icon">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <h2 class="no-building-title">Ningún edificio seleccionado</h2>
+    <p class="no-building-desc">Selecciona o guarda un edificio en <strong>Mis Edificios</strong> para que los agentes de IA analicen sus coordenadas reales.<br>Sin selección activa no hay datos de localización con los que trabajar.</p>
+    <div class="no-building-actions">
+      <a href="/mi-empresa" class="no-building-btn no-building-btn--primary">Ir a Mis Edificios →</a>
+      <a href="/mapa" class="no-building-btn no-building-btn--ghost">Analizar nuevo edificio en el mapa</a>
+    </div>
+    <p class="no-building-demo">O si prefieres ver una <a href="/estudio?lat=40.364&lon=-1.102" class="no-building-demo-link">demostración con datos de ejemplo →</a></p>
+  </div>
+</div>
+{% else %}
 <!-- Wizard de datos del edificio — se muestra antes del análisis -->
 <div class="estudio-wizard" id="estudio-wizard">
   <div class="estudio-wizard__card">
@@ -215,7 +232,7 @@
           </div>
         </div>
 
-        <!-- Mapas de impacto solar y relieve -->
+        <!-- Mapa de ubicación real + impacto solar -->
         <div class="geo-maps-row">
           <div class="geo-map-card">
             <div class="geo-map-card__header">
@@ -231,10 +248,30 @@
           </div>
           <div class="geo-map-card">
             <div class="geo-map-card__header">
-              <span class="geo-map-card__title">Relieve &amp; Altimetría</span>
+              <span class="geo-map-card__title">Localización Real</span>
             </div>
-            <canvas id="terrain-canvas" class="geo-map-canvas" width="200" height="140"></canvas>
-            <span class="geo-map-caption" id="geo-terrain-caption">Modelo digital del terreno</span>
+            <div id="geo-location-map" class="geo-location-map"></div>
+            <span class="geo-map-caption" id="geo-location-caption">OpenStreetMap · Huella catastral</span>
+          </div>
+        </div>
+
+        <!-- Territorio y municipio -->
+        <div class="geo-territory" id="geo-territory" style="display:none">
+          <div class="geo-territory__item">
+            <span class="geo-territory__label">Municipio</span>
+            <span class="geo-territory__value" id="geo-municipio">--</span>
+          </div>
+          <div class="geo-territory__item">
+            <span class="geo-territory__label">Provincia</span>
+            <span class="geo-territory__value" id="geo-provincia">--</span>
+          </div>
+          <div class="geo-territory__item">
+            <span class="geo-territory__label">Comunidad</span>
+            <span class="geo-territory__value" id="geo-ccaa">--</span>
+          </div>
+          <div class="geo-territory__item">
+            <span class="geo-territory__label">Código Postal</span>
+            <span class="geo-territory__value" id="geo-cp">--</span>
           </div>
         </div>
 
@@ -577,10 +614,14 @@
     </div>
   </aside>
 </div>
+{% endif %}
 {% endblock %}
 {% block scripts %}
+{% if not no_building %}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"}}</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script type="module" src="{{ url_for('static', filename='js/pages/estudio.js') }}"></script>
+{% endif %}
 {% endblock %}
 

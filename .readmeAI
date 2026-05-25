@@ -258,6 +258,7 @@ SymbioEnergia-IA/
 │   │       ├── login.html             ← login/registro empresa (mode param)
 │   │       ├── mi_empresa.html        ← panel empresa autenticada + historial de análisis
 │   │       ├── verificar_email.html   ← estados: pending, invalido, caducado, reenviado
+│   │       ├── factura_mensual.html   ← Factura mensual CE: liquidación "Bizum energético" imprimible (GET /factura-mensual)
 │   │       └── landing.html           ← home page estilo Uber/Niba (hero + stats + agentes + CTA)
 │   ├── routes/
 │   │   ├── __init__.py
@@ -368,6 +369,8 @@ SymbioEnergia-IA/
 | `GET /mi-empresa` | `web_routes.py:mi_empresa` → `auth_controller.mi_empresa` | `pages/mi_empresa.html` |
 | `GET /verificar-email/<token>` | `web_routes.py` → `auth_controller.verificar_email` | `pages/verificar_email.html` |
 | `POST /reenviar-verificacion` | `web_routes.py` → `auth_controller.reenviar_verificacion` | `pages/verificar_email.html` |
+| `GET /factura-mensual` | `web_routes.py:factura_mensual` | `pages/factura_mensual.html` — parámetros: lat, lon, kwp, company |
+| `GET /contrato-ce` | `web_routes.py:contrato_ce` | `pages/contrato_ce.html` — parámetros: lat, lon, kwp, company |
 
 ### Rutas API (Blueprint 'api', prefix /api)
 | Ruta | Handler | Parámetros | Devuelve |
@@ -426,6 +429,9 @@ SymbioEnergia-IA/
 | `get_client_ip()` | `src/services/rate_limiter.py` | Lee X-Forwarded-For o request.remote_addr |
 | `_claimBuilding(lat, lng)` | `public/js/pages/dashboard.js` | AJAX POST /api/companies desde popup; muestra badge o error inline |
 | `_security_headers(response)` | `src/__init__.py` (after_request) | X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy |
+| `inject_active_building()` | `src/__init__.py` (context_processor) | Inyecta active_lat, active_lon, active_kwp, active_building_name en TODOS los templates via active_company_id de session |
+| `_redirect_to_active_building(endpoint)` | `src/routes/web_routes.py` | Si no hay lat/lon en URL y hay edificio activo en session, redirige al endpoint con coords del edificio; devuelve None si no aplica |
+| `openWizard()` | `public/js/pages/estudio.js` | Abre wizard "Actualizar consumo"; usa animation=none + requestAnimationFrame para forzar re-trigger del CSS fade-in al re-adjuntar al DOM |
 
 ### Modelos SQLAlchemy
 | Clase | Fichero | Campos clave |
@@ -558,19 +564,18 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). PVGIS integrado, contrato CE implementado, balance mensual "Bizum energético" operativo.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Building selection funcional: el edificio activo en /mi-empresa dirige todos los agentes. Geo tab con mapa real Leaflet. Wizard animación corregida.
 
 ### Contexto
-Sesión 2026-05-25 (Óscar): implementación de los 3 pilares estratégicos recomendados por Lucía (asesora): (1) PVGIS EU-JRC como fuente primaria de radiación, (2) contrato CE tipo RD-ley 7/2026 listo para imprimir, (3) balance mensual ("Bizum energético") en /simbiosis.
+Sesión 2026-05-25 tarde (Óscar): corrección de que todos los agentes siempre mostraban coords fijas 40.364/-1.102. Se implementó `inject_active_building` context processor + `_redirect_to_active_building` helper + navbar dinámico + pantalla no-building en /estudio + mapa Leaflet real en geo tab + propagación kwp completa. También se corrigieron 2 bugs en /estudio (agentes "Error de conexión" por procesos stale, wizard nunca se abría).
 
 ### Último paso tomado
-Implementación completa de los 3 pilares: climate_service.py integra PVGIS, symbiosis_service.py calcula balance mensual, contrato_ce.html es plantilla standalone imprimible en /contrato-ce. Todos los endpoints testados y funcionando.
+Actualización de .readmeAI con todos los cambios de la sesión y export BD + git push.
 
 ### Próximo paso inmediato
-1. Git commit y push de los cambios de esta sesión
-2. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
-3. Evaluación HRIA en hria.eu (deadline 29 mayo)
-4. Release GitHub v0.3.0: `gh auth login` → `gh release create`
+1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo)
+2. Evaluación HRIA en hria.eu (deadline 29 mayo)
+3. Release GitHub v0.3.0: `gh auth login` → `gh release create`
 
 ### Bloqueantes
 - Release GitHub v0.3.0: tag v0.3.0 ya en GitHub, falta `gh auth login` para crear el release
@@ -622,6 +627,10 @@ Implementación completa de los 3 pilares: climate_service.py integra PVGIS, sym
 | 2026-05-25 | PVGIS (JRC EU) como fuente primaria de radiación solar en climate_service | Open-Meteo como fuente única | Argumento K.O. para el jurado: "precisión institucional del Centro Común de Investigación de la Comisión Europea"; Open-Meteo se mantiene para temperatura/viento/precipitación |
 | 2026-05-25 | Balance mensual ("Bizum energético") en symbiosis_service | Sin liquidación mensual | Lucía (asesora hackathon) identificó el mecanismo de liquidación mensual como diferenciador clave para el contrato CE; cálculo PVGIS×kWp - consumo_vecinos×factor_estacional |
 | 2026-05-25 | Contrato CE en plantilla standalone `/contrato-ce` (Jinja2 no extend layout) | Modal JS, API JSON, PDF server-side | Contrato imprimible como GET HTML es la solución más simple y portable; el jurado puede hacer Ctrl+P directamente en la demo; ruta `GET /contrato-ce?lat&lon&kwp&company` |
+| 2026-05-25 | `inject_active_building` como context processor global en `src/__init__.py` | Inyección per-ruta en cada blueprint, variable de entorno Flask | Un context processor inyecta automáticamente en TODOS los templates sin tocar cada ruta; el navbar puede generar los links correctos sin redireccionamiento HTTP extra |
+| 2026-05-25 | No-building screen explícita en /estudio (no usar demo coords para usuarios logeados sin edificio) | Demo silencioso con 40.364/-1.102 | Un usuario logeado sin edificio activo no debe ver datos ficticios sin saberlo; la pantalla informativa les guía a /mi-empresa |
+| 2026-05-25 | Leaflet mini-mapa en geo tab de /estudio reemplazando canvas procedimental de altimetría | Mantener canvas fake, Google Maps embed, iframe OSM | El canvas era una representación fake sin datos reales; Leaflet muestra la ubicación exacta con footprint OSM real de Overpass |
+| 2026-05-25 | kwp propagado via URL param en toda la cadena: Company.solar_capacity_kwp → context_processor → navbar → URL → estudio.js → /api/symbiosis | Solo en BD, sin propagar al cliente | El agente Simbiosis necesita el kWp del edificio para calcular el balance mensual "Bizum energético"; si no viene en la URL, el agente calcula con un valor estimado inferior |
 
 ---
 
@@ -648,6 +657,9 @@ Implementación completa de los 3 pilares: climate_service.py integra PVGIS, sym
 | #17 | closed | entities_count = anon['entities_found'] asignaba lista a columna Integer en LlmReport | — | Cambiado a len(anon['entities_found']) |
 | #18 | closed | App crasheaba al arrancar si MySQL no estaba disponible | — | try/except alrededor de db.create_all() + _seed_demo_user() en src/__init__.py |
 | #19 | closed | Parsing euros con replace('.', '') solo eliminaba el primer separador de miles | — | Cambiado a replace(/\./g, '') con flag global en estudio.js |
+| #20 | closed | Agentes /estudio mostraban "Error de conexión" al intentar cargar datos | — | 3 procesos Flask stale (sin threaded=True) bloqueaban el puerto 5000; los fetch paralelos de Promise.all se bloqueaban entre sí. Solución: `Stop-Process -Id <pids> -Force` + reiniciar Flask. run.py ya tenía threaded=True. |
+| #21 | closed | Wizard "Actualizar consumo" no se abría — el panel nunca aparecía | — | Al re-adjuntar el wizard al DOM con `appendChild`, el browser no re-dispara la animación CSS `fade-in`. Fix en `openWizard()`: `wizard.style.animation='none'` → `appendChild` → `requestAnimationFrame(() => { wizard.style.animation=''; })` |
+| #22 | closed | Todos los agentes (/geo, /clima, /simbiosis, /normativa, /financiero) siempre analizaban coords fijas 40.364/-1.102 independientemente del edificio activo | — | Implementado `inject_active_building` context processor + `_redirect_to_active_building` helper + navbar dinámico con coords del edificio activo |
 
 ---
 
@@ -746,13 +758,25 @@ Implementación completa de los 3 pilares: climate_service.py integra PVGIS, sym
 - [x] 2026-05-24 — Footer: enlace "Código abierto" al repositorio GitHub
 - [x] 2026-05-24 — 56 tests unitarios pasando. BD exportada. Push a origin/main.
 
-### Completado esta sesión (Óscar/Lucía, 2026-05-25)
+### Completado esta sesión (Óscar/Lucía, 2026-05-25 mañana)
 - [x] 2026-05-25 — PVGIS JRC EU como fuente primaria de radiación solar (climate_service.py) — argumento K.O. jurado: "precisión institucional 100%"
 - [x] 2026-05-25 — Balance mensual "Bizum energético" en symbiosis_service: producción PVGIS×kWp vs consumo vecinos con factores estacionales; 12 filas mensuales con kWh neto y valor €
 - [x] 2026-05-25 — Contrato Comunidad Energética tipo RD-ley 7/2026: plantilla standalone imprimible en /contrato-ce; 9 capítulos (denominación, objeto, instalaciones, partes+coeficientes, liquidación mensual, gobernanza, subvenciones, duración, firmas)
 - [x] 2026-05-25 — Botón "Generar Contrato CE" en /simbiosis → abre /contrato-ce en nueva pestaña
 - [x] 2026-05-25 — Parámetro kwp en GET /api/symbiosis para cálculo preciso del balance mensual
 - [x] 2026-05-25 — Nuevos campos en respuesta /api/climate: pvgis_irradiation_kwh_m2, pvgis_source, optimal_angle_deg, elevation_m, solar_classification
+
+### Completado esta sesión (Óscar, 2026-05-25 tarde)
+- [x] 2026-05-25 — `inject_active_building` context processor en `src/__init__.py`: inyecta `active_lat/lon/kwp/building_name` en TODOS los templates automáticamente
+- [x] 2026-05-25 — `_redirect_to_active_building(endpoint)` helper en `web_routes.py`: redirige /geo, /clima, /simbiosis, /normativa, /financiero al edificio activo si no hay coords en URL
+- [x] 2026-05-25 — Navbar dinámico: links incluyen ?lat=&lon=&kwp= del edificio activo via variables del context processor
+- [x] 2026-05-25 — Ruta /estudio mejorada: smart redirect a coords del edificio activo; pantalla "no_building" para usuarios logeados sin edificio activo; demo en 40.364/-1.102 si no logeado
+- [x] 2026-05-25 — mi_empresa.html: kwp incluido en todos los enlaces de análisis del edificio activo
+- [x] 2026-05-25 — /estudio pantalla no-building: card informativa con enlaces a /mi-empresa, mapa y modo demo
+- [x] 2026-05-25 — /estudio geo tab: Leaflet mini-mapa real (footprint OSM o dot marker) + territory strip (municipio/provincia/ccaa/cp)
+- [x] 2026-05-25 — estudio.js: kwp propagado a /api/symbiosis; kWp chip en badge coordenadas; building switcher muestra kWp
+- [x] 2026-05-25 — Fix bug: wizard "Actualizar consumo" no se abría — animation restart trick en openWizard() con requestAnimationFrame
+- [x] 2026-05-25 — Fix bug: "Error de conexión" agentes /estudio — 3 procesos Flask stale en puerto 5000 eliminados
 
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
@@ -818,6 +842,12 @@ Implementación completa de los 3 pilares: climate_service.py integra PVGIS, sym
 
 2026-05-24 — Jinja2 auto-escapa HTML dentro de bloques `<script>` igual que en HTML normal. El patrón seguro para inyectar valores Python en JS es usar siempre `| tojson` (que produce JSON válido y marca el resultado como Markup seguro). Nunca usar strings literales con comillas como `'""'` — Jinja2 los convierte a `&#34;&#34;`. Regla: todo valor en `window.__SYMBIOSIS` debe pasar por `| tojson`.
 
+2026-05-25 — El patrón para re-triggerar animaciones CSS al re-adjuntar un elemento al DOM es: `el.style.animation = 'none'` → `parent.appendChild(el)` → `requestAnimationFrame(() => { el.style.animation = ''; })`. Sin el frame intermedio el browser cachea el estado de la animación y nunca la dispara.
+
+2026-05-25 — `geo.footprint_coords` siempre llega como lista de `{lat, lon}` objects (tanto de Overpass como del fallback procedimental). En Leaflet el formato es `[[lat, lon], ...]` — convertir con `footprint_coords.map(p => [p.lat, p.lon])`. El fallback si no hay footprint es un círculo con `L.circle([lat, lon], {radius: 30})`.
+
+2026-05-25 — El context processor `inject_active_building` en `src/__init__.py` corre en CADA request. Por eso hace una query MySQL por request si hay `active_company_id` en session. Para hackathon no es problema, pero en producción convendría cachearlo en session (invalidar al cambiar edificio activo).
+
 2026-05-24 — El evento `idle` de Mapbox GL JS se dispara cuando el mapa ha terminado de renderizar todos los tiles visibles y no hay animaciones pendientes. Es el momento correcto para lanzar llamadas API secundarias (Overpass, KPIs) que no son necesarias para la primera pintura. El evento `load` solo indica que el estilo se ha cargado, no que los tiles han llegado.
 
 ---
@@ -845,3 +875,4 @@ Implementación completa de los 3 pilares: climate_service.py integra PVGIS, sym
 | 2026-05-24 | Óscar/AI | Footer: añadido enlace "Código abierto" al repositorio GitHub. |
 | 2026-05-24 | Lucía/AI | Sesión corta: prueba de rediseño visual completo (dark navy + lime green) intentada y revertida a petición de la usuaria. Sin cambios permanentes. BD exportada 43 KB. |
 | 2026-05-25 | Óscar/AI | PVGIS JRC EU como fuente primaria radiación solar en climate_service (Open-Meteo para meteo). Balance mensual "Bizum energético" en symbiosis_service (PVGIS×kWp - consumo vecinos). Contrato CE tipo RD-ley 7/2026 imprimible en /contrato-ce. Botón "Generar Contrato CE" en /simbiosis. Parámetro ?kwp en /api/symbiosis. |
+| 2026-05-25 | Óscar/AI | Building selection funcional: inject_active_building context processor + redirect helper + navbar dinámico con coords edificio activo. /estudio pantalla no-building + geo tab Leaflet mini-mapa real + territory strip. Fix: wizard animación restart. Fix: 3 procesos Flask stale eliminados. kwp propagado end-to-end. |

@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   let lat = parseFloat(params.get('lat'));
   let lon = parseFloat(params.get('lon'));
+  const kwpFromUrl = parseFloat(params.get('kwp')) || null;
 
   if (isNaN(lat) || isNaN(lon) || lat === 0.0 || lon === 0.0) {
     lat = 40.364000;
@@ -17,6 +18,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Actualizar badges de coordenadas
   document.getElementById('badge-lat').textContent = lat.toFixed(6);
   document.getElementById('badge-lon').textContent = lon.toFixed(6);
+  if (kwpFromUrl) {
+    const coordBadge = document.querySelector('.coordinates-badge');
+    if (coordBadge) {
+      const kwpChip = document.createElement('span');
+      kwpChip.className = 'badge-kwp-chip';
+      kwpChip.textContent = `${Math.round(kwpFromUrl)} kWp`;
+      coordBadge.appendChild(kwpChip);
+    }
+  }
 
   // 2. Inicializar la Escena 3D
   const scene = new SymbioScene('viewer-3d');
@@ -58,8 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function openWizard() {
     // Cancelar cualquier timer de eliminación pendiente antes de mostrar
     if (_wizardRemoveTimer) { clearTimeout(_wizardRemoveTimer); _wizardRemoveTimer = null; }
-    if (!wizard.parentNode) document.body.appendChild(wizard);
     wizard.classList.remove('wizard--hidden');
+    if (!wizard.parentNode) {
+      // Reiniciar animación al re-adjuntar al DOM
+      wizard.style.animation = 'none';
+      document.body.appendChild(wizard);
+      requestAnimationFrame(() => { wizard.style.animation = ''; });
+    }
   }
 
   // Si ya hay datos previos del wizard, saltar directamente al análisis
@@ -365,12 +380,13 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       const kwhParam = kwh ? `&kwh=${Math.round(kwh)}` : '';
+      const kwpParam = kwpFromUrl ? `&kwp=${kwpFromUrl}` : '';
 
       // Peticiones en paralelo a los 6 Agentes de IA — se renderizan al completarse
       const [geo, climate, symbiosis, regulatory, financial, renewables] = await Promise.all([
         fetchJson(`/api/geo?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/climate?lat=${lat}&lon=${lon}`),
-        fetchJson(`/api/symbiosis?lat=${lat}&lon=${lon}`),
+        fetchJson(`/api/symbiosis?lat=${lat}&lon=${lon}${kwpParam}`),
         fetchJson(`/api/regulatory?lat=${lat}&lon=${lon}`),
         fetchJson(`/api/financial?lat=${lat}&lon=${lon}${kwhParam}`),
         fetchJson(`/api/renewables?lat=${lat}&lon=${lon}`)
@@ -467,6 +483,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (geo.lidar_point_cloud) {
           scene.loadLidarPointCloud(geo.lidar_point_cloud);
         }
+
+        // ── Leaflet mini-map (geo tab) ──────────────────────────────────────
+        const _geoMapEl = document.getElementById('geo-location-map');
+        if (_geoMapEl && typeof L !== 'undefined') {
+          if (window._geoLeafletMap) { window._geoLeafletMap.remove(); window._geoLeafletMap = null; }
+          const _lmap = L.map('geo-location-map', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false }).setView([lat, lon], 17);
+          window._geoLeafletMap = _lmap;
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(_lmap);
+          if (fp && fp.length >= 3) {
+            const _latlngs = fp.map(p => [p.lat, p.lon]);
+            L.polygon(_latlngs, { color: '#078080', weight: 2, fillColor: '#078080', fillOpacity: 0.25 }).addTo(_lmap);
+            _lmap.fitBounds(_latlngs, { padding: [18, 18], maxZoom: 18 });
+          } else {
+            const _originIcon = L.divIcon({ html: `<div style="background:#078080;border-radius:50%;width:14px;height:14px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(7,128,128,0.4)"></div>`, className: '', iconSize: [14, 14], iconAnchor: [7, 7] });
+            L.marker([lat, lon], { icon: _originIcon }).addTo(_lmap);
+          }
+          document.getElementById('geo-location-caption').textContent = fp ? 'OSM · Huella del edificio' : 'OpenStreetMap · Coordenadas';
+        }
+
+        // ── Territorio / municipio ──────────────────────────────────────────
+        const _loc = geo.location || {};
+        if (_loc.municipio || _loc.provincia || _loc.ccaa) {
+          const _terr = document.getElementById('geo-territory');
+          if (_terr) {
+            document.getElementById('geo-municipio').textContent = _loc.municipio || '--';
+            document.getElementById('geo-provincia').textContent = _loc.provincia || '--';
+            document.getElementById('geo-ccaa').textContent = _loc.ccaa || '--';
+            document.getElementById('geo-cp').textContent = _loc.codigo_postal || '--';
+            _terr.style.display = 'grid';
+          }
+        }
+
         _setAgentStatus('geo', 'done');
         _setTabSub('geo', `${numFormatter.format(geo.usable_area_m2)} m²`);
       } else {
@@ -535,6 +583,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         _setAgentStatus('clima', 'done');
         _setTabSub('clima', `${numFormatter.format(climate.solar_annual_kwh_per_kwp)} kWh/kWp`);
+      } else {
+        _setAgentStatus('clima', 'error');
       }
 
       // 6. Renderizar Agente 3: Simbiosis
@@ -602,6 +652,8 @@ document.addEventListener('DOMContentLoaded', () => {
         _setAgentStatus('simbiosis', 'done');
         const _nNeighbors = symbiosis.matching_neighbors?.length || 0;
         _setTabSub('simbiosis', `${_nNeighbors} vecino${_nNeighbors !== 1 ? 's' : ''}`);
+      } else {
+        _setAgentStatus('simbiosis', 'error');
       }
 
       // 7. Renderizar Agente 4: Normativa (Subvenciones + Proyectos Europeos)
@@ -665,6 +717,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         _setAgentStatus('normativa', 'done');
         _setTabSub('normativa', eurFormatter.format(regulatory.max_subsidy_amount_cap_eur));
+      } else {
+        _setAgentStatus('normativa', 'error');
       }
 
       // 8. Renderizar Agente 5: Financiero
@@ -710,7 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const _el = id => document.getElementById(id);
         if (solar.elevation_m != null) {
           if (_el('geo-elevation')) _el('geo-elevation').textContent = `${numFormatter.format(Math.round(solar.elevation_m))} m`;
-          if (_el('geo-terrain-caption')) _el('geo-terrain-caption').textContent = `Alt. ${Math.round(solar.elevation_m)} m s.n.m. · ${geo.roof_slope_deg || '--'}° pendiente`;
+          if (_el('geo-location-caption')) _el('geo-location-caption').textContent = `OSM · Alt. ${Math.round(solar.elevation_m)} m s.n.m.`;
         }
         if (solar.irradiation_kwh_m2 != null) {
           if (_el('geo-irrad')) _el('geo-irrad').textContent = `${numFormatter.format(Math.round(solar.irradiation_kwh_m2))} kWh/m²`;
@@ -1229,9 +1283,10 @@ Atentamente,
         } else {
           _bsDropdown.innerHTML = list.map(c => {
             const nombre = c.building_name || c.name || 'Edificio';
-            const lugar = `${c.lat?.toFixed(4)}, ${c.lon?.toFixed(4)}`;
+            const kwpLabel = c.solar_capacity_kwp ? ` · ${Math.round(c.solar_capacity_kwp)} kWp` : '';
+            const lugar = `${c.lat?.toFixed(4)}, ${c.lon?.toFixed(4)}${kwpLabel}`;
             const cls = c.active ? ' building-switcher__item--active' : '';
-            return `<div class="building-switcher__item${cls}" data-id="${c.id}" data-lat="${c.lat}" data-lon="${c.lon}">
+            return `<div class="building-switcher__item${cls}" data-id="${c.id}" data-lat="${c.lat}" data-lon="${c.lon}" data-kwp="${c.solar_capacity_kwp || ''}">
               <div class="building-switcher__item-main">
                 <span class="building-switcher__item-name">${nombre}</span>
                 <span class="building-switcher__item-date">${lugar}</span>
@@ -1263,7 +1318,9 @@ Atentamente,
         if (res.ok) {
           const lat = item.dataset.lat;
           const lon = item.dataset.lon;
-          window.location.href = `/estudio?lat=${lat}&lon=${lon}`;
+          const kwp = item.dataset.kwp;
+          const kwpSuffix = kwp ? `&kwp=${kwp}` : '';
+          window.location.href = `/estudio?lat=${lat}&lon=${lon}${kwpSuffix}`;
         } else {
           btn.textContent = 'Error';
         }

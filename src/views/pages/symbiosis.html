@@ -3,6 +3,7 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components/agent-page.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/symbiosis.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 {% endblock %}
 {% block content %}
 <div class="agent-page">
@@ -79,22 +80,16 @@
       <div class="agent-card agent-card--network">
         <h2 class="agent-card__title">Mapa de la Red Energética</h2>
         <div class="network-viz" id="network-viz">
-          <svg class="network-viz__svg" id="network-svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="var(--leaf-mid, #078080)"/>
-              </marker>
-            </defs>
-          </svg>
+          <div id="network-map" class="network-map"></div>
           <div class="network-viz__legend">
             <span class="network-viz__legend-item">
               <span class="network-viz__legend-dot network-viz__legend-dot--origin"></span> Tu empresa
             </span>
             <span class="network-viz__legend-item">
-              <span class="network-viz__legend-dot"></span> Vecino
+              <span class="network-viz__legend-dot"></span> Alta afinidad
             </span>
             <span class="network-viz__legend-item">
-              <span class="network-viz__legend-line"></span> Flujo energía
+              <span class="network-viz__legend-dot network-viz__legend-dot--low"></span> Afinidad media
             </span>
           </div>
         </div>
@@ -127,13 +122,46 @@
       <div class="agent-card">
         <div class="balance-header">
           <div>
-            <h2 class="agent-card__title">Liquidación Mensual Estimada</h2>
-            <p class="balance-header__desc">Balance energético entre tu empresa y la red vecina · "Bizum energético"</p>
+            <h2 class="agent-card__title">Liquidación Mensual · "Bizum Energético"</h2>
+            <p class="balance-header__desc">Balance neto mes a mes entre tu instalación fotovoltaica y la red vecina · Precio: OMIE ref.</p>
           </div>
-          <button class="btn-contract" id="btn-contract" onclick="openContract()">
-            Generar Contrato CE
-          </button>
+          <div class="balance-header__actions">
+            <button class="btn-contract btn-contract--secondary" id="btn-invoice" onclick="openInvoice()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Emitir Liquidación
+            </button>
+            <button class="btn-contract" id="btn-contract" onclick="openContract()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Contrato CE RD-ley 7/2026
+            </button>
+          </div>
         </div>
+
+        <!-- Callout legal -->
+        <div class="ce-callout">
+          <div class="ce-callout__item">
+            <span class="ce-callout__icon">⚖️</span>
+            <div>
+              <strong>Estatutos auto-generados</strong>
+              <span>RD-ley 7/2026 · Coeficientes dinámicos · Listos para firma</span>
+            </div>
+          </div>
+          <div class="ce-callout__item">
+            <span class="ce-callout__icon">🧾</span>
+            <div>
+              <strong>Liquidación automática</strong>
+              <span>Balance neto mensual · Factura interna entre partes</span>
+            </div>
+          </div>
+          <div class="ce-callout__item">
+            <span class="ce-callout__icon">🔒</span>
+            <div>
+              <strong>Sin riesgo de impago</strong>
+              <span>El saldo se liquida en €/kWh antes del día 5 de cada mes</span>
+            </div>
+          </div>
+        </div>
+
         <div class="balance-summary" id="balance-summary"></div>
         <div class="balance-table-wrap" id="balance-table-wrap">
           <p class="balance-empty">Calculando balance mensual...</p>
@@ -163,5 +191,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="{{ url_for('static', filename='js/pages/symbiosis.js') }}"></script>
 {% endblock %}
