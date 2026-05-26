@@ -89,9 +89,12 @@ function renderNetwork(neighbors, originLat, originLon) {
 
   // ── Fit bounds ───────────────────────────────────────────────────────────
   const allLatLons = [[oLat, oLon], ...neighbors.map(n => [n.lat, n.lon])];
-  if (allLatLons.length > 1) {
-    map.fitBounds(allLatLons, { padding: [40, 40], maxZoom: 15 });
-  }
+  setTimeout(() => {
+    map.invalidateSize();
+    if (allLatLons.length > 1) {
+      map.fitBounds(allLatLons, { padding: [40, 40], maxZoom: 15 });
+    }
+  }, 50);
 }
 
 // ── Autosuficiencia Ring ─────────────────────────────────────────────────
@@ -274,14 +277,15 @@ function renderResults(data) {
 
   const pct = data.autosuficiencia_pct ?? 0;
   renderAutosufRing(pct);
-  renderNetwork(neighbors, data.origin_lat, data.origin_lon);
   renderNetworkDesign(data.network_design);
   renderMonthlyBalance(data.monthly_balance);
   renderNeighbors(neighbors);
   if (data.hria_assessment) renderHria(data.hria_assessment);
-
-  document.getElementById('results').classList.remove('hidden');
   renderFooter(data);
+
+  // Mostrar resultados antes de inicializar Leaflet: necesita dimensiones reales del contenedor
+  document.getElementById('results').classList.remove('hidden');
+  renderNetwork(neighbors, data.origin_lat, data.origin_lon);
 }
 
 function showError(msg) {

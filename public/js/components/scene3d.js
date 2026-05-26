@@ -94,8 +94,6 @@ export class SymbioScene {
     // ── Grupos de escena ──────────────────────────────────────────────────────
     this.buildingGroup = new THREE.Group();
     this.scene.add(this.buildingGroup);
-    this.panelsGroup = new THREE.Group();
-    this.scene.add(this.panelsGroup);
     this.detailsGroup = new THREE.Group();
     this.scene.add(this.detailsGroup);
 
@@ -105,7 +103,6 @@ export class SymbioScene {
     this.buildingMesh     = null;
     this.roofMesh         = null;
     this.edgeLine         = null;
-    this.panelsMesh       = null;
     this._footprintMats   = null;
     this._defaultBuilding = null;
 
@@ -237,22 +234,7 @@ export class SymbioScene {
     this._addBandsToBox(group, w, d, h);
     this._addRoofBoxDetails(group, -w / 2, w / 2, -d / 2, d / 2, h);
 
-    const panelMat = new THREE.MeshStandardMaterial({
-      color: 0x0a2463, roughness: 0.1, metalness: 0.3,
-      emissive: new THREE.Color(0x050e2e), emissiveIntensity: 0.12,
-    });
-    const cols = 10, rows = 5;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const pm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.0), panelMat);
-        pm.position.set(-w / 2 + 2.5 + c * 3.7, h + 0.3, -d / 2 + 2.5 + r * 4.2);
-        pm.rotation.x = 0.18;
-        pm.castShadow = true;
-        group.add(pm);
-      }
-    }
-
-    this._maxKwp = cols * rows * 0.4;
+    this._maxKwp = 0;
     this._defaultBuilding = group;
     this.buildingGroup.add(group);
     this.controls.target.set(0, h / 4, 0);
@@ -271,11 +253,9 @@ export class SymbioScene {
 
     if (!polygonCoords || polygonCoords.length < 3) return;
 
-    const height     = buildingData.height      ?? 9;
-    const panelCount = buildingData.panel_count  ?? 350;
-    const roofSlope  = buildingData.roof_slope   ?? 12;
+    const height = buildingData.height ?? 9;
 
-    this._maxKwp      = panelCount * 0.4;
+    this._maxKwp = 0;
     this._buildingLat = buildingData.lat  ?? null;
     this._buildingLon = buildingData.lon  ?? null;
 
@@ -327,17 +307,14 @@ export class SymbioScene {
     this.sunLight.target.position.set(bCenter.x, 0, bCenter.z);
     this.sunLight.target.updateMatrixWorld();
 
-    // ── 4. Paneles solares (InstancedMesh) ───────────────────────────────────
-    this._placeSolarPanels(shape, height, roofSlope, panelCount, bbox);
-
-    // ── 5. Detalles ──────────────────────────────────────────────────────────
+    // ── 4. Detalles de cubierta y fachada ────────────────────────────────────
     this._addRoofTopDetails(bbox, shape, height);
     this._addFacadeWindows(
       polygonCoords.map(([x, y]) => new THREE.Vector2(x, y)),
       height
     );
 
-    // ── 6. Cámara ────────────────────────────────────────────────────────────
+    // ── 5. Cámara ────────────────────────────────────────────────────────────
     this.controls.target.set(bCenter.x, height / 4, bCenter.z);
     const diag    = Math.max(bbox.max.x - bbox.min.x, bbox.max.z - bbox.min.z);
     const camDist = diag * 1.5 + 25;
@@ -438,97 +415,6 @@ export class SymbioScene {
   }
 
   // ── InstancedMesh paneles solares (footprint) ─────────────────────────────
-  _placeSolarPanels(shape, roofHeight, roofSlope, maxPanels, bbox) {
-    const panelMat = new THREE.MeshStandardMaterial({
-      color: 0x0a2463, roughness: 0.1, metalness: 0.3,
-      emissive: new THREE.Color(0x050e2e), emissiveIntensity: 0.1,
-    });
-
-    const step     = 2.0;
-    const margin   = 1.0;
-    const slopeRad = roofSlope * Math.PI / 180;
-    const minX = bbox.min.x + margin, maxX = bbox.max.x - margin;
-    const minZ = bbox.min.z + margin, maxZ = bbox.max.z - margin;
-
-    const positions = [];
-    outer: for (let z = minZ; z <= maxZ; z += step) {
-      for (let x = minX; x <= maxX; x += step) {
-        if (!this._pointInShape(shape, x, z)) continue;
-        positions.push([x, z]);
-        if (positions.length >= maxPanels) break outer;
-      }
-    }
-
-    if (positions.length === 0) return;
-
-    const mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1.6, 0.05, 1.0),
-      panelMat,
-      positions.length
-    );
-    mesh.castShadow    = true;
-    mesh.receiveShadow = true;
-
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < positions.length; i++) {
-      const [x, z] = positions[i];
-      dummy.position.set(x, roofHeight + 0.1, z);
-      dummy.rotation.set(slopeRad, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-
-    this.panelsMesh = mesh;
-    this.buildingGroup.add(mesh);
-  }
-
-  // ── InstancedMesh paneles (edificio default) ──────────────────────────────
-  _generateSolarPanels(shape, roofHeight, roofSlope, _orientation, bbox) {
-    const pW = 1.6, pD = 1.0, gapW = 0.15, gapD = 0.25, margin = 1.2;
-    const minX = bbox.min.x + margin, maxX = bbox.max.x - margin;
-    const minZ = bbox.min.z + margin, maxZ = bbox.max.z - margin;
-    const stepW = pW + gapW, stepD = pD + gapD;
-    const cols = Math.max(1, Math.floor((maxX - minX) / stepW));
-    const rows = Math.max(1, Math.floor((maxZ - minZ) / stepD));
-
-    const positions = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const px = minX + c * stepW + pW / 2;
-        const pz = minZ + r * stepD + pD / 2;
-        if (!this._pointInShape(shape, px, pz)) continue;
-        if (Math.random() < 0.08) continue;
-        positions.push([px, pz]);
-      }
-    }
-    if (positions.length === 0) return;
-
-    const panelMat = new THREE.MeshStandardMaterial({
-      color: 0x0a2463, roughness: 0.1, metalness: 0.3,
-      emissive: new THREE.Color(0x050e2e), emissiveIntensity: 0.1,
-    });
-    const mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(pW, 0.05, pD), panelMat, positions.length
-    );
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-
-    const slopeRad = roofSlope * Math.PI / 180;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < positions.length; i++) {
-      const [x, z] = positions[i];
-      dummy.position.set(x, roofHeight + 0.18, z);
-      dummy.rotation.x = slopeRad;
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    this.panelsGroup.add(mesh);
-  }
-
   // ── Ventanas fachada (footprint) ─────────────────────────────────────────
   _addFacadeWindows(pts2D, height) {
     const nRows = Math.max(1, Math.floor(height / 2.5));
@@ -678,7 +564,6 @@ export class SymbioScene {
   // ── Limpiar escena ────────────────────────────────────────────────────────
   _clearScene() {
     this.buildingGroup.clear();
-    this.panelsGroup.clear();
     this.detailsGroup.clear();
     if (this.lidarPoints) {
       this.scene.remove(this.lidarPoints);
@@ -687,7 +572,6 @@ export class SymbioScene {
     this.buildingMesh     = null;
     this.roofMesh         = null;
     this.edgeLine         = null;
-    this.panelsMesh       = null;
     this._footprintMats   = null;
     this._defaultBuilding = null;
   }
@@ -724,9 +608,7 @@ export class SymbioScene {
 
     this.buildingGroup.visible = mode !== 'lidar';
     this.detailsGroup.visible  = mode !== 'lidar';
-    this.panelsGroup.visible   = mode === 'paneles';
 
-    if (this.panelsMesh) this.panelsMesh.visible = mode === 'paneles';
     if (this.lidarPoints) this.lidarPoints.visible = mode === 'lidar';
 
     if (this.buildingMesh) {

@@ -30,8 +30,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Inicializar la Escena 3D
   const scene = new SymbioScene('viewer-3d');
-  // Mostrar edificio de espera inmediatamente — se reemplaza cuando llegue la footprint real
-  scene.showFallback();
+
+  // Leer el footprint real capturado en Mapbox al hacer clic en el edificio
+  const _mapboxBuildingShape = (() => {
+    try {
+      const raw = localStorage.getItem('symbio_building_shape');
+      if (!raw) return null;
+      localStorage.removeItem('symbio_building_shape');
+      return JSON.parse(raw);
+    } catch { return null; }
+  })();
+
+  // Mostrar edificio real inmediatamente si tenemos el footprint de Mapbox
+  if (_mapboxBuildingShape?.footprint?.length >= 3) {
+    const cosLat   = Math.cos(lat * Math.PI / 180);
+    const projected = _mapboxBuildingShape.footprint.map(pt => [
+      (pt.lon - lon) * cosLat * 111320,
+      (pt.lat - lat) * 111320,
+    ]);
+    scene.buildFromFootprint(projected, { height: _mapboxBuildingShape.height || 9 });
+    scene.setLocation(lat, lon);
+  } else {
+    // Edificio genérico de espera — se reemplaza cuando la API devuelva el footprint real
+    scene.showFallback();
+  }
 
   function _activateModeBtn(mode) {
     document.querySelectorAll('.mode-btn').forEach(b => {
@@ -447,29 +469,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         document.getElementById('geo-orientation').textContent = `${orientacionText} (Óptimo)`;
 
-        // Construir modelo 3D y cargar Nube LiDAR
-        // Priorizar footprint del dashboard (más preciso que la consulta Overpass del backend)
+        // Construir modelo 3D con footprint final (prioridad: Mapbox > sessionStorage > geo API)
         let fp = null;
-        try {
-          const stored = sessionStorage.getItem('symbio_footprint');
-          if (stored) { fp = JSON.parse(stored); sessionStorage.removeItem('symbio_footprint'); }
-        } catch {}
-        if (!fp && geo.footprint_coords && geo.footprint_coords.length >= 3) {
+        // 1. Mapbox footprint — más preciso, capturado al clic sobre el edificio
+        if (_mapboxBuildingShape?.footprint?.length >= 3) {
+          fp = _mapboxBuildingShape.footprint;
+        }
+        // 2. Backward compat: sessionStorage (formato antiguo industrial-3d)
+        if (!fp) {
+          try {
+            const stored = sessionStorage.getItem('symbio_footprint');
+            if (stored) { fp = JSON.parse(stored); sessionStorage.removeItem('symbio_footprint'); }
+          } catch {}
+        }
+        // 3. Fallback: footprint del agente Geo (Overpass del backend)
+        if (!fp && geo.footprint_coords?.length >= 3) {
           fp = geo.footprint_coords;
         }
 
-        // buildFromFootprint espera coordenadas ya proyectadas a metros locales [[x,y],...]
-        // y un objeto buildingData. Proyectamos aquí desde {lat,lon} al sistema local.
-        const _buildingData = {
-          height:      geo.building_height_m,
-          panel_count: Math.round((geo.solar_capacity_kwp || 0) / 0.4) || 350,
-          roof_slope:  geo.roof_slope_deg,
-        };
+        const cosLat = Math.cos(lat * Math.PI / 180);
+        const _buildingData = { height: geo.building_height_m };
 
         if (fp) {
           const projected = fp.map(pt => [
-            (pt.lon - lon) * 85000.0,
-            (pt.lat - lat) * 111132.0,
+            (pt.lon - lon) * cosLat * 111320,
+            (pt.lat - lat) * 111320,
           ]);
           scene.buildFromFootprint(projected, _buildingData);
         } else if (geo.usable_area_m2 > 0) {

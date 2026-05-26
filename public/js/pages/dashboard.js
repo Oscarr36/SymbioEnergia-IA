@@ -158,10 +158,23 @@ function _addIndustrialLayers() {
   map.on('click', 'industrial-3d', (e) => {
     e.preventDefault();
     const props = e.features[0].properties;
-    const geom = e.features[0].geometry;
-    if (geom && geom.coordinates && geom.coordinates[0] && geom.coordinates[0].length >= 3) {
-      const coords = geom.coordinates[0].map(c => ({ lat: c[1], lon: c[0] }));
-      try { sessionStorage.setItem('symbio_footprint', JSON.stringify(coords)); } catch {}
+    const geom  = e.features[0].geometry;
+    if (geom?.coordinates?.[0]?.length >= 3) {
+      let ring = geom.coordinates[0];
+      // Remove closing duplicate point if polygon is explicitly closed
+      if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
+        ring = ring.slice(0, -1);
+      }
+      const footprint = ring.map(c => ({ lat: c[1], lon: c[0] }));
+      const shape = {
+        footprint,
+        height:     Number(props.height)     || 10,
+        min_height: Number(props.min_height) || 0,
+      };
+      try {
+        localStorage.setItem('symbio_building_shape', JSON.stringify(shape));
+        sessionStorage.setItem('symbio_footprint', JSON.stringify(footprint));
+      } catch {}
     }
     openBuildingPopup(e.lngLat.lat, e.lngLat.lng, props.name, props.claimed);
   });
@@ -324,7 +337,25 @@ function _handleMapClick(e) {
   const buildingHit = map.queryRenderedFeatures(e.point, { layers: ['buildings-hit'] });
   if (!buildingHit.length) return;
 
-  const name = buildingHit[0].properties?.name || null;
+  const feature = buildingHit[0];
+
+  // Capture real building polygon from Mapbox vector tile and persist for the 3D viewer
+  const geom = feature.geometry;
+  if (geom?.coordinates?.[0]?.length >= 3) {
+    let ring = geom.coordinates[0];
+    // Remove closing duplicate point if polygon is explicitly closed
+    if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
+      ring = ring.slice(0, -1);
+    }
+    const shape = {
+      footprint:  ring.map(c => ({ lat: c[1], lon: c[0] })),
+      height:     Number(feature.properties?.height)     || Number(feature.properties?.render_height) || 10,
+      min_height: Number(feature.properties?.min_height) || 0,
+    };
+    try { localStorage.setItem('symbio_building_shape', JSON.stringify(shape)); } catch {}
+  }
+
+  const name = feature.properties?.name || null;
   openBuildingPopup(e.lngLat.lat, e.lngLat.lng, name, false);
 }
 
