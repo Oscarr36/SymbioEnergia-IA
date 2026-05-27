@@ -505,7 +505,7 @@ Declaración conforme a la sección 11 de los Términos y Condiciones del hackat
 | Flask 3.x | BSD-3 | Framework web, rutas, templates | No (uso estándar) |
 | SQLAlchemy 2.x | MIT | ORM MySQL, modelos de datos | No (uso estándar) |
 | Three.js 0.163 | MIT | Viewer 3D edificios, materiales, animación solar | Sí — clase `SymbioScene` completa |
-| Mapbox GL JS 3.4 | Mapbox ToS | Mapa 3D Standard style, capas, detección clics | Sí — integración Overpass, feature-state, M3 Search |
+| Mapbox GL JS 3.4 ¹ | Mapbox ToS | Mapa 3D Standard style, capas, detección clics | Sí — integración Overpass, feature-state, M3 Search |
 | Leaflet 1.9 | BSD-2 | Mini-mapas en agentes, polígonos OSM | Sí — integración dinámica |
 | Chart.js 4.x | MIT | Gráficas de irradiación mensual | No (uso estándar) |
 | Microsoft Presidio | MIT | Detección y anonimización PII | No (uso estándar con fallback regex propio) |
@@ -514,6 +514,8 @@ Declaración conforme a la sección 11 de los Términos y Condiciones del hackat
 | GROQ SDK | Apache 2.0 | Cliente LLM cloud | No |
 | Werkzeug | BSD-3 | Hash de contraseñas PBKDF2 | No |
 | pytest 7.x | MIT | 56 tests unitarios | No |
+
+¹ **Nota sobre Mapbox GL JS:** se utiliza para la demo en nivel TRL4, que requiere el Standard style 3D de Mapbox (edificios extruidos con iluminación atmosférica real, sombras direccionales y vista crepuscular) para mostrar el potencial visual de la plataforma ante el jurado. La dependencia es **intercambiable por [MapLibre GL JS](https://maplibre.org/) (BSD-2, open source)** en cualquier momento: la API es compatible en más del 95% y el resto del código (Overpass, agentes, popups, footprint capture) no cambia. La migración completa está planificada en v0.4.0.
 
 **Todo el código de negocio** (6 agentes, servicios de integración de APIs, cálculos financieros, motor de comunidades energéticas, evaluación HRIA, cadena LLM con anonimización) es **desarrollo original del hackathon**, escrito desde cero a partir del 22 de mayo de 2026.
 
