@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/navbar-logo.jpg" alt="SymbioEnergia IA" height="72">
+  <img src="docs/img/navbar-logo.png" alt="SymbioEnergia IA" height="72">
 </p>
 
 <h2 align="center">SymbioEnergia IA</h2>
