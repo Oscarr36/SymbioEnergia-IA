@@ -566,13 +566,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Viewer 3D muestra ahora el edificio real del mapa (footprint Mapbox). Paneles solares eliminados del viewer.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Viewer 3D muestra únicamente el volumen puro del edificio sin ningún elemento decorativo.
 
 ### Contexto
-Sesión 2026-05-26 (Lucía): viewer 3D mejorado — al hacer clic en un edificio en el mapa, se captura el polígono real de Mapbox (streets-v8) + altura y se guarda en localStorage. En /estudio, el edificio real se renderiza inmediatamente en Three.js antes de que llegue ninguna respuesta de la API. Los paneles solares fueron eliminados completamente del viewer (visual y código).
+Sesión 2026-05-27 (Lucía): limpieza final del viewer 3D — eliminados los elementos decorativos restantes del tejado y fachada (`_addRoofTopDetails` y `_addFacadeWindows`) que añadían cajas HVAC, ventiladores, skylights azules y ventanas. El viewer 3D muestra ahora solo el edificio extruido sin ningún añadido.
 
 ### Último paso tomado
-Eliminación completa de código de paneles solares: `_placeSolarPanels()`, `_generateSolarPanels()`, `panelsGroup`, `panelsMesh`, modo `paneles` en `setMode()`, y parámetros `panel_count`/`roof_slope` en `buildFromFootprint`.
+Eliminadas las llamadas a `_addRoofTopDetails(bbox, shape, height)` y `_addFacadeWindows(...)` de `buildFromFootprint` en `scene3d.js` (~línea 307). El bloque "Detalles de cubierta y fachada" fue suprimido completamente.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -790,6 +790,9 @@ Eliminación completa de código de paneles solares: `_placeSolarPanels()`, `_ge
 - [x] 2026-05-26 — scene3d.js: eliminados `_placeSolarPanels()`, `_generateSolarPanels()`, `panelsGroup`, `panelsMesh`, modo `paneles` en setMode(), parámetros `panel_count`/`roof_slope` en buildFromFootprint
 - [x] 2026-05-26 — scene3d.js: `_buildDefaultBuilding()` sin paneles solares
 
+### Completado esta sesión (Lucía, 2026-05-27)
+- [x] 2026-05-27 — scene3d.js: eliminadas llamadas a `_addRoofTopDetails` y `_addFacadeWindows` de `buildFromFootprint` — el viewer 3D muestra solo el volumen puro del edificio sin cajas HVAC, skylights ni ventanas
+
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -891,3 +894,4 @@ Eliminación completa de código de paneles solares: `_placeSolarPanels()`, `_ge
 | 2026-05-25 | Óscar/AI | PVGIS JRC EU como fuente primaria radiación solar en climate_service (Open-Meteo para meteo). Balance mensual "Bizum energético" en symbiosis_service (PVGIS×kWp - consumo vecinos). Contrato CE tipo RD-ley 7/2026 imprimible en /contrato-ce. Botón "Generar Contrato CE" en /simbiosis. Parámetro ?kwp en /api/symbiosis. |
 | 2026-05-25 | Óscar/AI | Building selection funcional: inject_active_building context processor + redirect helper + navbar dinámico con coords edificio activo. /estudio pantalla no-building + geo tab Leaflet mini-mapa real + territory strip. Fix: wizard animación restart. Fix: 3 procesos Flask stale eliminados. kwp propagado end-to-end. |
 | 2026-05-26 | Lucía/AI | Viewer 3D: footprint real del edificio Mapbox (streets-v8) capturado al clic → localStorage → renderizado inmediato en Three.js antes de respuesta API. Paneles solares eliminados completamente del viewer (métodos, grupos, modo paneles, parámetros). |
+| 2026-05-27 | Lucía/AI | scene3d.js: eliminados elementos decorativos restantes del viewer 3D — `_addRoofTopDetails` y `_addFacadeWindows` suprimidos de `buildFromFootprint`. Edificio 3D ahora es volumen puro sin cajas HVAC, skylights azules ni ventanas. |

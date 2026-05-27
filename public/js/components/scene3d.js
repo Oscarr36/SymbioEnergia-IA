@@ -105,7 +105,6 @@ export class SymbioScene {
     this.edgeLine         = null;
     this._footprintMats   = null;
     this._defaultBuilding = null;
-
     // ── Simulación solar ──────────────────────────────────────────────────────
     // _simTime ∈ [0,1]: 0 = 06:00 (amanecer), 1 = 20:00 (ocaso)
     this._simTime       = 0.38;   // ≈ 11:19 — sol alto para la demo
@@ -230,13 +229,11 @@ export class SymbioScene {
       new THREE.LineBasicMaterial({ color: 0x078080, transparent: true, opacity: 0.35 })
     ));
 
-    this._addWindowsToBox(group, w, h, d);
-    this._addBandsToBox(group, w, d, h);
-    this._addRoofBoxDetails(group, -w / 2, w / 2, -d / 2, d / 2, h);
 
     this._maxKwp = 0;
     this._defaultBuilding = group;
     this.buildingGroup.add(group);
+
     this.controls.target.set(0, h / 4, 0);
     this.camera.position.set(42, 18, 50);
     this.controls.update();
@@ -307,14 +304,7 @@ export class SymbioScene {
     this.sunLight.target.position.set(bCenter.x, 0, bCenter.z);
     this.sunLight.target.updateMatrixWorld();
 
-    // ── 4. Detalles de cubierta y fachada ────────────────────────────────────
-    this._addRoofTopDetails(bbox, shape, height);
-    this._addFacadeWindows(
-      polygonCoords.map(([x, y]) => new THREE.Vector2(x, y)),
-      height
-    );
-
-    // ── 5. Cámara ────────────────────────────────────────────────────────────
+    // ── 4. Cámara ────────────────────────────────────────────────────────────
     this.controls.target.set(bCenter.x, height / 4, bCenter.z);
     const diag    = Math.max(bbox.max.x - bbox.min.x, bbox.max.z - bbox.min.z);
     const camDist = diag * 1.5 + 25;
@@ -414,7 +404,6 @@ export class SymbioScene {
     this._buildingLon = lon;
   }
 
-  // ── InstancedMesh paneles solares (footprint) ─────────────────────────────
   // ── Ventanas fachada (footprint) ─────────────────────────────────────────
   _addFacadeWindows(pts2D, height) {
     const nRows = Math.max(1, Math.floor(height / 2.5));
@@ -603,7 +592,7 @@ export class SymbioScene {
   }
 
   // ── Cambio de modo visual ─────────────────────────────────────────────────
-  setMode(mode) {
+  setMode(mode, data = {}) {
     this.currentMode = mode;
 
     this.buildingGroup.visible = mode !== 'lidar';
