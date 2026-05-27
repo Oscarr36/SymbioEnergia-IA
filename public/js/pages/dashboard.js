@@ -428,7 +428,10 @@ function openBuildingPopup(lat, lng, name, claimed, areaM2 = null, heightM = nul
   if (name)                  apiUrl += `&name=${encodeURIComponent(name)}`;
 
   fetch(apiUrl)
-    .then(r => r.json())
+    .then(r => {
+      if (r.status === 429) throw Object.assign(new Error('rate-limit'), { is429: true });
+      return r.json();
+    })
     .then(data => {
       if (data.error) throw new Error(data.error);
       const fmt    = n => new Intl.NumberFormat('es-ES').format(n);
@@ -484,11 +487,14 @@ function openBuildingPopup(lat, lng, name, claimed, areaM2 = null, heightM = nul
           </div>
         </div>`);
     })
-    .catch(() => {
+    .catch(err => {
+      const msg = err.is429
+        ? 'Demasiadas consultas seguidas. Espera unos segundos y vuelve a hacer clic.'
+        : 'No se pudo cargar el análisis.';
       popup.setHTML(`
         <div class="building-popup">
           <div class="building-popup__error">
-            No se pudo cargar el análisis.
+            ${msg}
             <a href="/estudio?lat=${latStr}&lon=${lonStr}">Ir a estudio →</a>
           </div>
         </div>`);
