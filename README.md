@@ -45,13 +45,22 @@ Mientras tanto, todos los datos necesarios para ese análisis son **públicos y 
 
 ## La solución
 
+<p align="center">
+  <strong>Cada nave industrial es una central energética esperando ser activada.</strong><br>
+  SymbioEnergia IA la convierte en un activo rentable — con ROI calculado, subvenciones identificadas,<br>
+  contrato de comunidad energética generado y cifras listas para el banco.<br><br>
+  <strong>30 segundos · Sin visita técnica · Sin consultoría · Sin coste</strong>
+</p>
+
+---
+
 <table>
 <tr>
 <td width="50%" valign="top">
 
 ### Qué es
 
-Una **plataforma de IA agéntica end-to-end** que convierte unas coordenadas GPS en un plan de acción energético completo — con documentos listos para firmar y cifras listas para presentar a un banco.
+Una **plataforma de IA agéntica end-to-end**: das unas coordenadas GPS y obtienes un plan de acción energético completo — documentos listos para firmar, cifras listas para presentar a un banco, y una comunidad energética con tus vecinos de polígono ya diseñada.
 
 **Sin visita técnica · Sin consultoría · Sin coste**
 
