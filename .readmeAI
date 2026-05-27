@@ -434,6 +434,8 @@ SymbioEnergia-IA/
 | `solarClassify(kwh)` | `public/js/pages/climate.js` | Clasifica producción anual en Excelente/Muy buena/Buena/Media/Baja dentro del rango España 800-1800 kWh/kWp |
 | `skyIcon(cloudPct)` | `public/js/pages/climate.js` | Devuelve SVG inline de sol/parcialmente nublado/nublado según % nubosidad |
 | `renderHoursVisual(annualHours)` | `public/js/pages/climate.js` | Rellena 12 mini-barras proporcionales a horas de sol mensuales estimadas |
+| `renderInstantPower(radiationW, kwp)` | `public/js/pages/climate.js` | Calcula y renderiza generación instantánea en kW y proyección diaria kWh; usa PR=0.82 y peakSunHours=5.5; lee kwp de URL param `?kwp=` (default 50) |
+| `_drawSimbiosisNetwork(neighbors)` | `public/js/pages/estudio.js` | Canvas animado de red energética: hex grid, bezier curved connections, paquetes diamante con trails, eased motion; se cancela al salir del pane simbiosis |
 | `paybackClassify(years)` | `public/js/pages/financial.js` | Clasifica payback en Excelente/Muy bueno/Bueno/Aceptable/Revisar con color y badge |
 | `tirClassify(pct)` | `public/js/pages/financial.js` | Clasifica TIR (>15% Excelente, >10% Muy buena, >7% Buena) |
 | `renderTimeline(paybackNet, paybackGross)` | `public/js/pages/financial.js` | Anima timeline CSS 0-20 años: recovery ámbar hasta payback neto, profit verde desde payback hasta 20a, marcas net/gross |
@@ -575,13 +577,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Rediseño visual completo de las páginas de agentes standalone (/geo, /clima, /financiero) + mejoras UX en el dashboard y en la tab Geo de /estudio. Todas las páginas rediseñadas; pendiente vídeo demo y HRIA.
+Pulido visual de páginas de agentes standalone completado. Pendiente vídeo demo y HRIA (deadline 29 mayo 2026).
 
 ### Contexto
-Sesión 2026-05-27 (Óscar): rediseño UX/UI completo de las páginas de agentes. Se aplicó un patrón coherente en todos: loading animado temático (rings dual), hero row con KPIs grandes + clasificaciones, visualizaciones canvas custom (brújula, perfil de pendiente, timeline de payback), y correcciones de z-index en el panel del mapa. Se hizo Renovables la pestaña por defecto en /estudio y se rediseñó la tab Geo con hero scan header + KPI grid 3+3.
+Sesión 2026-05-27 (Lucía/AI): pulido visual de /simbiosis, /normativa, /financiero y /clima. Se añadió título bicolor a /simbiosis y /normativa, ring de autosuficiencia con gradiente SVG, canvas de red profesional en el pane simbiosis de /estudio, stats grid en /normativa, sección proyectos EU. Se rediseñó /clima con 2 cards (condiciones actuales + generación estimada), estimación instantánea de kW/kWh según radiación real, y se unificó la paleta para mayor seriedad (sin colores eléctricos, sin azul/verde vivo, ámbar oscuro #d97706 como único acento en clima).
 
 ### Último paso tomado
-Rediseño completo de `/financiero`: payback hero con timeline animado 0-20 años (zona recuperación ámbar + zona beneficio verde), 3 KPI cards (VAN/TIR/Ahorro), instalación con barra de desglose subvención/inversión neta, y card de financiación bancaria con split visual 70%/30%.
+Paleta clima: reemplazo teal→ámbar (#d97706) en todos los elementos de acento (valor kW generación, barra progreso, barras horas sol, barras gráfico). Negro queda negro.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -652,6 +654,10 @@ Rediseño completo de `/financiero`: payback hero con timeline animado 0-20 año
 | 2026-05-27 | Weather hero card en /clima con condiciones actuales en tiempo real | KPIs planos dentro de grid general | La temperatura y nubosidad actuales dan contexto inmediato al usuario; el widget solo aparece si /api/weather responde correctamente |
 | 2026-05-27 | Payback hero full-width como primera sección en /financiero | Payback en grid general junto a otros KPIs | El payback es el único número que importa a un responsable de operaciones; hacerlo protagonista antes de cualquier otro dato mejora el impacto del pitch |
 | 2026-05-27 | Timeline visual CSS (recovery ámbar + profit verde) en /financiero | Gráfico Chart.js de flujo de caja | Sin añadir dependencia externa; la timeline CSS animada transmite el mismo mensaje (cuándo se recupera la inversión) con menor complejidad |
+| 2026-05-27 | Canvas red profesional en pane simbiosis de /estudio: hex grid + bezier + paquetes diamante | SVG estático anterior | El canvas canvas SVG era demasiado simple; la animación con paquetes de energía transmite flujo activo entre empresas — clave para el pitch |
+| 2026-05-27 | 2 cards separadas en /clima (condiciones actuales + generación estimada) | Una sola card fusionada | Separar responsabilidades mejora la legibilidad; la estimación de generación merece su propio espacio al ser un KPI financiero independiente |
+| 2026-05-27 | Mapbox default cambiado de UNIZAR (41.6488, -0.8913) a Teruel capital (40.3456, -1.1065) | Mantener Zaragoza/UNIZAR | El vídeo demo usa el Polígono Industrial Teruel Norte; arrancar en Teruel es más directo para la demo y para los datos reales |
+| 2026-05-27 | Paleta /clima: ámbar oscuro #d97706 como único acento, sin teal | Mantener teal/leaf como en otros agentes | /clima tiene temática solar → ámbar coherente; en /geo y /simbiosis el teal representa red/energía; paleta diferenciada por agente da personalidad sin romper el sistema |
 
 ---
 
@@ -824,6 +830,19 @@ Rediseño completo de `/financiero`: payback hero con timeline animado 0-20 año
 - [x] 2026-05-27 — Redesign /financiero completo: loading €-rings verdes, payback hero full-width con timeline 0-20a (recovery ámbar → profit verde, marcas net/gross), 3 KPI cards (VAN/TIR+badge/ahorro), detail row 2 col (instalación con barra desglose subvención + financiación con split visual 70/30)
 - [x] 2026-05-27 — financial.js: paybackClassify(), tirClassify(), renderTimeline() con profit div animado
 
+### Completado esta sesión (Lucía, 2026-05-27 sesión 2)
+- [x] 2026-05-27 — Títulos bicolor en /simbiosis (`Red Energética del <em>Polígono</em>`) y /normativa (`Marco <em>Regulatorio</em>`); misma clase patrón que /geo y /clima
+- [x] 2026-05-27 — Ring autosuficiencia en /simbiosis: gradiente SVG `<linearGradient>` #4cc9f0→#078080 + `filter:drop-shadow` en stroke
+- [x] 2026-05-27 — Canvas red profesional en pane simbiosis de /estudio: hex grid, bezier curved connections, paquetes diamante con trails y eased motion, paleta dark #0f1520; cancelado al salir del pane
+- [x] 2026-05-27 — Pane normativa en /estudio: pane-scan-hero--normativa + norm-kpi-row (2 cards: estado normativo + tope máximo subvención) + badge conteo convocatorias
+- [x] 2026-05-27 — /normativa: stats grid 4 columnas + sección proyectos EU; subsidy cards con barra porcentaje y estado abierto/cerrado
+- [x] 2026-05-27 — /simbiosis: título bicolor + gradiente ring (ya arriba)
+- [x] 2026-05-27 — Paleta /normativa y /financiero unificada: azul eliminado, ámbar stat cards → ink neutro, morado (#818cf8) → ink-soft, verde eléctrico (#4ade80) → var(--leaf)
+- [x] 2026-05-27 — /clima: animación canvas weather implementada y luego eliminada (fondo negro intrusivo); gráfico fondo claro con rejilla oscura
+- [x] 2026-05-27 — /clima: 2 cards separadas (condiciones actuales + generación estimada); `renderInstantPower()` con kW instantáneos, barra progreso y kWh proyectados; kwp configurable via URL param
+- [x] 2026-05-27 — Mapbox default cambiado a Teruel capital (40.3456, -1.1065)
+- [x] 2026-05-27 — Paleta /clima: ámbar oscuro #d97706 como único acento; barras gráfico gris→ámbar; badge fuente PVGIS neutro; overline gris muted
+
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -933,3 +952,5 @@ Rediseño completo de `/financiero`: payback hero con timeline animado 0-20 año
 | 2026-05-27 | Lucía/AI | Reemplazo completo de scene3d.js y estudio.js con versiones descargadas. scene3d.js restaura paneles solares (`_placeSolarPanels`, `updateSolarPanels`, `panelsGroup`) eliminados en sesión anterior; métodos decorativos existen pero no se invocan desde `buildFromFootprint`. |
 | 2026-05-27 | Lucía/AI | Fix paneles solares viewer 3D: (1) rejilla centrada en cubierta (nCols/nRows + startX/startZ), (2) _pointInShape corregido con -cz (shape.y = -3D.z tras rotateX), (3) rotation.x = +tiltRad para orientación sur correcta en España. |
 | 2026-05-27 | Lucía/AI | Resuelto conflicto de rebase en scene3d.js (comentario duplicado en _placeSolarPanels); push exitoso a origin/main. |
+| 2026-05-27 (sesión 2) | Lucía/AI | Pulido visual páginas agentes: /simbiosis y /normativa con título bicolor; ring autosuficiencia con gradiente SVG + drop-shadow; canvas red profesional (hex grid, bezier, paquetes diamante) en pane simbiosis de /estudio; stats grid + sección EU en /normativa; animación weather canvas en /clima (desactivada después); 2 cards en /clima (condiciones + generación estimada kW/kWh). Paleta /normativa y /financiero unificada a teal de marca eliminando azul/ámbar/morado vivo. Mapbox default cambiado a Teruel capital (40.3456, -1.1065). |
+| 2026-05-27 | Lucía/AI | Pulido final /clima: ámbar oscuro #d97706 como único acento, sin verde/teal en ningún elemento; barras gráfico gris→ámbar; badge solar neutro; gráfico con fondo claro y rejilla oscura; animación canvas eliminada. BD exportada 175 KB. |
