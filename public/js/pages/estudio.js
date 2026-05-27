@@ -534,21 +534,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // ── Leaflet mini-map (geo tab) ──────────────────────────────────────
-        const _geoMapEl = document.getElementById('geo-location-map');
-        if (_geoMapEl && typeof L !== 'undefined') {
-          if (window._geoLeafletMap) { window._geoLeafletMap.remove(); window._geoLeafletMap = null; }
-          const _lmap = L.map('geo-location-map', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false }).setView([lat, lon], 17);
+        // Se guarda la config para inicializar cuando el tab geo sea visible por primera vez,
+        // evitando el problema de Leaflet con contenedores display:none (dimensión cero).
+        window._geoMapPending = { lat, lon, fp };
+        if (window._geoLeafletMap) { window._geoLeafletMap.remove(); window._geoLeafletMap = null; }
+
+        function _initGeoMap() {
+          const _geoMapEl = document.getElementById('geo-location-map');
+          if (!_geoMapEl || typeof L === 'undefined' || !window._geoMapPending) return;
+          const { lat: _lat, lon: _lon, fp: _fp } = window._geoMapPending;
+          window._geoMapPending = null;
+          const _lmap = L.map('geo-location-map', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false }).setView([_lat, _lon], 17);
           window._geoLeafletMap = _lmap;
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(_lmap);
-          if (fp && fp.length >= 3) {
-            const _latlngs = fp.map(p => [p.lat, p.lon]);
+          if (_fp && _fp.length >= 3) {
+            const _latlngs = _fp.map(p => [p.lat, p.lon]);
             L.polygon(_latlngs, { color: '#078080', weight: 2, fillColor: '#078080', fillOpacity: 0.25 }).addTo(_lmap);
             _lmap.fitBounds(_latlngs, { padding: [18, 18], maxZoom: 18 });
           } else {
             const _originIcon = L.divIcon({ html: `<div style="background:#078080;border-radius:50%;width:14px;height:14px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(7,128,128,0.4)"></div>`, className: '', iconSize: [14, 14], iconAnchor: [7, 7] });
-            L.marker([lat, lon], { icon: _originIcon }).addTo(_lmap);
+            L.marker([_lat, _lon], { icon: _originIcon }).addTo(_lmap);
           }
-          document.getElementById('geo-location-caption').textContent = fp ? 'OSM · Huella del edificio' : 'OpenStreetMap · Coordenadas';
+          document.getElementById('geo-location-caption').textContent = _fp ? 'OSM · Huella del edificio' : 'OpenStreetMap · Coordenadas';
+        }
+        window._initGeoMap = _initGeoMap;
+
+        // Si el tab Geo ya está activo al terminar el análisis, inicializar ahora
+        if (document.getElementById('pane-geo')?.classList.contains('active')) {
+          requestAnimationFrame(_initGeoMap);
         }
 
         // ── Territorio / municipio ──────────────────────────────────────────
@@ -1306,6 +1319,14 @@ Atentamente,
           pane.classList.add('active');
         }
       });
+
+      // Leaflet: inicializar si pendiente, o recalcular tamaño si ya existe
+      if (targetTab === 'geo') {
+        requestAnimationFrame(() => {
+          if (window._geoMapPending && window._initGeoMap) window._initGeoMap();
+          else if (window._geoLeafletMap) window._geoLeafletMap.invalidateSize();
+        });
+      }
     });
   });
 
