@@ -649,8 +649,9 @@ export class SymbioScene {
         const cx = x + PANEL_W / 2;
         const cz = z + PANEL_D / 2;
 
-        // Verificar que el centro está dentro del polígono (punto-en-polígono 2D)
-        if (!this._pointInShape(shape, cx, cz)) continue;
+        // Verificar que el centro está dentro del polígono (punto-en-polígono 2D).
+        // cz está en espacio 3D; el shape usa coordenadas donde shapeY = -3D.z, de ahí -cz.
+        if (!this._pointInShape(shape, cx, -cz)) continue;
 
         // ── Geometría del panel ────────────────────────────────────────────
         // Plano fino con relieve de marco (espesor 0.04 m)

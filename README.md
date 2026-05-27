@@ -1,92 +1,205 @@
-# SymbioEnergia IA
+<p align="center">
+  <img src="public/img/navbar-logo.png" alt="SymbioEnergia IA" height="72">
+</p>
 
-**Consultor energético autónomo para empresas industriales — IA agéntica, datos abiertos, privacidad garantizada.**
+<h2 align="center">SymbioEnergia IA</h2>
 
-> La energía más barata es la que ya tienes. Solo hay que saber dónde mirarla.
+<p align="center">
+  <strong>Consultor energético autónomo para polígonos industriales — IA agéntica, datos 100% abiertos, privacidad garantizada</strong><br>
+  <em>Una PYME sin presupuesto para auditorías energéticas obtiene en segundos lo mismo que una gran empresa paga 15.000 €</em>
+</p>
 
-[![Licencia Apache 2.0](https://img.shields.io/badge/licencia-Apache%202.0-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-yellow.svg)]()
-[![Hackathon IA Responsable 2026](https://img.shields.io/badge/hackathon-SEDIA%20%7C%20AESIA%20%7C%20Aragón-green.svg)]()
-[![ODS 7](https://img.shields.io/badge/ODS-7%20%7C%209%20%7C%2013-brightgreen.svg)]()
-
----
-
-## ¿Qué es SymbioEnergia IA?
-
-Una pyme que no puede permitirse una auditoría energética de 15.000 € puede obtener en segundos, gratis y sin visita técnica:
-
-- **Análisis del tejado** por coordenada exacta, con datos LiDAR del PNOA (IGN) y viewer 3D interactivo
-- **Radiación solar real** a partir de datos ERA5 de Open-Meteo (3 años de histórico por punto)
-- **Comunidades energéticas** con empresas vecinas en radio de 5 km, conforme al RD-ley 7/2026
-- **Subvenciones aplicables** — STEP Aragón (hasta 500.000 €), MOVES III, ICO, Horizon Europe, LIFE, FEDER/PREAR, REPowerEU
-- **ROI, payback y VAN** calculados con precios OMIE reales y escenarios de financiación bancaria
-- **Informe ejecutivo IA** generado por LLaMA 3.3-70b, con anonimización PII antes de cada consulta (AI Act compliant)
-
-Todo con **fuentes 100% abiertas y gratuitas**. Sin APIs de pago como núcleo. Con trazabilidad completa de cada dato.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache%202.0-blue.svg" alt="Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-yellow.svg" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/TRL%20inicial-2-orange.svg" alt="TRL inicial 2">
+  <img src="https://img.shields.io/badge/TRL%20objetivo-4-brightgreen.svg" alt="TRL objetivo 4">
+  <img src="https://img.shields.io/badge/hackathon-SEDIA%20%7C%20AESIA%20%7C%20Aragón%202026-green.svg" alt="Hackathon">
+  <img src="https://img.shields.io/badge/ODS-7%20%7C%209%20%7C%2013-teal.svg" alt="ODS 7 9 13">
+  <img src="https://img.shields.io/badge/HRIA-evaluado%20PNUD-purple.svg" alt="HRIA PNUD">
+</p>
 
 ---
 
-## Demo rápida
+## El problema
+
+Las empresas industriales de España **gastan de media un 35% más en energía de lo necesario** porque no tienen acceso a asesoramiento energético personalizado. Una auditoría profesional cuesta entre 5.000 € y 20.000 €, tarda semanas y requiere visita técnica. Las 3.500 pymes de los polígonos industriales de Aragón no pueden permitírselo.
+
+Mientras tanto, todos los datos necesarios para ese análisis son **públicos y gratuitos**: geometría de edificios (OSM), radiación solar (PVGIS, Comisión Europea), precios eléctricos (OMIE), subvenciones (BOE/BOA/IDAE). Solo hace falta la IA para integrarlos.
+
+## La solución
+
+SymbioEnergia IA es una **plataforma de IA agéntica** que orquesta 6 agentes especializados para generar en segundos un análisis energético completo de cualquier nave industrial a partir de sus coordenadas GPS. Sin visita técnica. Sin coste. Sin datos sensibles en la nube.
+
+**Innovación clave:** primera herramienta open source que combina análisis LiDAR de cubierta + irradiación PVGIS (JRC, UE) + comunidades energéticas RD-ley 7/2026 (radio 5 km) + subvenciones en tiempo real + evaluación HRIA integrada en la lógica de negocio — no como trámite final.
+
+---
+
+## Capturas de pantalla
+
+### Mapa de la Red Energética
+> Mapbox GL JS Standard style · Edificios extruidos con altura real (Overpass API/OSM) · Vista crepuscular con sombras físicas reales · Búsqueda M3 con Nominatim
+
+![Mapa 3D Red Energética](docs/img/FireShot%20Capture%20054%20-%20Mapa%20de%20la%20Red%20Energética%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+Haz clic en cualquier nave del polígono → footprint real capturado desde Mapbox streets-v8 → análisis instantáneo.
+
+---
+
+### Agente Geo-Scanner · Análisis LiDAR de Cubierta
+> Geometría del edificio calculada desde **Overpass API (OSM)** · Nube de puntos **LiDAR procedimental** inspirada en datos PNOA-IGN · Área útil, capacidad máxima kWp, pendiente y orientación del tejado
+
+![Geo-Scanner LiDAR](docs/img/FireShot%20Capture%20051%20-%20Mapa%20de%20la%20Red%20Energética%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+| Dato mostrado | Fuente | Nivel confianza |
+|---------------|--------|-----------------|
+| Área total / útil | OpenStreetMap · Overpass API | Alta (OSM real) |
+| Capacidad solar (kWp) | Cálculo sobre footprint OSM | Alta |
+| Altura del edificio | Overpass API (`building:height`) | Alta |
+| Pendiente y orientación | Estimación geométrica | Media |
+| Nube de puntos LiDAR | Simulación procedimental PNOA-IGN | Simulada (declarada) |
+
+---
+
+### Agente Clima · Potencial Solar y Climático
+> Irradiación solar real: **PVGIS (Joint Research Centre, Comisión Europea)** · Temperatura y viento: **Open-Meteo ERA5 (ECMWF)** · Producción mensual desglosada
+
+![Agente Clima PVGIS](docs/img/FireShot%20Capture%20053%20-%20Agente%20Clima%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+**Por qué PVGIS y no otra fuente:** el JRC es el organismo científico de la Comisión Europea para energía renovable. Sus datos son la referencia institucional de la UE para proyectos fotovoltaicos, con calibración satelital desde 2005. Confianza máxima declarada en la UI.
+
+---
+
+### Agente Simbiosis · Red Energética del Polígono
+> Matching de empresas vecinas en radio **5 km** (RD-ley 7/2026) · **"Bizum energético"** — balance mensual kWh · Contrato CE auto-generado · Evaluación HRIA integrada
+
+![Red Polígono Simbiosis](docs/img/FireShot%20Capture%20056%20-%20Red%20Polígono%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+El agente verifica **antes de recomendar**: ruido de aerogeneradores en zonas residenciales, sombras sobre vecinos, barreras digitales para PYMES. HRIA score: 0–100. Si los datos son insuficientes, el sistema lo declara explícitamente.
+
+---
+
+### Agente Normativa · Subvenciones Aplicables
+> Convocatorias actualizadas desde **BOE, BOA (Aragón), IDAE** y programas europeos (Horizon, LIFE, FEDER/PREAR, InvestEU, REPowerEU)
+
+![Agente Normativa Subvenciones](docs/img/FireShot%20Capture%20057%20-%20Agente%20Normativa%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+| Programa | Importe máx. | Fuente |
+|----------|-------------|--------|
+| STEP Aragón 2026 | 500.000 € | BOA |
+| Incentivos Autoconsumo Compartido DCAA | 160.000 € | BOA |
+| MOVES III Singulares | 40% inversión | BOE / IDAE |
+| Línea ICO Empresas y Emprendedores | 12.500.000 € | ICO |
+| Programas europeos (Horizon, LIFE…) | Variable | CORDIS / CE |
+
+---
+
+### Agente Financiero · Viabilidad Económica
+> ROI, payback, VAN a 15 años y TIR · Sizing óptimo de instalación · Precios eléctricos **pool OMIE** (mercado ibérico) · Escenario de financiación bancaria incluido
+
+![Agente Financiero ROI](docs/img/FireShot%20Capture%20058%20-%20Agente%20Financiero%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+Ejemplo real (Polígono Industrial Teruel Norte, 185.000 kWh/año):
+
+| Indicador | Valor | Con subvención STEP |
+|-----------|-------|---------------------|
+| Capacidad óptima | 73 kWp | — |
+| Inversión total | 76.650 € | 45.990 € neta |
+| Payback | 6,1 años | **3,6 años** |
+| VAN 15 años | 100.452 € | — |
+| TIR | 27,9% | — |
+| Ahorro neto/año | **12.662 €** | — |
+
+---
+
+### Panel Mi Empresa · Perfil Autenticado
+> Historial de análisis · Proyección de ahorro acumulado a 25 años · Anonimización PII (AI Act compliant) · IA local disponible (datos sin salir del servidor)
+
+![Panel Mi Empresa](docs/img/FireShot%20Capture%20060%20-%20Mi%20Empresa%20·%20Oscar%20Bussines%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+---
+
+### Viewer 3D · Estudio del Edificio
+> Three.js · Footprint real del edificio desde Mapbox streets-v8 · Modos: General, Solar, Sombras, Paneles, LiDAR · HUD de generación solar animado en tiempo real
+
+![Estudio 3D LiDAR](docs/img/FireShot%20Capture%20062%20-%20Estudio%20LiDAR%20y%20Simbiosis%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+---
+
+## Cómo se integra la IA
+
+SymbioEnergia no usa la IA como chatbot decorativo. Es el núcleo funcional de la plataforma:
 
 ```
-python run.py
-# Abrir http://localhost:5000
-# Buscar empresa en el mapa → clic en edificio → análisis completo en 5 agentes
+Usuario hace clic en un edificio del mapa
+           │
+           ▼
+  6 Agentes IA en paralelo (Promise.all, AbortController 18s)
+  ┌─────────────────────────────────────────────────────────┐
+  │  Agente Geo       → LiDAR + footprint OSM               │
+  │  Agente Clima     → PVGIS JRC + Open-Meteo ERA5         │
+  │  Agente Simbiosis → Matching vecinos RD-ley 7/2026      │
+  │  Agente Normativa → BOE/BOA/IDAE + 5 programas UE      │
+  │  Agente Financiero→ OMIE + ROI/payback/VAN/TIR          │
+  │  Agente Renovables→ Solar/eólica/biomasa/mini-hidro     │
+  └─────────────────────────────────────────────────────────┘
+           │
+           ▼
+  Anonimización PII (Presidio + regex) ← AI Act compliance
+           │
+           ▼
+  LLM: Ollama local (privado) → GROQ LLaMA-3.3-70b → fallback estructurado
+           │
+           ▼
+  Informe ejecutivo con trazabilidad completa:
+  fuente de dato + nivel de confianza + fecha de consulta
 ```
 
-Flujo completo:
-
-```
-Mapa 3D (Mapbox GL JS) → búsqueda M3 Search Bar → footprint OSM
-    ↓
-Viewer 3D (Three.js) + nube de puntos LiDAR procedimental
-    ↓
-5 agentes en paralelo (Promise.all, AbortController 18s):
-  Geo-Scanner  →  LiDAR PNOA + Overpass API
-  Clima        →  Open-Meteo ERA5 (datos reales, 3 años)
-  Simbiosis    →  Empresas vecinas OSM + BD registradas (RD-ley 7/2026, radio 5 km)
-  Normativa    →  Subvenciones BOA/IDAE + 5 programas europeos
-  Financiero   →  ROI / payback / VAN / TIR + escenario bancario OMIE
-    ↓
-Análisis guardado en BD MySQL (10 tablas con FK)
-    ↓
-Informe IA → Ollama local → GROQ LLaMA-3.3-70b → fallback estructurado
-```
+**Cadena de proveedores LLM** — privacidad por diseño:
+- **Ollama local** (localhost:11434): los datos nunca salen del servidor. Prioridad 1.
+- **GROQ cloud** (LLaMA-3.3-70b): activado solo si Ollama no está disponible. Datos anonimizados antes de enviar.
+- **Fallback estructurado local**: siempre disponible. Sin dependencias de red.
 
 ---
 
 ## Instalación
 
-### Requisitos
+### Requisitos previos
 
 - Python 3.11+
 - MySQL 8.x (XAMPP recomendado en Windows, MySQL nativo en Linux/macOS)
 - Git
+- Token gratuito de Mapbox ([mapbox.com](https://www.mapbox.com))
 
 ### Paso a paso
 
 ```bash
+# 1. Clonar el repositorio
 git clone https://github.com/Oscarr36/SymbioEnergia-IA.git
 cd SymbioEnergia-IA
 
+# 2. Entorno virtual
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 # source .venv/bin/activate   # Linux/macOS
 
+# 3. Dependencias
 pip install -r requirements.txt
 
+# 4. Configurar variables de entorno
 cp config/.env.example config/.env
-# Editar config/.env — al menos FLASK_SECRET_KEY y MAPBOX_TOKEN son obligatorios
+# Editar config/.env — mínimo obligatorio: FLASK_SECRET_KEY y MAPBOX_TOKEN
 ```
 
-Inicializar la base de datos (crea las tablas, inserta usuario demo):
+### Base de datos
 
 ```bash
-# Asegúrate de que MySQL está corriendo (XAMPP → Start MySQL)
+# MySQL debe estar corriendo (XAMPP → Start MySQL, o mysqld)
 python scripts/db_init.py
+# Crea la BD, aplica el schema (10 tablas con FK), siembra usuario demo
 ```
 
-Arrancar:
+### Arrancar
 
 ```bash
 python run.py
@@ -95,34 +208,72 @@ python run.py
 
 ### Variables de entorno
 
-| Variable | Para qué sirve | Fallback si no está |
-|----------|---------------|---------------------|
-| `FLASK_SECRET_KEY` | Firma sesiones Flask | **Obligatoria** |
-| `MAPBOX_TOKEN` | Mapa 3D con edificios extruidos | **Obligatoria** (token gratuito en mapbox.com) |
-| `MYSQL_HOST` | Host BD | `localhost` |
-| `MYSQL_PORT` | Puerto BD | `3306` |
-| `MYSQL_USER` | Usuario BD | `root` |
-| `MYSQL_PASSWORD` | Contraseña BD | `` (vacía en XAMPP por defecto) |
-| `MYSQL_DB` | Nombre base de datos | `symbioenergia` |
-| `GROQ_API_KEY` | LLM cloud LLaMA-3.3-70b | Fallback estructurado local |
-| `AEMET_API_KEY` | Datos clima AEMET oficial | Open-Meteo ERA5 (gratuito, sin clave) |
-| `GOOGLE_GEOCODING_API_KEY` | Geocodificación mejorada | Nominatim OSM (gratuito) |
-| `OLLAMA_MODEL` | Modelo Ollama local | `llama3.2` |
+| Variable | Descripción | Obligatoria |
+|----------|-------------|-------------|
+| `FLASK_SECRET_KEY` | Firma de sesiones Flask | **Sí** |
+| `MAPBOX_TOKEN` | Mapa 3D con edificios extruidos | **Sí** (gratuito) |
+| `MYSQL_HOST` | Host MySQL | No (`localhost`) |
+| `MYSQL_PORT` | Puerto MySQL | No (`3306`) |
+| `MYSQL_USER` | Usuario MySQL | No (`root`) |
+| `MYSQL_PASSWORD` | Contraseña MySQL | No (vacía en XAMPP) |
+| `MYSQL_DB` | Nombre base de datos | No (`symbioenergia`) |
+| `GROQ_API_KEY` | LLM cloud LLaMA-3.3-70b | No (fallback local) |
+| `AEMET_API_KEY` | Datos clima AEMET | No (Open-Meteo fallback) |
+| `GOOGLE_GEOCODING_API_KEY` | Geocodificación mejorada | No (Nominatim fallback) |
 
-### IA local con Ollama (datos nunca salen del servidor)
+### IA local con Ollama (datos sin salir del servidor)
 
 ```bash
 # Instalar Ollama: https://ollama.ai
 ollama pull llama3.2
 # SymbioEnergia detecta Ollama en localhost:11434 automáticamente
-# Si no hay Ollama → usa GROQ → si no → fallback estructurado local
+# Verificar: GET /api/llm/health
 ```
 
-El informe de anonimización viaja con cada respuesta de la API para trazabilidad completa.
+### Demo sin MySQL (modo degradado)
+
+La app arranca aunque MySQL no esté disponible. Los agentes de análisis funcionan con toda su capacidad; solo se deshabilitan el historial de análisis y el panel Mi Empresa.
+
+---
+
+## Flujo de usuario
+
+```
+1. Abrir http://localhost:5000
+2. Explorar el mapa 3D → buscar empresa o polígono industrial
+3. Hacer clic en una nave → popup con resumen rápido
+4. "Ver análisis completo" → Estudio 3D con los 6 agentes
+5. Revisar cada agente: Geo / Clima / Simbiosis / Normativa / Financiero / Renovables
+6. Generar informe IA ejecutivo → descargable / imprimible
+7. "Emitir Liquidación" → Bizum energético mensual (si hay CE)
+8. "Generar Contrato CE" → Estatutos RD-ley 7/2026 para firma
+9. Registrarse → guardar edificio → panel Mi Empresa con histórico
+```
+
+---
+
+## Fuentes de datos abiertas
+
+Todas las fuentes son públicas, gratuitas y con fallback si no están disponibles. Ninguna requiere pago.
+
+| Dato | Fuente | Licencia | Fallback |
+|------|--------|---------|----------|
+| Geometría de edificios | OpenStreetMap / Overpass API | ODbL | Estimación geométrica |
+| Irradiación solar | **PVGIS (JRC, Comisión Europea)** | CC BY 4.0 | Open-Meteo ERA5 |
+| Clima histórico | Open-Meteo ERA5 (ECMWF) | CC BY 4.0 | Valores medios AEMET |
+| Datos AEMET | AEMET OpenData | CC BY 4.0 | Open-Meteo |
+| Precios eléctricos | OMIE (mercado ibérico) | Datos abiertos | Tarifa regulada estimada |
+| Subvenciones nacionales | BOE / IDAE | Datos abiertos | BD interna actualizada |
+| Subvenciones Aragón | BOA | Datos abiertos | BD interna |
+| Programas europeos | CORDIS / Horizon / LIFE | Datos abiertos | BD interna |
+| Geocodificación | Nominatim (OSM) | ODbL | Google Geocoding (opt.) |
+| Mapa base 3D | Mapbox GL JS | Mapbox ToS | — |
 
 ---
 
 ## Arquitectura
+
+**Patrón MVC con servicios desacoplados.** Las rutas no contienen lógica. Los controladores orquestan los servicios. Los servicios no se llaman entre sí. Diseñado para ser reproducible, extensible y adaptable a cualquier comunidad autónoma.
 
 ```
 SymbioEnergia-IA/
@@ -134,51 +285,49 @@ SymbioEnergia-IA/
 │   │   ├── regulatory_controller.py
 │   │   ├── financial_controller.py
 │   │   ├── llm_controller.py           # ask_llm(), ask_analysis() — rate limited
-│   │   ├── company_controller.py       # 1 empresa por usuario, dedup 50m
 │   │   ├── auth_controller.py          # login, registro, verificación email
-│   │   ├── building_summary_controller.py
-│   │   └── analysis_save_controller.py # guarda los 5 agentes en transacción
+│   │   └── analysis_save_controller.py # guarda los 6 agentes en transacción BD
 │   ├── services/             # Integraciones con APIs externas
-│   │   ├── lidar_service.py        # PNOA LiDAR (IGN) + Overpass footprints
-│   │   ├── climate_service.py      # Open-Meteo ERA5 + fallback AEMET
-│   │   ├── symbiosis_service.py    # Matching vecinos RD-ley 7/2026
+│   │   ├── lidar_service.py        # Overpass API (OSM) + LiDAR procedimental PNOA
+│   │   ├── climate_service.py      # PVGIS JRC + Open-Meteo ERA5 + fallback AEMET
+│   │   ├── symbiosis_service.py    # Matching vecinos RD-ley 7/2026 (radio 5 km)
 │   │   ├── regulatory_service.py   # BOA/IDAE + 5 programas europeos
-│   │   ├── financial_service.py    # OMIE + ROI/payback/VAN/TIR
-│   │   ├── llm_service.py          # Cadena: Ollama → GROQ → fallback
+│   │   ├── financial_service.py    # OMIE + ROI/payback/VAN/TIR + sizing óptimo
+│   │   ├── llm_service.py          # Cadena: Ollama → GROQ → fallback estructurado
 │   │   ├── anonymizer_service.py   # Presidio + regex fallback (AI Act)
-│   │   ├── email_service.py        # Verificación email SMTP
-│   │   └── rate_limiter.py         # In-memory, thread-safe
-│   ├── models/               # SQLAlchemy ORM — 10 tablas MySQL
-│   │   ├── user_model.py
-│   │   ├── company_model.py
-│   │   ├── analysis_model.py       # BuildingAnalysis
-│   │   ├── agent_results_model.py  # GeoResult, ClimateResult, FinancialResult,
-│   │   │                           # SymbiosisResult, SymbiosisNeighbor
-│   │   ├── invoice_model.py        # InvoiceUpload — facturas PDF
-│   │   └── llm_report_model.py     # LlmReport — informes IA guardados
-│   ├── routes/
-│   │   ├── web_routes.py    # HTML: /, /mapa, /estudio, /login, /mi-empresa...
-│   │   └── api_routes.py    # JSON: /api/geo, /api/climate, /api/llm...
-│   └── views/               # Templates Jinja2
-├── public/                  # CSS + JS estáticos
-│   ├── css/base/variables.css      # Todos los tokens de diseño
+│   │   └── rate_limiter.py         # In-memory, thread-safe, sin Redis
+│   ├── models/               # SQLAlchemy ORM — 10 tablas MySQL con FK y cascades
+│   └── views/                # Templates Jinja2
+├── public/
+│   ├── css/base/variables.css      # Todos los tokens de diseño (BEM)
 │   └── js/
-│       ├── components/scene3d.js   # Three.js viewer 3D (SymbioScene)
+│       ├── components/scene3d.js   # Three.js viewer 3D (SymbioScene class)
 │       └── pages/
 │           ├── dashboard.js        # Mapbox GL JS 3D + Overpass + M3 search
-│           └── estudio.js          # 5 agentes en paralelo + guardar en BD
+│           └── estudio.js          # 6 agentes en paralelo + guardar en BD
 ├── database/
-│   ├── schema.sql           # Schema MySQL con FK y cascades
-│   └── current.sql          # Volcado actual de la BD
+│   ├── schema.sql            # Schema MySQL con FK y cascades
+│   └── current.sql           # Volcado actual de la BD (actualizado en cada release)
 ├── scripts/
-│   ├── db_init.py           # Crea BD, aplica schema, siembra usuario demo
-│   └── db_export.py         # Vuelca MySQL → database/current.sql
+│   ├── db_init.py            # Idempotente: crea BD, aplica schema, siembra datos demo
+│   └── db_export.py          # Vuelca MySQL → database/current.sql
+├── tests/
+│   ├── unit/                 # 56 tests unitarios — 100% passing
+│   └── integration/
+├── docs/
+│   └── img/                  # Capturas de pantalla de la demo real
 └── config/
     ├── app_config.py
-    └── .env.example
+    └── .env.example          # Plantilla completa de variables de entorno
 ```
 
-**Patrón:** MVC con servicios desacoplados. Las rutas no contienen lógica. Los controladores orquestan los servicios. Los servicios no se llaman entre sí.
+### Tests
+
+```bash
+pytest tests/
+# 56 tests unitarios: regulatory_service, financial_service,
+# symbiosis (Haversine), anonymizer PII, rate_limiter
+```
 
 ---
 
@@ -188,19 +337,20 @@ SymbioEnergia-IA/
 
 | Método | Ruta | Parámetros | Descripción |
 |--------|------|-----------|-------------|
-| GET | `/api/geo` | `lat`, `lon` | Análisis LiDAR y geometría de cubierta |
-| GET | `/api/climate` | `lat`, `lon` | Radiación ERA5 y microclima |
-| GET | `/api/symbiosis` | `lat`, `lon` | Comunidades energéticas vecinas (RD-ley 7/2026) |
-| GET | `/api/regulatory` | `lat`, `lon` | Subvenciones aplicables |
-| GET | `/api/financial` | `lat`, `lon`, `kwh` | ROI, payback, VAN, TIR |
-| GET | `/api/building-summary` | `lat`, `lon` | Resumen rápido del edificio (rate: 30/min) |
+| GET | `/api/geo` | `lat`, `lon` | Análisis LiDAR + geometría cubierta |
+| GET | `/api/climate` | `lat`, `lon` | Irradiación PVGIS + microclima ERA5 |
+| GET | `/api/symbiosis` | `lat`, `lon`, `kwp` | CE vecinas RD-ley 7/2026 + HRIA + Bizum energético |
+| GET | `/api/regulatory` | `lat`, `lon` | Subvenciones BOE/BOA/IDAE + programas UE |
+| GET | `/api/financial` | `lat`, `lon`, `kwh` | ROI · payback · VAN · TIR + sizing óptimo |
+| GET | `/api/renewables` | `lat`, `lon` | Mix renovable: solar/eólica/biomasa/mini-hidro |
+| GET | `/api/building-summary` | `lat`, `lon` | Resumen rápido (rate: 30/min) |
 
 ### IA
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
 | POST | `/api/llm/analysis` | Informe ejecutivo IA (rate: 20/h por IP) |
-| GET | `/api/llm/health` | Estado proveedores: Ollama / GROQ / fallback |
+| GET | `/api/llm/health` | Estado: Ollama / GROQ / fallback |
 
 ### Empresas y análisis
 
@@ -208,124 +358,147 @@ SymbioEnergia-IA/
 |--------|------|-------------|
 | POST | `/api/companies` | Registrar empresa en la red Simbiosis |
 | GET | `/api/companies` | Empresas registradas en radio (`lat`, `lon`, `radius_km`) |
-| POST | `/api/analysis/save` | Guardar análisis completo en BD (5 agentes + LLM) |
+| POST | `/api/analysis/save` | Guardar análisis completo (6 agentes + LLM) |
 | GET | `/api/user/analyses` | Historial de análisis del usuario autenticado |
-| POST | `/api/user/company` | Sincronizar datos de análisis con perfil usuario |
-
----
-
-## Fuentes de datos abiertas
-
-| Dato | Fuente | Licencia |
-|------|--------|---------|
-| Geometría de edificios | OpenStreetMap / Overpass API | ODbL |
-| Nube de puntos LiDAR | PNOA IGN | CC BY 4.0 |
-| Radiación solar y clima | Open-Meteo ERA5 (ECMWF) | CC BY 4.0 |
-| Subvenciones nacionales | BOE / IDAE | Datos abiertos |
-| Subvenciones Aragón | BOA (Boletín Oficial Aragón) | Datos abiertos |
-| Proyectos europeos | Horizon Europe / CORDIS / LIFE | Datos abiertos |
-| Precios eléctricos | OMIE (mercado ibérico) | Datos abiertos |
-| Geocodificación | Nominatim (OSM) | ODbL |
-| Mapa base 3D | Mapbox GL JS (token gratuito) | Mapbox ToS |
-
-Ninguna fuente de datos requiere pago. Todas tienen fallback si no están disponibles.
 
 ---
 
 ## Seguridad y privacidad
 
-### Anonimización PII antes de cada consulta LLM
+### Anonimización PII antes de cada consulta LLM (AI Act)
 
-`anonymizer_service.py` detecta y anonimiza entidades sensibles antes de que cualquier texto llegue al modelo:
+`anonymizer_service.py` opera en dos capas antes de que cualquier texto llegue al modelo:
 
-- **Capa 1:** Microsoft Presidio (NLP — nombres, organizaciones, localizaciones)
-- **Capa 2:** Regex para CIF, NIF, IBAN, email, teléfono (fallback sin dependencias pesadas)
+- **Capa 1 — Microsoft Presidio** (NLP): detecta nombres, organizaciones, localizaciones, fechas
+- **Capa 2 — Regex** (fallback sin dependencias): CIF, NIF, IBAN, email, teléfono móvil
 
-Cada respuesta incluye `entities_found` y `method` para trazabilidad completa.
+Cada respuesta de la API incluye `entities_found` y `method` para trazabilidad completa. El usuario siempre sabe qué fue anonimizado y cómo.
 
-### IA local con Ollama
-
-Con Ollama activo en `localhost:11434`, los datos nunca salen del servidor. Cadena de proveedores:
-
-```
-Ollama local (privado)  →  GROQ cloud (LLaMA-3.3-70b)  →  fallback estructurado local
-```
-
-### Rate limiting
-
-Límites por IP, en memoria, sin dependencias externas:
+### Rate limiting (sin Redis, sin dependencias externas)
 
 | Endpoint | Límite |
 |----------|--------|
-| LLM (`/api/llm/*`) | 20 req / hora |
-| Building summary | 30 req / minuto |
-| Registro de usuario | 5 req / hora |
-| Reenvío email verificación | 3 req / hora |
-| Registro de empresa | 5 req / hora |
+| LLM (`/api/llm/*`) | 20 req / hora por IP |
+| Building summary | 30 req / minuto por IP |
+| Registro de usuario | 5 req / hora por IP |
+| Reenvío email verificación | 3 req / hora por IP |
+| Recuperación contraseña | 2/IP/h + 1/email/15min + 10 global/h |
 
 ### Security headers
 
-Cada respuesta incluye: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`.
-
-### Gestión de secretos
-
-Las claves API se cargan exclusivamente desde `config/.env` (excluido del repositorio vía `.gitignore`). Ver `config/.env.example` para la plantilla.
+Cada respuesta HTTP incluye: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`.
 
 ---
 
 ## HRIA — Evaluación de Impacto en Derechos Humanos
 
-El agente Simbiosis integra una evaluación HRIA **antes** de proponer comunidades energéticas:
+El agente Simbiosis evalúa impactos éticos **antes** de proponer comunidades energéticas. No es un trámite final: es parte del algoritmo de recomendación.
 
-- Verifica ausencia de impactos negativos en zonas residenciales vecinas (ruido, sombras de aerogeneradores)
-- Evalúa barreras digitales para los participantes de la comunidad
-- Genera un `hria_score` (0–100) y lista de riesgos con acciones correctoras
-- Si los datos son insuficientes, el sistema lo declara explícitamente — nunca lo oculta
+Riesgos evaluados en cada análisis:
 
-Toda recomendación incluye: fuente de dato + margen de confianza + fecha de consulta.
+| Riesgo | Acción si se detecta |
+|--------|---------------------|
+| Ruido de aerogeneradores en zonas residenciales | No recomienda eólica. Declara el riesgo. |
+| Sombras sobre edificios vecinos | Ajusta orientación propuesta |
+| Barreras digitales para participantes CE | Indica canales alternativos de incorporación |
+| Datos insuficientes para evaluar | Lo declara explícitamente. Nunca lo oculta. |
+
+Evaluación externa con la herramienta PNUD disponible en [hria.eu](https://hria.eu/#use-cases) (entregable obligatorio del hackathon, deadline 29 mayo 2026).
 
 ---
 
 ## Alineamiento ODS
 
-| ODS | Cómo lo cubre |
-|-----|--------------|
-| **ODS 7** — Energía asequible y no contaminante | Democratiza asesoramiento energético solar sin coste para la pyme |
-| **ODS 9** — Industria, innovación e infraestructura | Herramienta de código abierto reutilizable por cualquier CCAA |
-| **ODS 13** — Acción por el clima | Cuantifica reducción de CO₂ y facilita comunidades energéticas locales |
+| ODS | Cómo lo cubre SymbioEnergia IA |
+|-----|-------------------------------|
+| **ODS 7** — Energía asequible | Democratiza asesoramiento energético para PYMES industriales sin coste |
+| **ODS 9** — Industria e innovación | Plataforma OS reutilizable por cualquier comunidad autónoma o país |
+| **ODS 13** — Acción climática | Cuantifica reducción de CO₂ · facilita comunidades energéticas locales |
 
 ---
 
 ## Adaptar a otra comunidad autónoma
 
-**1. Subvenciones locales** — editar `src/services/regulatory_service.py`:
+El código es agnóstico a la región. Solo requiere editar un fichero:
+
+**`src/services/regulatory_service.py`** — añadir subvenciones locales:
 
 ```python
 SUBSIDIES_DB = [
     {
         "nombre": "Tu programa regional",
         "organismo": "Tu consejería de energía",
-        "ccaa": ["Tu CCAA"],
+        "ccaa": ["Tu CCAA"],  # o ["*"] para nacional
         "porcentaje_max": 40,
         "importe_max": 300_000,
-        ...
+        "descripcion": "...",
+        "estado": "Abierto",
+        "fuente": "BOE / Boletín autonómico",
     }
 ]
 ```
 
-**2. Datos climáticos** — `climate_service.py` usa Open-Meteo ERA5, que cubre toda Europa. No requiere cambios.
-
-**3. BD de referencia** — el schema en `database/schema.sql` es agnóstico a la región. Solo cambiar las subvenciones.
+El resto — PVGIS, Open-Meteo, Overpass, OMIE, Presidio — cubre toda Europa sin modificaciones.
 
 ---
 
-## Versiones
+## Hoja de ruta
 
-| Versión | Descripción |
-|---------|-------------|
-| v0.1.0 | Estructura base, scaffolding Flask MVC |
-| v0.2.0 | 5 agentes operativos, login empresas, Ollama + Presidio, proyectos europeos, Mapbox 3D |
-| v0.3.0 | BD MySQL real (10 tablas), rate limiting global, security headers, email verificación, historial análisis, mapa cristal Apple, campus UNIZAR como vista inicial |
+### v0.1.0 (22 mayo 2026)
+- [x] Estructura base Flask MVC, modelos SQLAlchemy, rutas web y API
+- [x] Scaffolding completo con stubs — punto de partida común para el equipo
+
+### v0.2.0 (23 mayo 2026)
+- [x] 5 agentes operativos con datos reales (geo, clima, simbiosis, normativa, financiero)
+- [x] Sistema login/registro con verificación email
+- [x] Cadena LLM: Ollama → GROQ → fallback estructurado
+- [x] Anonimización PII con Presidio (AI Act)
+- [x] Mapa Mapbox GL JS 3D con viewer Three.js
+- [x] Landing page con propuesta de valor
+
+### v0.3.0 (24-25 mayo 2026)
+- [x] BD MySQL real: 10 tablas con FK y cascades
+- [x] Rate limiting global (5 endpoints), security headers
+- [x] Email verificación + recuperación de contraseña
+- [x] Historial de análisis por usuario en /mi-empresa
+- [x] PVGIS (JRC, UE) como fuente primaria de irradiación solar
+- [x] "Bizum energético": balance mensual CE (producción vs consumo vecinos)
+- [x] Contrato CE tipo RD-ley 7/2026 auto-generado (imprimible)
+- [x] Footprint real del edificio desde Mapbox → viewer 3D preciso
+- [x] Context processor `inject_active_building`: navbar dinámico con edificio activo
+- [x] Redirect automático a edificio activo en todos los agentes
+- [x] 56 tests unitarios — 100% passing
+
+### v0.4.0 (objetivo post-hackathon)
+- [ ] Panel de transición energética del polígono (mapa de calor consumo/producción)
+- [ ] Integración LiDAR real PNOA-IGN vía WCS (resolución 0,5 m)
+- [ ] Tests de integración (flujo completo mapa → análisis → BD → informe)
+- [ ] Exportación de informes en PDF
+- [ ] API pública documentada (OpenAPI/Swagger) para integración con ERPs industriales
+- [ ] Adaptación automática a normativa de otras CCAA via LLM + RAG sobre BOE
+
+---
+
+## Software preexistente utilizado
+
+Declaración conforme a la sección 11 de los Términos y Condiciones del hackathon. Todo el software listado es de código abierto y compatible con Apache 2.0.
+
+| Componente | Licencia | Uso en el proyecto | Modificado |
+|-----------|---------|-------------------|-----------|
+| Flask 3.x | BSD-3 | Framework web, rutas, templates | No (uso estándar) |
+| SQLAlchemy 2.x | MIT | ORM MySQL, modelos de datos | No (uso estándar) |
+| Three.js 0.163 | MIT | Viewer 3D edificios, materiales, animación solar | Sí — clase `SymbioScene` completa |
+| Mapbox GL JS 3.4 | Mapbox ToS | Mapa 3D Standard style, capas, detección clics | Sí — integración Overpass, feature-state, M3 Search |
+| Leaflet 1.9 | BSD-2 | Mini-mapas en agentes, polígonos OSM | Sí — integración dinámica |
+| Chart.js 4.x | MIT | Gráficas de irradiación mensual | No (uso estándar) |
+| Microsoft Presidio | MIT | Detección y anonimización PII | No (uso estándar con fallback regex propio) |
+| PyMySQL 1.2 | MIT | Driver MySQL | No |
+| pdfplumber | MIT | Extracción datos de facturas PDF | No |
+| GROQ SDK | Apache 2.0 | Cliente LLM cloud | No |
+| Werkzeug | BSD-3 | Hash de contraseñas PBKDF2 | No |
+| pytest 7.x | MIT | 56 tests unitarios | No |
+
+**Todo el código de negocio** (6 agentes, servicios de integración de APIs, cálculos financieros, motor de comunidades energéticas, evaluación HRIA, cadena LLM con anonimización) es **desarrollo original del hackathon**, escrito desde cero a partir del 22 de mayo de 2026.
 
 ---
 
@@ -335,15 +508,15 @@ SUBSIDIES_DB = [
 
 | Persona | Rol |
 |---------|-----|
-| Óscar Blasco Armengod | Backend, IA, arquitectura, BD |
-| Lucía Claver Bolea | Frontend, UX, diseño, normativa |
+| Óscar Blasco Armengod | Backend · IA · arquitectura · BD · seguridad |
+| Lucía Claver Bolea | Frontend · UX/UI · diseño · viewer 3D · normativa |
 
-Hackathon IA Responsable y Abierta en Industria · SEDIA · AESIA · EDIH Aragón · ITA · Mayo 2026
+Hackathon IA Responsable y Abierta en Industria · SEDIA · AESIA · EDIH Aragón · ITA · Universidad de Zaragoza · Mayo 2026
 
 ---
 
 ## Licencia
 
-Apache 2.0 — ver [LICENSE](LICENSE).
+**Apache 2.0** — ver [LICENSE](LICENSE).
 
-Código 100% abierto desde el primer commit. Todas las dependencias son compatibles con Apache 2.0.
+Código 100% abierto desde el primer commit. Todas las dependencias son compatibles con Apache 2.0. El proyecto es técnicamente reproducible y reutilizable por terceros, comunidades autónomas u otros países que quieran adaptar la herramienta a su normativa local.

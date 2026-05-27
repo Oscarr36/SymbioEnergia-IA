@@ -207,16 +207,16 @@ function renderMonthlyBalance(balance) {
 
   const annualNet = balance.annual_net_kwh;
   const annualEur = balance.annual_monetary_eur;
-  const sign = annualNet >= 0 ? '+' : '';
+  const isSurplus = annualNet >= 0;
 
   summaryEl.innerHTML = `
-    <div class="balance-kpi balance-kpi--${annualNet >= 0 ? 'surplus' : 'deficit'}">
-      <span class="balance-kpi__value">${sign}${fmtKwh(annualNet)} kWh</span>
-      <span class="balance-kpi__label">Balance anual neto</span>
+    <div class="balance-kpi balance-kpi--${isSurplus ? 'surplus' : 'deficit'}">
+      <span class="balance-kpi__value">${fmtKwh(Math.abs(annualNet))} kWh</span>
+      <span class="balance-kpi__label">${isSurplus ? 'Excedente anual' : 'Compra anual neta'}</span>
     </div>
-    <div class="balance-kpi balance-kpi--${annualEur >= 0 ? 'surplus' : 'deficit'}">
-      <span class="balance-kpi__value">${sign}${fmtEur(annualEur)} €</span>
-      <span class="balance-kpi__label">Valor monetario anual</span>
+    <div class="balance-kpi balance-kpi--${isSurplus ? 'surplus' : 'deficit'}">
+      <span class="balance-kpi__value">${fmtEur(Math.abs(annualEur))} €</span>
+      <span class="balance-kpi__label">${isSurplus ? 'Ingreso anual estimado' : 'Coste anual de compra'}</span>
     </div>
     <div class="balance-kpi">
       <span class="balance-kpi__value">${balance.price_eur_per_kwh} €/kWh</span>
@@ -229,8 +229,8 @@ function renderMonthlyBalance(balance) {
       <td class="balance-cell--month">${r.month}</td>
       <td class="balance-cell--num">${fmtKwh(r.production_kwh)}</td>
       <td class="balance-cell--num">${fmtKwh(r.consumption_kwh)}</td>
-      <td class="balance-cell--num balance-cell--net">${r.net_kwh >= 0 ? '+' : ''}${fmtKwh(r.net_kwh)}</td>
-      <td class="balance-cell--num balance-cell--eur">${r.monetary_eur >= 0 ? '+' : ''}${r.monetary_eur.toFixed(0)} €</td>
+      <td class="balance-cell--num balance-cell--net">${fmtKwh(Math.abs(r.net_kwh))}</td>
+      <td class="balance-cell--num balance-cell--eur">${Math.abs(r.monetary_eur).toFixed(0)} €</td>
       <td class="balance-cell--tag">${r.surplus ? '<span class="balance-tag balance-tag--surplus">Excedente</span>' : '<span class="balance-tag balance-tag--deficit">Compra</span>'}</td>
     </tr>
   `).join('');

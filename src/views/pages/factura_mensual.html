@@ -272,8 +272,8 @@
             <td><strong>{{ r.month }}</strong></td>
             <td>{{ "{:,.0f}".format(r.production_kwh).replace(",", ".") }}</td>
             <td>{{ "{:,.0f}".format(r.consumption_kwh).replace(",", ".") }}</td>
-            <td><strong>{{ '+' if r.net_kwh >= 0 else '' }}{{ "{:,.0f}".format(r.net_kwh).replace(",", ".") }}</strong></td>
-            <td><strong>{{ '+' if r.monetary_eur >= 0 else '' }}{{ "%.2f"|format(r.monetary_eur) }} €</strong></td>
+            <td><strong>{{ "{:,.0f}".format(r.net_kwh|abs).replace(",", ".") }}</strong></td>
+            <td><strong>{{ "%.2f"|format(r.monetary_eur|abs) }} €</strong></td>
             <td>
               <span class="tag {{ 'tag--surplus' if r.surplus else 'tag--deficit' }}">
                 {{ 'Excedente' if r.surplus else 'Compra' }}
@@ -287,11 +287,11 @@
             <td colspan="3"><strong>TOTAL ANUAL ESTIMADO</strong></td>
             <td>
               {% set net = monthly_balance.annual_net_kwh or 0 %}
-              <strong>{{ '+' if net >= 0 else '' }}{{ "{:,.0f}".format(net).replace(",", ".") }} kWh</strong>
+              <strong>{{ "{:,.0f}".format(net|abs).replace(",", ".") }} kWh</strong>
             </td>
             <td colspan="2">
               {% set eur = monthly_balance.annual_monetary_eur or 0 %}
-              <strong>{{ '+' if eur >= 0 else '' }}{{ "%.2f"|format(eur) }} €</strong>
+              <strong>{{ "%.2f"|format(eur|abs) }} €</strong>
             </td>
           </tr>
         </tfoot>
@@ -304,12 +304,12 @@
     <div class="totales">
       <div class="total-card {{ 'total-card--surplus' if annual_net >= 0 else 'total-card--deficit' }}">
         <div class="total-card__label">Balance neto anual</div>
-        <div class="total-card__value">{{ '+' if annual_net >= 0 else '' }}{{ "{:,.0f}".format(annual_net).replace(",", ".") }} kWh</div>
+        <div class="total-card__value">{{ "{:,.0f}".format(annual_net|abs).replace(",", ".") }} kWh</div>
         <div class="total-card__sub">{{ 'Excedente neto a transferir' if annual_net >= 0 else 'Déficit a adquirir de red' }}</div>
       </div>
       <div class="total-card {{ 'total-card--surplus' if annual_eur >= 0 else 'total-card--deficit' }}">
         <div class="total-card__label">Saldo monetario anual</div>
-        <div class="total-card__value">{{ '+' if annual_eur >= 0 else '' }}{{ "%.2f"|format(annual_eur) }} €</div>
+        <div class="total-card__value">{{ "%.2f"|format(annual_eur|abs) }} €</div>
         <div class="total-card__sub">{{ 'A favor de ' + company_name if annual_eur >= 0 else 'A pagar por ' + company_name }}</div>
       </div>
       <div class="total-card">

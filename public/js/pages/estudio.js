@@ -488,9 +488,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const cosLat = Math.cos(lat * Math.PI / 180);
+        // Usar kWp recomendado por el financiero (lo que cubre el consumo real),
+        // no el máximo físico del tejado. Fallback a geo si financiero falla.
+        const _panelKwp = (financial?.status !== 'error' && financial?.recommended_capacity_kwp > 0)
+          ? financial.recommended_capacity_kwp
+          : (geo.solar_capacity_kwp ?? 0);
         const _buildingData = {
           height:               geo.building_height_m,
-          solar_capacity_kwp:   geo.solar_capacity_kwp   ?? 0,
+          solar_capacity_kwp:   _panelKwp,
           roof_orientation_deg: geo.roof_orientation_deg ?? 180,
         };
 
