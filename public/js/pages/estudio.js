@@ -92,7 +92,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userKwh) localStorage.setItem(WIZARD_KEY, JSON.stringify({ kwh: userKwh, savedAt: new Date().toISOString() }));
     wizard.classList.add('wizard--hidden');
     _wizardRemoveTimer = setTimeout(_removeWizardNow, 350);
+    _ensureUpdateChip();
     loadAnalysis(userKwh);
+  }
+
+  function _ensureUpdateChip() {
+    if (document.querySelector('.update-kwh-chip')) return;
+    const coordBadge = document.querySelector('.coordinates-badge');
+    if (!coordBadge) return;
+    const chip = document.createElement('button');
+    chip.className = 'update-kwh-chip glassmorphic';
+    chip.title = userKwh ? `Consumo actual: ${new Intl.NumberFormat('es-ES').format(Math.round(userKwh))} kWh/año` : 'Actualizar consumo';
+    chip.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Actualizar consumo`;
+    chip.addEventListener('click', openWizard);
+    coordBadge.insertAdjacentElement('afterend', chip);
   }
 
   function openWizard() {
@@ -212,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
   wizard.querySelector('#wizard-skip').addEventListener('click', () => closeWizard(null));
 
   wizard.querySelector('#wizard-submit').addEventListener('click', () => {
-    const activeTab = document.querySelector('.wizard-tab.active')?.dataset?.wizardTab;
+    const activeTab = wizard.querySelector('.wizard-tab.active')?.dataset?.wizardTab;
     let kwh = null;
     if (activeTab === 'manual') {
       const raw = parseFloat(wizard.querySelector('#wizard-kwh').value);
