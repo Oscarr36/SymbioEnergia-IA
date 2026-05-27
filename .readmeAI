@@ -572,7 +572,7 @@ Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadlin
 Sesión 2026-05-27 noche (Lucía): corrección de dos bugs críticos en `_placeSolarPanels` de `scene3d.js`. (1) El test point-in-polygon usaba `cz` en lugar de `-cz`, ignorando que `rotateX(-π/2)` convierte `shape.y → -3D.z`; los paneles se salían del tejado. (2) `rotation.x = -tiltRad` hacía que los paneles mirasen al Norte; el signo correcto es `+tiltRad` para que miren al Sur (+Z). Además se centró la rejilla calculando cuántas filas/columnas caben y desplazando el origen para repartir el margen sobrante a ambos lados.
 
 ### Último paso tomado
-Corregidos bugs en `_placeSolarPanels` en `public/js/components/scene3d.js`: `_pointInShape(shape, cx, -cz)` (coordenada invertida) y `rotation.x = tiltRad` (orientación sur).
+Resuelto conflicto de rebase en `public/js/components/scene3d.js` (conflicto era solo un comentario duplicado en `_placeSolarPanels`); push exitoso a `origin/main` (commit `d7997ca`).
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -903,3 +903,4 @@ Corregidos bugs en `_placeSolarPanels` en `public/js/components/scene3d.js`: `_p
 | 2026-05-27 | Lucía/AI | scene3d.js: eliminados elementos decorativos restantes del viewer 3D — `_addRoofTopDetails` y `_addFacadeWindows` suprimidos de `buildFromFootprint`. Edificio 3D ahora es volumen puro sin cajas HVAC, skylights azules ni ventanas. |
 | 2026-05-27 | Lucía/AI | Reemplazo completo de scene3d.js y estudio.js con versiones descargadas. scene3d.js restaura paneles solares (`_placeSolarPanels`, `updateSolarPanels`, `panelsGroup`) eliminados en sesión anterior; métodos decorativos existen pero no se invocan desde `buildFromFootprint`. |
 | 2026-05-27 | Lucía/AI | Fix paneles solares viewer 3D: (1) rejilla centrada en cubierta (nCols/nRows + startX/startZ), (2) _pointInShape corregido con -cz (shape.y = -3D.z tras rotateX), (3) rotation.x = +tiltRad para orientación sur correcta en España. |
+| 2026-05-27 | Lucía/AI | Resuelto conflicto de rebase en scene3d.js (comentario duplicado en _placeSolarPanels); push exitoso a origin/main. |
