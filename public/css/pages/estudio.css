@@ -984,24 +984,49 @@
   letter-spacing: 0.04em;
 }
 
+/* Toggle minimizar */
+.agent-bar-toggle {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  margin-left: 0.4rem;
+  transition: color 0.15s, background 0.15s;
+}
+.agent-bar-toggle:hover { color: var(--leaf); background: var(--leaf-light); border-color: var(--leaf); }
+.agent-bar-toggle svg { transition: transform 0.22s cubic-bezier(0.4,0,0.2,1); }
+
+/* Estado colapsado */
+.agent-status-bar--collapsed .agent-status-chips { display: none; }
+.agent-status-bar--collapsed .agent-bar-toggle svg { transform: rotate(180deg); }
+.agent-status-bar--collapsed { gap: 0; padding-bottom: 0.65rem; }
+
 /* Chips row */
 .agent-status-chips {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
 }
 
 /* Chip base */
 .agent-status {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.32rem;
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  padding: 0.22rem 0.55rem 0.22rem 0.42rem;
+  padding: 0.3rem 0.4rem;
   border-radius: 4px;
   border: 1px solid transparent;
   transition: color 0.3s, background 0.3s, border-color 0.3s;

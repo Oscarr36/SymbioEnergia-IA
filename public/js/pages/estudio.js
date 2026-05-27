@@ -63,6 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ll) ll.style.display = mode === 'lidar' ? 'flex' : 'none';
   }
 
+  // ── Toggle minimizar panel de agentes ────────────────────────────────────
+  document.getElementById('agent-bar-toggle')?.addEventListener('click', () => {
+    const bar = document.getElementById('agent-status-bar');
+    const btn = document.getElementById('agent-bar-toggle');
+    const collapsed = bar.classList.toggle('agent-status-bar--collapsed');
+    btn.setAttribute('aria-label', collapsed ? 'Expandir panel de agentes' : 'Minimizar panel de agentes');
+  });
+
   // ── Wizard de datos del edificio ──────────────────────────────────────────
   const WIZARD_KEY = 'symbioenergía_wizard';
   let userKwh = null;
