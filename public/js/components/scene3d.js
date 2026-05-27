@@ -770,7 +770,7 @@ export class SymbioScene {
 
     this.buildingGroup.visible = mode !== 'lidar';
     this.detailsGroup.visible  = mode !== 'lidar';
-    this.panelsGroup.visible   = mode !== 'lidar' && mode !== 'irradiacion';
+    this.panelsGroup.visible   = mode === 'paneles';
 
     if (this.lidarPoints) this.lidarPoints.visible = mode === 'lidar';
 

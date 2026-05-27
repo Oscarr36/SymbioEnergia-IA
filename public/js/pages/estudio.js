@@ -250,28 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.textContent = text;
   }
 
-  // Paleta heatmap: azul(0) → cian → verde → amarillo → naranja → rojo(1)
-  function _heatColor(t) {
-    const stops = [
-      [0,   [48, 80, 180]],
-      [0.2, [20, 170, 200]],
-      [0.45,[60, 210, 120]],
-      [0.6, [230, 220, 30]],
-      [0.78,[240, 130, 20]],
-      [1,   [210,  30, 20]],
-    ];
-    let lo = stops[0], hi = stops[stops.length - 1];
-    for (let i = 0; i < stops.length - 1; i++) {
-      if (t >= stops[i][0] && t <= stops[i + 1][0]) { lo = stops[i]; hi = stops[i + 1]; break; }
-    }
-    const f = lo[0] === hi[0] ? 0 : (t - lo[0]) / (hi[0] - lo[0]);
-    const r = Math.round(lo[1][0] + f * (hi[1][0] - lo[1][0]));
-    const g = Math.round(lo[1][1] + f * (hi[1][1] - lo[1][1]));
-    const b = Math.round(lo[1][2] + f * (hi[1][2] - lo[1][2]));
-    return [r, g, b];
-  }
-
-  // Helper: dibujar mapa de calor solar sobre canvas
+  // Helper: dibujar mapa de calor solar con círculos difuminados estéticos
   function _drawSolarHeatmap(irradiation, slopeRad, orientationDeg, monthlyProfile) {
     const canvas = document.getElementById('solar-heatmap');
     if (!canvas) return;
@@ -279,130 +258,231 @@ document.addEventListener('DOMContentLoaded', () => {
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Intensidad base normalizada (referencia: 2000 kWh/m²)
-    const baseIntensity = Math.min(1, Math.max(0.05, (irradiation || 1100) / 2000));
+    // Fondo oscuro profundo para que los círculos de calor brillen
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(0, 0, W, H);
 
-    // Rango de variación mensual: si tenemos perfil PVGIS, la variación pixel a pixel
-    // refleja el cociente mes_min/mes_max como escala de contraste del mapa
-    const months = Array.isArray(monthlyProfile) && monthlyProfile.length === 12 ? monthlyProfile : null;
-    const contrast = months
-      ? Math.min(0.55, (Math.max(...months) - Math.min(...months)) / Math.max(...months))
-      : 0.38;
+    const intensity = Math.min(1, Math.max(0.15, (irradiation || 1100) / 2000));
 
-    // Dirección del sol: sur=0, este=+, oeste=-  (en coordenadas del canvas: sur=abajo)
-    const orientRad  = ((orientationDeg || 180) - 180) * Math.PI / 180;
-    const sunDirX    = Math.sin(orientRad);   // +1=este, -1=oeste
-    const sunDirY    = Math.cos(orientRad);   // +1=sur (abajo), -1=norte (arriba)
-    const slopeFactor = Math.min(0.6, Math.tan(slopeRad || 0.17));
+    // Dirección de mayor irradiación según orientación
+    const orientRad = ((orientationDeg || 180) - 180) * Math.PI / 180;
+    const sunOffX   = Math.sin(orientRad)  * W  * 0.18;
+    const sunOffY   = Math.cos(orientRad)  * H  * 0.18;
+    const slope     = Math.min(0.5, Math.tan(slopeRad || 0.17));
 
-    // Dibujar heatmap píxel a píxel (celda 4×4 para rendimiento)
-    const CELL = 4;
-    const imgData = ctx.createImageData(W, H);
-    const px = imgData.data;
+    // Gradiente de fondo suave (base de calor) — amarillo cálido difuso
+    const bg = ctx.createRadialGradient(
+      W / 2 + sunOffX, H / 2 + sunOffY, 0,
+      W / 2, H / 2, W * 0.75
+    );
+    bg.addColorStop(0,   `rgba(255,200,60,${0.18 + intensity * 0.22})`);
+    bg.addColorStop(0.5, `rgba(230,100,20,${0.08 + intensity * 0.14})`);
+    bg.addColorStop(1,   'rgba(120,20,10,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
 
-    for (let cy = 0; cy < H; cy += CELL) {
-      for (let cx2 = 0; cx2 < W; cx2 += CELL) {
-        // Posición normalizada –1..+1 (0,0 = centro del tejado)
-        const nx = (cx2 / W) * 2 - 1;
-        const ny = (cy / H) * 2 - 1;
+    // Círculos difuminados de calor (blobs) — posiciones pseudoaleatorias pero deterministas
+    const blobs = [
+      { rx: 0.5 + sunOffX / W * 0.6, ry: 0.45 + sunOffY / H * 0.6, r: 0.42, a: 0.55 + intensity * 0.3 },
+      { rx: 0.3 + slope * 0.2,        ry: 0.35,                       r: 0.28, a: 0.35 + intensity * 0.25 },
+      { rx: 0.72 - slope * 0.1,       ry: 0.62,                       r: 0.32, a: 0.30 + intensity * 0.2  },
+      { rx: 0.55,                      ry: 0.72,                       r: 0.22, a: 0.25 + intensity * 0.18 },
+      { rx: 0.28,                      ry: 0.65,                       r: 0.18, a: 0.20 + intensity * 0.15 },
+    ];
 
-        // Componente de orientación: cuánto mira este punto hacia el sol
-        const align = (nx * sunDirX + ny * sunDirY) * slopeFactor;
+    ctx.globalCompositeOperation = 'screen';
+    blobs.forEach(({ rx, ry, r, a }) => {
+      const cx2 = rx * W, cy2 = ry * H, radius = r * Math.min(W, H);
+      const g = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, radius);
+      // Core: blanco cálido → naranja → rojo → transparente
+      g.addColorStop(0,    `rgba(255,245,180,${a})`);
+      g.addColorStop(0.25, `rgba(255,160, 40,${a * 0.75})`);
+      g.addColorStop(0.55, `rgba(200, 50, 10,${a * 0.40})`);
+      g.addColorStop(1,    'rgba(80,10,5,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalCompositeOperation = 'source-over';
 
-        // Intensidad local = base ± variación por orientación
-        const local = Math.min(1, Math.max(0, baseIntensity + align * contrast));
-
-        const [r, g, b] = _heatColor(local);
-
-        for (let dy = 0; dy < CELL && cy + dy < H; dy++) {
-          for (let dx = 0; dx < CELL && cx2 + dx < W; dx++) {
-            const idx = ((cy + dy) * W + (cx2 + dx)) * 4;
-            px[idx] = r; px[idx + 1] = g; px[idx + 2] = b; px[idx + 3] = 255;
-          }
-        }
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-
-    // Contorno del tejado (rectángulo con perspectiva ligera)
-    const pad = 14, persp = 8;
+    // Contorno del tejado — perspectiva ligera en blanco semitransparente
+    const pad = 12, persp = 7;
     ctx.beginPath();
     ctx.moveTo(pad + persp, pad);
     ctx.lineTo(W - pad - persp, pad);
     ctx.lineTo(W - pad, H - pad);
     ctx.lineTo(pad, H - pad);
     ctx.closePath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Etiqueta valor real
+    // Etiqueta valor — pill oscuro en la parte inferior
     const label = irradiation ? `${Math.round(irradiation)} kWh/m²` : '--';
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(W / 2 - 38, H - 18, 76, 14);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 10px system-ui,sans-serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    const tw = ctx.measureText(label).width + 16;
+    const tx = W / 2 - tw / 2;
+    if (ctx.roundRect) {
+      ctx.beginPath(); ctx.roundRect(tx, H - 17, tw, 13, 6); ctx.fill();
+    } else {
+      ctx.fillRect(tx, H - 17, tw, 13);
+    }
+    ctx.fillStyle = 'rgba(255,220,120,0.95)';
+    ctx.font = 'bold 9.5px system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(label, W / 2, H - 7);
   }
 
-  // Helper: dibujar mapa de relieve procedural
+  // Helper: mapa de sombras animado — sol girando con sombra proyectada en tiempo real
+  let _shadowAnimId = null;
   function _drawTerrainMap(elevationM, slopeDeg, orientationDeg) {
     const canvas = document.getElementById('terrain-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
 
-    // Fondo terreno
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, '#e8e4da');
-    bgGrad.addColorStop(1, '#cdc7b6');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    // Cancelar animación anterior si existe
+    if (_shadowAnimId) { cancelAnimationFrame(_shadowAnimId); _shadowAnimId = null; }
 
-    // Curvas de nivel procedurales (5 capas)
-    const baseElev = elevationM || 600;
-    const hStep = Math.max(10, Math.round(baseElev * 0.04));
-    for (let i = 0; i < 5; i++) {
-      const t = i / 4;
-      const y = H * (0.15 + t * 0.65);
-      const amplitude = 6 + (1 - t) * 10;
+    const ctx  = canvas.getContext('2d');
+    const W    = canvas.width, H = canvas.height;
+    const cx   = W / 2, cy = H / 2;
+    // Centro del edificio en el canvas
+    const bx = cx, by = cy + 5;
+    // Tamaño del edificio (planta)
+    const bW = W * 0.32, bH = H * 0.26;
+
+    const slope    = Math.min(35, slopeDeg  || 10);
+    const orient   = orientationDeg || 180;
+    const elevLabel = elevationM ? `${Math.round(elevationM)} m s.n.m.` : '-- m';
+
+    let phase = 0; // 0..1 = amanecer..atardecer
+
+    function frame() {
+      phase = (phase + 0.004) % 1;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // ── Fondo: cielo con gradiente horario ─────────────────────────────────
+      const dayT  = Math.sin(Math.PI * phase); // 0=alba/ocaso, 1=mediodía
+      const skyR  = Math.round(10  + dayT * 120);
+      const skyG  = Math.round(18  + dayT * 145);
+      const skyB  = Math.round(40  + dayT * 180);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+      bgGrad.addColorStop(0, `rgb(${skyR},${skyG},${skyB})`);
+      bgGrad.addColorStop(1, `rgb(${skyR + 20},${skyG + 30},${skyB - 20})`);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // ── Suelo ──────────────────────────────────────────────────────────────
+      const groundGrad = ctx.createLinearGradient(0, H * 0.5, 0, H);
+      groundGrad.addColorStop(0, `rgba(${180 + dayT * 30},${165 + dayT * 20},${140},1)`);
+      groundGrad.addColorStop(1, '#b0a898');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, H * 0.5, W, H * 0.5);
+
+      // Horizonte sutil
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 3) {
-        const wave = Math.sin(x / 35 + i * 1.3) * amplitude + Math.sin(x / 18 + i * 0.9) * (amplitude * 0.4);
-        x === 0 ? ctx.moveTo(x, y + wave) : ctx.lineTo(x, y + wave);
-      }
-      ctx.strokeStyle = `rgba(100,80,50,${0.15 + t * 0.12})`;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
+      ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5);
+      ctx.strokeStyle = `rgba(${skyR + 30},${skyG + 20},${skyB - 10},0.5)`;
+      ctx.lineWidth = 1; ctx.stroke();
 
-      // Cota de altitud
-      if (i % 2 === 0) {
-        const cota = Math.round(baseElev + (2 - i) * hStep);
-        ctx.fillStyle = 'rgba(80,60,30,0.55)';
-        ctx.font = '8px system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${cota}m`, 4, y - 2);
+      // ── Posición del sol (arco de este a oeste) ───────────────────────────
+      const sunAngle = Math.PI + phase * Math.PI; // π (este) → 2π (oeste)
+      const sunR = Math.min(W, H) * 0.38;
+      const sunX  = cx + Math.cos(sunAngle) * sunR;
+      const sunY  = cy - Math.abs(Math.sin(sunAngle)) * sunR * 0.7 - 8;
+      const sunElev = Math.max(0, Math.sin(Math.PI * phase)); // 0=horizonte, 1=cénit
+
+      // Arco del sol (trayectoria)
+      if (sunElev > 0.01) {
+        ctx.beginPath();
+        ctx.arc(cx, cy + 10, sunR * 0.78, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.strokeStyle = 'rgba(255,200,80,0.12)';
+        ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.stroke();
+        ctx.setLineDash([]);
       }
+
+      // Halo del sol
+      if (sunElev > 0.02) {
+        const halo = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 28 + sunElev * 14);
+        halo.addColorStop(0,   `rgba(255,240,150,${0.7 * sunElev})`);
+        halo.addColorStop(0.3, `rgba(255,180, 60,${0.35 * sunElev})`);
+        halo.addColorStop(1,   'rgba(255,100,20,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 40, 0, Math.PI * 2); ctx.fill();
+
+        // Disco solar
+        ctx.beginPath(); ctx.arc(sunX, sunY, 6 + sunElev * 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,245,${Math.round(180 - sunElev * 100)},${0.85 + sunElev * 0.15})`;
+        ctx.fill();
+      }
+
+      // ── Sombra proyectada del edificio ────────────────────────────────────
+      if (sunElev > 0.04) {
+        // Dirección sombra opuesta al sol
+        const shadowDirX = -(sunX - bx) / sunR;
+        const shadowDirY = -(sunY - by) / (sunR * 0.5);
+        const shadowLen  = (bH / 2 + bW / 4) * (1.5 - sunElev * 1.2);
+
+        ctx.save();
+        ctx.translate(bx, by);
+
+        // Elipse de sombra
+        ctx.beginPath();
+        ctx.ellipse(
+          shadowDirX * shadowLen, shadowDirY * shadowLen + bH * 0.3,
+          bW * 0.55, bH * 0.28,
+          Math.atan2(shadowDirY, shadowDirX),
+          0, Math.PI * 2
+        );
+        ctx.fillStyle = `rgba(20,15,10,${0.35 - sunElev * 0.2})`;
+        ctx.filter = 'blur(3px)';
+        ctx.fill();
+        ctx.filter = 'none';
+        ctx.restore();
+      }
+
+      // ── Edificio (planta + alzado simplificado) ───────────────────────────
+      // Fachada lateral (lado iluminado)
+      const lightSide = sunX > bx ? 1 : -1;
+      ctx.fillStyle = `rgba(${200 + dayT * 30},${190 + dayT * 25},${175},1)`;
+      ctx.fillRect(bx - bW / 2, by - bH / 2, bW, bH);
+
+      // Tejado
+      const roofH = bH * 0.22 * (1 + slope / 60);
+      ctx.beginPath();
+      ctx.moveTo(bx - bW / 2 - 2, by - bH / 2);
+      ctx.lineTo(bx, by - bH / 2 - roofH);
+      ctx.lineTo(bx + bW / 2 + 2, by - bH / 2);
+      ctx.closePath();
+      const roofLight = Math.round(220 + dayT * 25);
+      ctx.fillStyle = `rgba(${roofLight},${roofLight - 10},${roofLight - 20},1)`;
+      ctx.fill();
+
+      // Borde del edificio
+      ctx.strokeStyle = `rgba(60,50,40,${0.25 + dayT * 0.15})`;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx - bW / 2, by - bH / 2, bW, bH);
+
+      // ── Hora y elevación ─────────────────────────────────────────────────
+      const totalMin = 6 * 60 + phase * 14 * 60;
+      const hh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0');
+      const mm = String(Math.floor(totalMin % 60)).padStart(2, '0');
+
+      ctx.fillStyle = `rgba(255,255,255,${0.45 + dayT * 0.45})`;
+      ctx.font = 'bold 10px system-ui,sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${hh}:${mm}`, 6, 14);
+
+      ctx.fillStyle = `rgba(200,190,170,${0.5 + dayT * 0.3})`;
+      ctx.font = '8.5px system-ui,sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(elevLabel, W - 5, H - 6);
+
+      _shadowAnimId = requestAnimationFrame(frame);
     }
 
-    // Indicador de orientación de ladera
-    const cx = W * 0.72, cy = H * 0.38, r = 18;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(80,60,30,0.3)'; ctx.lineWidth = 1; ctx.stroke();
-
-    const arrowAngle = ((orientationDeg || 180) - 90) * Math.PI / 180;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(arrowAngle) * (r - 4), cy + Math.sin(arrowAngle) * (r - 4));
-    ctx.strokeStyle = '#c04020'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
-
-    ctx.fillStyle = 'rgba(40,30,20,0.7)';
-    ctx.font = 'bold 11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(elevationM ? `${Math.round(elevationM)} m s.n.m.` : '-- m', W / 2, H - 6);
+    _shadowAnimId = requestAnimationFrame(frame);
   }
 
   // Helper: actualizar status de agente + contador de la cabecera IA
