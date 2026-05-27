@@ -21,9 +21,25 @@
 
 ---
 
+> **El IPCC lo tiene claro:** rebasar los 1,5 °C de calentamiento global activa riesgos severos e irreversibles — desintegración de casquetes polares, pérdida de arrecifes de coral, deshielo del permafrost con retroalimentaciones incontrolables. **2030 es el punto de inflexión.** Si para entonces no se ha reducido drásticamente la dependencia de los combustibles fósiles, el proceso se vuelve autónomo. No es un plazo político. Es física.
+
+---
+
 ## El problema
 
 Las empresas industriales de España **gastan de media un 35% más en energía de lo necesario** porque no tienen acceso a asesoramiento energético personalizado. Una auditoría profesional cuesta entre 5.000 € y 20.000 €, tarda semanas y requiere visita técnica. Las 3.500 pymes de los polígonos industriales de Aragón no pueden permitírselo.
+
+Y sin embargo, **la voluntad existe**:
+
+| Dato | Valor | Fuente |
+|------|-------|--------|
+| PYMES con uso directo de energía verde | **40,2%** | Informe sostenibilidad PYME 2025 |
+| PYMES con medidas de eficiencia energética | **46,8%** | Informe sostenibilidad PYME 2025 |
+| PYMES con contrato 100% electricidad verde | **~20.000** en España | CNMC / comercializadoras |
+| Empresas medianas que mantendrán o aumentarán inversión en sostenibilidad | **84%** | Informe sostenibilidad PYME 2025 |
+| Empresas grandes que ya usan renovables | **55%** | Informe grandes empresas 2025 |
+
+El problema no es falta de voluntad — es falta de herramientas. El 84% quiere actuar. Solo el 40% lo consigue. La brecha es de acceso a información, no de intención.
 
 Mientras tanto, todos los datos necesarios para ese análisis son **públicos y gratuitos**: geometría de edificios (OSM), radiación solar (PVGIS, Comisión Europea), precios eléctricos (OMIE), subvenciones (BOE/BOA/IDAE). Solo hace falta la IA para integrarlos.
 
@@ -476,6 +492,7 @@ El resto — PVGIS, Open-Meteo, Overpass, OMIE, Presidio — cubre toda Europa s
 - [ ] Exportación de informes en PDF
 - [ ] API pública documentada (OpenAPI/Swagger) para integración con ERPs industriales
 - [ ] Adaptación automática a normativa de otras CCAA via LLM + RAG sobre BOE
+- [ ] **Carga solar de vehículos pesados:** los camiones que esperan 4-5 h en muelles de carga pueden alimentarse directamente de la instalación fotovoltaica de la empresa en vez de dejar el motor encendido (≈2-3 litros/hora de diésel). El agente Simbiosis calculará la potencia disponible en ventana horaria y el ahorro en combustible fósil evitado.
 
 ---
 
