@@ -1,7 +1,7 @@
 /* ── Title accent ── */
 .clima-title-accent {
   font-style: normal;
-  color: #f9a825;
+  color: #d97706;
 }
 
 /* ── Loading sun ── */
@@ -20,20 +20,20 @@
   inset: 0;
   border-radius: 50%;
   border: 2px solid transparent;
-  border-top-color: #f9a825;
+  border-top-color: #d97706;
   animation: clima-spin 1.1s linear infinite;
 }
 
 .clima-loading-sun__ring--2 {
   inset: 10px;
-  border-top-color: rgba(249, 168, 37, 0.3);
+  border-top-color: rgba(217,119,6,0.25);
   animation-direction: reverse;
   animation-duration: 0.7s;
 }
 
 @keyframes clima-spin { to { transform: rotate(360deg); } }
 
-.clima-loading-sun__icon { color: #f9a825; z-index: 1; }
+.clima-loading-sun__icon { color: #d97706; z-index: 1; }
 
 .clima-loading-text {
   font-family: var(--font-mono);
@@ -66,8 +66,6 @@
   align-items: center;
   gap: 2rem;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(249,168,37,0.05) 100%);
-  border-color: rgba(249,168,37,0.2);
 }
 
 /* ── Generation card ── */
@@ -75,8 +73,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(7,128,128,0.05) 100%);
-  border-color: rgba(7,128,128,0.2);
 }
 
 .clima-weather-hero__left {
@@ -91,7 +87,7 @@
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: #f9a825;
+  color: var(--ink-muted, #8a8070);
   font-weight: 600;
 }
 
@@ -124,7 +120,7 @@
   margin-left: 0.5rem;
   display: flex;
   align-items: center;
-  color: #f9a825;
+  color: var(--ink-muted);
 }
 
 .clima-weather-hero__desc {
@@ -167,7 +163,7 @@
 .clima-gen-bar-wrap { display: flex; flex-direction: column; gap: 3px; }
 
 .clima-gen-bar__track {
-  height: 6px;
+  height: 5px;
   background: var(--line, #e2ddd6);
   border-radius: 3px;
   overflow: hidden;
@@ -176,7 +172,7 @@
 
 .clima-gen-bar__fill {
   height: 100%;
-  background: linear-gradient(to right, var(--leaf, #078080), #4cc9f0);
+  background: var(--leaf, #078080);
   border-radius: 3px;
   transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
 }
@@ -220,7 +216,7 @@
 }
 
 .clima-pill svg { color: var(--ink-muted); margin-bottom: 0.1rem; }
-.clima-pill--amber svg { color: #f9a825; }
+.clima-pill--amber svg { color: #d97706; }
 
 .clima-pill__label {
   font-size: 8.5px;
@@ -247,9 +243,9 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #f9a825;
-  background: rgba(249,168,37,0.1);
-  border: 1px solid rgba(249,168,37,0.25);
+  color: var(--ink-muted, #8a8070);
+  background: var(--surface, #f8f7f5);
+  border: 1px solid var(--line, #e2ddd6);
   border-radius: 20px;
   padding: 2px 8px;
   margin-left: auto;
@@ -274,7 +270,7 @@
   line-height: 1;
 }
 
-.clima-kpi-hero__value--amber { color: #f9a825; }
+.clima-kpi-hero__value--amber { color: var(--ink, #232323); }
 .clima-kpi-hero__value--leaf  { color: var(--leaf); }
 
 .clima-kpi-hero__unit {
@@ -303,7 +299,7 @@
 .clima-solar-meter { margin-top: 0.25rem; }
 
 .clima-solar-meter__track {
-  height: 6px;
+  height: 5px;
   background: var(--line);
   border-radius: 3px;
   overflow: hidden;
@@ -311,7 +307,7 @@
 
 .clima-solar-meter__fill {
   height: 100%;
-  background: linear-gradient(to right, #4cc9f0, #f9a825, #f97316);
+  background: linear-gradient(to right, var(--line, #e2ddd6), #d97706);
   border-radius: 3px;
   transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -340,12 +336,12 @@
 .clima-month-bar {
   flex: 1;
   border-radius: 2px 2px 0 0;
-  background: rgba(249,168,37,0.15);
+  background: rgba(7,128,128,0.12);
   transition: height 0.8s cubic-bezier(0.22,1,0.36,1);
   min-height: 4px;
 }
 
-.clima-month-bar--peak { background: rgba(249,168,37,0.7); }
+.clima-month-bar--peak { background: rgba(7,128,128,0.55); }
 
 /* ── Climate conditions card ── */
 .clima-conditions-card { gap: 0.65rem; }

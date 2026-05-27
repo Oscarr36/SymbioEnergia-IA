@@ -39,17 +39,17 @@ function renderChart(monthly) {
 
   const barColors = monthly.map(v => {
     const t = max > 0 ? v / max : 0;
-    const r = Math.round(76  + t * (249 - 76));
-    const g = Math.round(201 + t * (168 - 201));
-    const b = Math.round(240 + t * (37  - 240));
-    return `rgba(${r},${g},${b},${0.5 + t * 0.45})`;
+    const r = Math.round(226 + t * (7   - 226));
+    const g = Math.round(221 + t * (128 - 221));
+    const b = Math.round(214 + t * (128 - 214));
+    return `rgba(${r},${g},${b},${0.45 + t * 0.5})`;
   });
 
   const borderColors = monthly.map(v => {
     const t = max > 0 ? v / max : 0;
-    const r = Math.round(76  + t * (249 - 76));
-    const g = Math.round(201 + t * (168 - 201));
-    const b = Math.round(240 + t * (37  - 240));
+    const r = Math.round(226 + t * (7   - 226));
+    const g = Math.round(221 + t * (128 - 221));
+    const b = Math.round(214 + t * (128 - 214));
     return `rgba(${r},${g},${b},1)`;
   });
 
