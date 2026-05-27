@@ -135,13 +135,14 @@ document.addEventListener('DOMContentLoaded', () => {
     loadAnalysis(userKwh);
   }
 
-  // Tabs del wizard
-  document.querySelectorAll('.wizard-tab').forEach(btn => {
+  // Tabs del wizard — usar wizard.querySelectorAll para funcionar aunque el wizard
+  // haya sido retirado del DOM antes de este punto (caso: datos previos en localStorage)
+  wizard.querySelectorAll('.wizard-tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.wizard-tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.wizard-panel').forEach(p => p.classList.remove('active'));
+      wizard.querySelectorAll('.wizard-tab').forEach(b => b.classList.remove('active'));
+      wizard.querySelectorAll('.wizard-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById(`wizard-panel-${btn.dataset.wizardTab}`).classList.add('active');
+      wizard.querySelector(`#wizard-panel-${btn.dataset.wizardTab}`).classList.add('active');
     });
   });
 
