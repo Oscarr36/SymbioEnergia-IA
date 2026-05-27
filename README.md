@@ -45,9 +45,59 @@ Mientras tanto, todos los datos necesarios para ese análisis son **públicos y 
 
 ## La solución
 
-SymbioEnergia IA es una **plataforma de IA agéntica end-to-end** que convierte unas coordenadas GPS en un plan de acción energético completo, con documentos listos para firmar y cifras listas para presentar a un banco. Sin visita técnica. Sin consultoría. Sin coste.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-**Innovación clave:** primera herramienta open source que combina análisis LiDAR de cubierta + irradiación PVGIS (JRC, UE) + comunidades energéticas RD-ley 7/2026 (radio 5 km) + subvenciones en tiempo real + evaluación HRIA integrada en la lógica de negocio — no como casilla a marcar al final, sino como filtro desde el primer resultado.
+### Qué es
+
+Una **plataforma de IA agéntica end-to-end** que convierte unas coordenadas GPS en un plan de acción energético completo — con documentos listos para firmar y cifras listas para presentar a un banco.
+
+**Sin visita técnica · Sin consultoría · Sin coste**
+
+</td>
+<td width="50%" valign="top">
+
+### Por qué es diferente
+
+Primera herramienta open source que combina:
+
+- 📡 LiDAR de cubierta desde datos OSM + PNOA-IGN
+- ☀️ Irradiación PVGIS real (JRC, Comisión Europea)
+- 🤝 Comunidades energéticas RD-ley 7/2026 (radio 5 km)
+- 💶 Subvenciones BOE · BOA · IDAE · 5 programas UE
+- ⚖️ HRIA integrada en el algoritmo — no como trámite final
+
+</td>
+</tr>
+</table>
+
+---
+
+### Lo que obtiene la PYME en menos de 30 segundos
+
+<table>
+<tr>
+<th align="center">🛰️ Análisis LiDAR</th>
+<th align="center">☀️ Potencial solar real</th>
+<th align="center">🤝 Red energética</th>
+</tr>
+<tr>
+<td align="center">Área útil · kWp máx<br>Pendiente y orientación<br>Nube de puntos 3D</td>
+<td align="center">Producción mes a mes<br>20 años de datos satelitales<br>PVGIS (JRC, UE)</td>
+<td align="center">Vecinos en 5 km<br>Coeficientes de reparto<br>Bizum energético mensual</td>
+</tr>
+<tr>
+<th align="center">💶 Subvenciones</th>
+<th align="center">📊 Viabilidad económica</th>
+<th align="center">📄 Documentos listos</th>
+</tr>
+<tr>
+<td align="center">BOE · BOA · IDAE<br>Horizon · LIFE · FEDER<br>InvestEU · REPowerEU</td>
+<td align="center">ROI · Payback · VAN · TIR<br>Sizing óptimo kWp<br>Escenario ICO incluido</td>
+<td align="center">Contrato CE (RD-ley 7/2026)<br>Factura liquidación mensual<br>Informe ejecutivo IA</td>
+</tr>
+</table>
 
 ---
 
