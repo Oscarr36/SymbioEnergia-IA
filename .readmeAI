@@ -566,13 +566,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Viewer 3D muestra únicamente el volumen puro del edificio sin ningún elemento decorativo.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Viewer 3D con paneles solares restaurados; ficheros scene3d.js y estudio.js reemplazados por versiones descargadas por Lucía.
 
 ### Contexto
-Sesión 2026-05-27 (Lucía): limpieza final del viewer 3D — eliminados los elementos decorativos restantes del tejado y fachada (`_addRoofTopDetails` y `_addFacadeWindows`) que añadían cajas HVAC, ventiladores, skylights azules y ventanas. El viewer 3D muestra ahora solo el edificio extruido sin ningún añadido.
+Sesión 2026-05-27 tarde (Lucía): reemplazo completo de `scene3d.js` y `estudio.js` con versiones descargadas. La nueva `scene3d.js` restaura los paneles solares (`_placeSolarPanels`, `panelsGroup`, `updateSolarPanels`) que se habían eliminado en la sesión anterior, pero mantiene el viewer limpio — los métodos decorativos `_addRoofTopDetails` y `_addFacadeWindows` existen como métodos pero NO se llaman desde `buildFromFootprint`.
 
 ### Último paso tomado
-Eliminadas las llamadas a `_addRoofTopDetails(bbox, shape, height)` y `_addFacadeWindows(...)` de `buildFromFootprint` en `scene3d.js` (~línea 307). El bloque "Detalles de cubierta y fachada" fue suprimido completamente.
+Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js/pages/estudio.js` con los ficheros descargados por Lucía desde `C:\Users\clave\Downloads\`.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -792,6 +792,7 @@ Eliminadas las llamadas a `_addRoofTopDetails(bbox, shape, height)` y `_addFacad
 
 ### Completado esta sesión (Lucía, 2026-05-27)
 - [x] 2026-05-27 — scene3d.js: eliminadas llamadas a `_addRoofTopDetails` y `_addFacadeWindows` de `buildFromFootprint` — el viewer 3D muestra solo el volumen puro del edificio sin cajas HVAC, skylights ni ventanas
+- [x] 2026-05-27 — scene3d.js y estudio.js reemplazados por versiones descargadas: scene3d.js restaura paneles solares funcionales (`_placeSolarPanels`, `updateSolarPanels`, HUD solar animado), viewer sigue limpio (decorativos no invocados desde buildFromFootprint)
 
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
@@ -895,3 +896,4 @@ Eliminadas las llamadas a `_addRoofTopDetails(bbox, shape, height)` y `_addFacad
 | 2026-05-25 | Óscar/AI | Building selection funcional: inject_active_building context processor + redirect helper + navbar dinámico con coords edificio activo. /estudio pantalla no-building + geo tab Leaflet mini-mapa real + territory strip. Fix: wizard animación restart. Fix: 3 procesos Flask stale eliminados. kwp propagado end-to-end. |
 | 2026-05-26 | Lucía/AI | Viewer 3D: footprint real del edificio Mapbox (streets-v8) capturado al clic → localStorage → renderizado inmediato en Three.js antes de respuesta API. Paneles solares eliminados completamente del viewer (métodos, grupos, modo paneles, parámetros). |
 | 2026-05-27 | Lucía/AI | scene3d.js: eliminados elementos decorativos restantes del viewer 3D — `_addRoofTopDetails` y `_addFacadeWindows` suprimidos de `buildFromFootprint`. Edificio 3D ahora es volumen puro sin cajas HVAC, skylights azules ni ventanas. |
+| 2026-05-27 | Lucía/AI | Reemplazo completo de scene3d.js y estudio.js con versiones descargadas. scene3d.js restaura paneles solares (`_placeSolarPanels`, `updateSolarPanels`, `panelsGroup`) eliminados en sesión anterior; métodos decorativos existen pero no se invocan desde `buildFromFootprint`. |

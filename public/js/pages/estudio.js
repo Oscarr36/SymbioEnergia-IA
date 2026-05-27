@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state === 'done' || state === 'error') {
       _agentsDone++;
       const counter = document.getElementById('agent-bar-count');
-      if (counter) counter.textContent = `${_agentsDone} / ${_TOTAL_AGENTS}`;
+      if (counter) counter.textContent = `${_agentsDone} / ${_TOTAL_AGENTS}`;
 
       if (_agentsDone >= _TOTAL_AGENTS) {
         // Todos completados: actualizar cabecera y detener animaciones
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
           icon.innerHTML = `<path d="M2 9 L7 14 L18 3" stroke="currentColor" stroke-width="2"
                               stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
         }
-        if (counter) counter.textContent = `${_TOTAL_AGENTS} / ${_TOTAL_AGENTS}`;
+        if (counter) counter.textContent = `${_TOTAL_AGENTS} / ${_TOTAL_AGENTS}`;
       }
     }
   }
@@ -446,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.getElementById('transparency-source').textContent = geo.data_source || 'Overpass API';
-        
+
         const confidenceBadge = document.getElementById('transparency-confidence');
         confidenceBadge.textContent = geo.confidence_level || 'alta';
         if (geo.confidence_level && geo.confidence_level.includes('simul')) {
@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('geo-slope').textContent = `${geo.roof_slope_deg}°`;
         document.getElementById('geo-capacity').textContent = `${numFormatter.format(geo.solar_capacity_kwp)} kWp`;
         document.getElementById('geo-height').textContent = geo.building_height_m;
-        
+
         let orientacionText = 'Sur';
         if (geo.roof_orientation_deg !== 180) {
           orientacionText = `${geo.roof_orientation_deg}°`;
@@ -488,7 +488,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const cosLat = Math.cos(lat * Math.PI / 180);
-        const _buildingData = { height: geo.building_height_m };
+        const _buildingData = {
+          height:               geo.building_height_m,
+          solar_capacity_kwp:   geo.solar_capacity_kwp   ?? 0,
+          roof_orientation_deg: geo.roof_orientation_deg ?? 180,
+        };
 
         if (fp) {
           const projected = fp.map(pt => [
@@ -502,6 +506,13 @@ document.addEventListener('DOMContentLoaded', () => {
           const hw = (side * 0.75) / 2, hd = (side * 0.5) / 2;
           const rect = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
           scene.buildFromFootprint(rect, _buildingData);
+        } else if (_mapboxBuildingShape?.footprint?.length >= 3) {
+          // El edificio ya fue construido desde Mapbox sin datos solares —
+          // solo actualizar los paneles ahora que tenemos el kWp real
+          scene.updateSolarPanels(
+            _buildingData.solar_capacity_kwp,
+            _buildingData.roof_orientation_deg
+          );
         }
         scene.setLocation(lat, lon);
         if (geo.lidar_point_cloud) {
@@ -611,10 +622,11 @@ document.addEventListener('DOMContentLoaded', () => {
         _setAgentStatus('clima', 'error');
       }
 
+
       // 6. Renderizar Agente 3: Simbiosis
       if (symbiosis.status !== 'error') {
         document.getElementById('simbiosis-shared-potential').textContent = `${numFormatter.format(symbiosis.shared_annual_potential_kwh)} kWh/año`;
-        
+
         // Cargar lista de vecinos
         const neighborsList = document.getElementById('neighbors-list');
         neighborsList.innerHTML = '';
@@ -644,7 +656,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hria) {
           const scoreEl = document.getElementById('hria-score');
           scoreEl.textContent = `${hria.hria_score}/100`;
-          
+
           if (hria.hria_score >= 85) {
             scoreEl.style.color = 'var(--color-success)';
           } else if (hria.hria_score >= 70) {
@@ -658,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
           hria.risks_evaluated.forEach(r => {
             const rItem = document.createElement('div');
             rItem.className = 'risk-item';
-            
+
             let impactClass = 'risk-badge--low';
             if (r.impact.toLowerCase() === 'alto') impactClass = 'risk-badge--high';
             if (r.impact.toLowerCase() === 'medio') impactClass = 'risk-badge--med';
@@ -1369,7 +1381,7 @@ Atentamente,
       const selectedMode = btn.getAttribute('data-mode');
       modeButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      scene.setMode(selectedMode);
+      scene.setMode(selectedMode, {});
       if (lidarLegend) {
         lidarLegend.style.display = selectedMode === 'lidar' ? 'flex' : 'none';
       }

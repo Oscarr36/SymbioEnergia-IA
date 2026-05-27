@@ -96,6 +96,8 @@ export class SymbioScene {
     this.scene.add(this.buildingGroup);
     this.detailsGroup = new THREE.Group();
     this.scene.add(this.detailsGroup);
+    this.panelsGroup = new THREE.Group();
+    this.scene.add(this.panelsGroup);
 
     // ── Estado ────────────────────────────────────────────────────────────────
     this.lidarPoints      = null;
@@ -202,6 +204,16 @@ export class SymbioScene {
       emissive: new THREE.Color(0xf45d48), emissiveIntensity: 0.18,
       transparent: true, opacity: 0.92, side: THREE.DoubleSide,
     });
+
+    // Panel solar: azul oscuro con brillo metálico
+    this.panelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1a2a4a, roughness: 0.15, metalness: 0.6,
+      emissive: new THREE.Color(0x0a1525), emissiveIntensity: 0.08,
+    });
+    // Marco de aluminio del panel
+    this.panelFrameMat = new THREE.MeshStandardMaterial({
+      color: 0xaaaaaa, roughness: 0.4, metalness: 0.7,
+    });
   }
 
   // ── Edificio por defecto (sin footprint) ──────────────────────────────────
@@ -242,7 +254,12 @@ export class SymbioScene {
   // ── Construcción desde footprint real ─────────────────────────────────────
   /**
    * @param {number[][]} polygonCoords  [[x,z], ...] en metros locales
-   * @param {object}     buildingData   { height, panel_count, roof_slope, lat?, lon? }
+   * @param {object}     buildingData   {
+   *   height,              // altura del edificio en metros
+   *   solar_capacity_kwp,  // capacidad solar total (de /api/geo)
+   *   roof_orientation_deg // orientación del tejado en grados (180=sur)
+   *   lat?, lon?
+   * }
    */
   buildFromFootprint(polygonCoords, buildingData) {
     this.controls.autoRotate = false;
@@ -250,11 +267,13 @@ export class SymbioScene {
 
     if (!polygonCoords || polygonCoords.length < 3) return;
 
-    const height = buildingData.height ?? 9;
+    const height      = buildingData.height               ?? 9;
+    const solarKwp    = buildingData.solar_capacity_kwp   ?? 0;
+    const orientDeg   = buildingData.roof_orientation_deg ?? 180;
 
-    this._maxKwp = 0;
-    this._buildingLat = buildingData.lat  ?? null;
-    this._buildingLon = buildingData.lon  ?? null;
+    this._maxKwp        = 0;
+    this._buildingLat   = buildingData.lat ?? null;
+    this._buildingLon   = buildingData.lon ?? null;
 
     // ── 1. Shape con moveTo / lineTo explícitos ──────────────────────────────
     const shape = new THREE.Shape();
@@ -263,6 +282,7 @@ export class SymbioScene {
       shape.lineTo(polygonCoords[i][0], polygonCoords[i][1]);
     }
     shape.closePath();
+    this._lastShape = shape;   // guardado para updateSolarPanels
 
     // ── 2. ExtrudeGeometry multimaterial ────────────────────────────────────
     // Grupos: 0 = lados/paredes, 1 = tapa inferior (z=0 → suelo tras rotX),
@@ -304,7 +324,12 @@ export class SymbioScene {
     this.sunLight.target.position.set(bCenter.x, 0, bCenter.z);
     this.sunLight.target.updateMatrixWorld();
 
-    // ── 4. Cámara ────────────────────────────────────────────────────────────
+    // ── 4. Paneles solares ────────────────────────────────────────────────────
+    if (solarKwp > 0) {
+      this._placeSolarPanels(shape, bbox, height, solarKwp, orientDeg);
+    }
+
+    // ── 5. Cámara ────────────────────────────────────────────────────────────
     this.controls.target.set(bCenter.x, height / 4, bCenter.z);
     const diag    = Math.max(bbox.max.x - bbox.min.x, bbox.max.z - bbox.min.z);
     const camDist = diag * 1.5 + 25;
@@ -402,6 +427,31 @@ export class SymbioScene {
   setLocation(lat, lon) {
     this._buildingLat = lat;
     this._buildingLon = lon;
+  }
+
+  /**
+   * Actualiza los paneles solares cuando llegan los datos de la API.
+   * Se llama desde estudio.js tras el Promise.all si el edificio ya fue
+   * construido desde localStorage (Mapbox footprint) antes de la API.
+   * @param {number} solarKwp    - Capacidad solar total en kWp
+   * @param {number} orientDeg   - Orientación del tejado en grados
+   */
+  updateSolarPanels(solarKwp, orientDeg = 180) {
+    if (!this.buildingMesh || solarKwp <= 0) return;
+    // Limpiar paneles anteriores (si existían con kWp=0)
+    this.panelsGroup.clear();
+    this._maxKwp = 0;
+    // Necesitamos el shape y el bbox del edificio actual
+    // Los reconstruimos desde la geometría existente
+    const geo = this.buildingMesh.geometry;
+    geo.computeBoundingBox();
+    const bbox   = geo.boundingBox;
+    const height = bbox.max.y;
+    // Reconstruir shape desde los coords del grupo de edificio
+    // Solo podemos hacerlo si guardamos el shape — lo guardamos ahora
+    if (this._lastShape) {
+      this._placeSolarPanels(this._lastShape, bbox, height, solarKwp, orientDeg);
+    }
   }
 
   // ── Ventanas fachada (footprint) ─────────────────────────────────────────
@@ -536,6 +586,114 @@ export class SymbioScene {
     }
   }
 
+  // ── Paneles solares sobre cubierta real ───────────────────────────────────
+  /**
+   * Coloca paneles solares sobre el footprint real del edificio.
+   *
+   * Estrategia de distribución:
+   *   1. Calcular el bounding box del polígono en metros locales.
+   *   2. Barrer la cubierta en filas (eje Z) y columnas (eje X) con la
+   *      separación correcta entre paneles.
+   *   3. Para cada celda, verificar point-in-polygon antes de colocar.
+   *   4. Parar cuando se alcance el número máximo de paneles derivado de kWp.
+   *
+   * Cada panel:
+   *   - Tamaño físico real: 1.70 m (largo, eje X) × 1.00 m (ancho, eje Z)
+   *   - Potencia por panel: 400 Wp = 0.4 kWp  (monocristalino estándar)
+   *   - Inclinación: 15° hacia el sur (rotación en X)  — óptimo para España
+   *   - Orientación: sur (sin rotación Y)
+   *   - Margen perimetral: 1 m (seguridad de cubierta)
+   *   - Separación entre filas: 0.6 m (para evitar sombras entre paneles)
+   *
+   * @param {THREE.Shape} shape        - Polígono de la cubierta (XZ en local)
+   * @param {THREE.Box3}  bbox         - Bounding box del extruded building
+   * @param {number}      roofY        - Altura Y de la cubierta (= height del edificio)
+   * @param {number}      solarKwp     - Capacidad solar del edificio en kWp (de /api/geo)
+   * @param {number}      orientDeg    - Orientación del tejado en grados (180 = sur)
+   */
+  _placeSolarPanels(shape, bbox, roofY, solarKwp, orientDeg = 180) {
+    const PANEL_W     = 1.70;   // metros, eje X (largo del panel)
+    const PANEL_D     = 1.00;   // metros, eje Z (ancho del panel)
+    const PANEL_KWP   = 0.40;   // kWp por panel (400 Wp)
+    const TILT_DEG    = 15;     // inclinación hacia el sur
+    const MARGIN      = 1.0;    // margen perimetral en cubierta
+    const GAP_X       = 0.20;   // separación entre columnas
+    const GAP_Z       = 0.60;   // separación entre filas (anti-sombra)
+    const HEIGHT_OFFSET = 0.08; // altura sobre el tejado
+
+    const maxPanels = Math.max(1, Math.round(solarKwp / PANEL_KWP));
+
+    // Calcular bounding box en el plano XZ
+    const minX = bbox.min.x + MARGIN;
+    const maxX = bbox.max.x - MARGIN;
+    const minZ = bbox.min.z + MARGIN;
+    const maxZ = bbox.max.z - MARGIN;
+
+    // Paso en cada eje incluyendo el panel + separación
+    const stepX = PANEL_W + GAP_X;
+    const stepZ = PANEL_D + GAP_Z;
+
+    // Inclinación: el panel se eleva por el lado norte y apoya por el sur.
+    // Con tilt 15°, el extremo norte sube: sin(15°) × PANEL_D / 2 ≈ 0.13 m
+    const tiltRad = (TILT_DEG * Math.PI) / 180;
+
+    // Rotación del panel según orientación del tejado
+    // 180° = sur → sin rotación Y adicional; ajustar si orientDeg difiere
+    const panelRotY = ((orientDeg - 180) * Math.PI) / 180;
+
+    let placed = 0;
+
+    for (let z = minZ; z + PANEL_D <= maxZ && placed < maxPanels; z += stepZ) {
+      for (let x = minX; x + PANEL_W <= maxX && placed < maxPanels; x += stepX) {
+        // Centro del panel en XZ
+        const cx = x + PANEL_W / 2;
+        const cz = z + PANEL_D / 2;
+
+        // Verificar que el centro está dentro del polígono (punto-en-polígono 2D)
+        if (!this._pointInShape(shape, cx, cz)) continue;
+
+        // ── Geometría del panel ────────────────────────────────────────────
+        // Plano fino con relieve de marco (espesor 0.04 m)
+        const panelGeo = new THREE.BoxGeometry(PANEL_W - 0.05, 0.03, PANEL_D - 0.05);
+        const panel    = new THREE.Mesh(panelGeo, this.panelMaterial);
+
+        // Marco de aluminio: caja ligeramente más grande, más delgada
+        const frameGeo = new THREE.BoxGeometry(PANEL_W, 0.025, PANEL_D);
+        const frame    = new THREE.Mesh(frameGeo, this.panelFrameMat);
+
+        // Grupo que agrupa panel + marco para aplicarles la misma transformación
+        const group = new THREE.Group();
+        group.add(panel);
+        group.add(frame);
+
+        // ── Posición sobre la cubierta ─────────────────────────────────────
+        // Y base = roofY + offset + ajuste por inclinación
+        const yBase = roofY + HEIGHT_OFFSET;
+        group.position.set(cx, yBase, cz);
+
+        // ── Inclinación hacia el sur ───────────────────────────────────────
+        // Rotamos alrededor del eje X del grupo.
+        // tiltRad positivo eleva el lado norte (z más negativo = norte en nuestro sistema).
+        group.rotation.x = -tiltRad;
+
+        // ── Orientación del tejado ─────────────────────────────────────────
+        if (Math.abs(panelRotY) > 0.01) {
+          group.rotation.y = panelRotY;
+        }
+
+        group.castShadow    = true;
+        group.receiveShadow = true;
+
+        this.panelsGroup.add(group);
+        placed++;
+      }
+    }
+
+    // Actualizar kWp real instalado en el HUD (puede ser menor que el teórico
+    // si el polígono es irregular y no caben todos los paneles)
+    this._maxKwp = placed * PANEL_KWP;
+  }
+
   // ── Point-in-polygon (ray-casting 2D) ────────────────────────────────────
   _pointInShape(shape, x, z) {
     const pts = shape.getPoints();
@@ -554,6 +712,7 @@ export class SymbioScene {
   _clearScene() {
     this.buildingGroup.clear();
     this.detailsGroup.clear();
+    this.panelsGroup.clear();
     if (this.lidarPoints) {
       this.scene.remove(this.lidarPoints);
       this.lidarPoints = null;
@@ -563,6 +722,7 @@ export class SymbioScene {
     this.edgeLine         = null;
     this._footprintMats   = null;
     this._defaultBuilding = null;
+    this._lastShape       = null;
   }
 
   // ── Nube de puntos LiDAR ──────────────────────────────────────────────────
@@ -597,6 +757,7 @@ export class SymbioScene {
 
     this.buildingGroup.visible = mode !== 'lidar';
     this.detailsGroup.visible  = mode !== 'lidar';
+    this.panelsGroup.visible   = mode !== 'lidar' && mode !== 'irradiacion';
 
     if (this.lidarPoints) this.lidarPoints.visible = mode === 'lidar';
 
