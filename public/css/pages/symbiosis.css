@@ -2,6 +2,12 @@
    symbiosis.css — Red Polígono · Simbiosis
 ════════════════════════════════════════════════════════════════════════════ */
 
+/* ── Bicolor title accent ── */
+.symbiosis-title-accent {
+  font-style: normal;
+  color: var(--leaf, #078080);
+}
+
 /* ── Autosuficiencia Ring ─────────────────────────────────────────────── */
 
 .autosuf-display {
@@ -32,10 +38,11 @@
 
 .autosuf-ring__fill {
   fill: none;
-  stroke: var(--leaf);
+  stroke: url(#autosuf-gradient);
   stroke-width: 8;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  transition: stroke-dashoffset 1.2s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  filter: drop-shadow(0 0 4px rgba(7,128,128,0.5));
 }
 
 .autosuf-ring__label {

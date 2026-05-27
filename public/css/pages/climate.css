@@ -122,6 +122,26 @@
   justify-content: flex-end;
 }
 
+/* ── Weather animation canvas ── */
+.clima-weather-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.clima-weather-anim-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 100%;
+  pointer-events: none;
+  border-radius: var(--radius-md, 10px) 0 0 var(--radius-md, 10px);
+  z-index: 0;
+}
+
+.clima-weather-hero__left  { position: relative; z-index: 1; }
+.clima-weather-hero__pills { position: relative; z-index: 1; }
+
 /* ── Weather pills ── */
 .clima-pill {
   display: flex;

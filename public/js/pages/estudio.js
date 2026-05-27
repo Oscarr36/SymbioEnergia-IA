@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
     _shadowAnimId = requestAnimationFrame(frame);
   }
 
-  // Helper: canvas de red de empresas del polígono (Simbiosis)
+  // Helper: canvas de red de empresas del polígono (Simbiosis) — versión profesional
   let _networkAnimId = null;
   function _drawSimbiosisNetwork(neighbors) {
     const canvas = document.getElementById('symbiosis-network-canvas');
@@ -495,132 +495,227 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
+    const cx0 = W / 2, cy0 = H / 2;
 
-    const SECTOR_COLORS = {
-      manufacturing: '#f45d48', logistics: '#f59e0b', food: '#22d3ee',
-      construction: '#94a3b8', automotive: '#a78bfa', other: '#078080',
+    const SECTOR_PAL = {
+      manufacturing: { base: '#f45d48', glow: 'rgba(244,93,72,0.55)' },
+      logistics:     { base: '#f59e0b', glow: 'rgba(245,158,11,0.55)' },
+      food:          { base: '#34d399', glow: 'rgba(52,211,153,0.55)' },
+      construction:  { base: '#94a3b8', glow: 'rgba(148,163,184,0.5)' },
+      automotive:    { base: '#a78bfa', glow: 'rgba(167,139,250,0.5)' },
+      other:         { base: '#22d3ee', glow: 'rgba(34,211,238,0.5)'  },
     };
+    const TEAL_PAL = { base: '#00d4aa', glow: 'rgba(0,212,170,0.65)' };
 
-    const nodes = [];
-    // Nodo central: mi nave
-    nodes.push({ x: W / 2, y: H / 2, r: 13, label: 'Mi Nave', color: '#078080', isCenter: true, pulse: 0 });
-
-    // Nodos vecinos dispuestos en arco inferior (evitamos parte superior ocupada por labels)
-    const safeNeighbors = (neighbors || []).slice(0, 7);
-    safeNeighbors.forEach((n, i) => {
-      const totalAngle = Math.PI * 0.9;
-      const startAngle = -Math.PI * 0.45 - Math.PI / 2; // empezar arriba-izquierda
-      const angle = startAngle + totalAngle * (i / Math.max(safeNeighbors.length - 1, 1));
-      const radius = Math.min(W, H) * 0.34;
-      const x = W / 2 + Math.cos(angle) * radius;
-      const y = H / 2 + Math.sin(angle) * radius * 0.75;
-      const color = SECTOR_COLORS[n.sector] || SECTOR_COLORS.other;
-      nodes.push({ x, y, r: 7 + (n.complementarity || 50) / 25, label: n.name?.split(' ')[0] || n.sector, color, pulse: 0, dist: n.distance_km || 1 });
+    const safeN = (neighbors || []).slice(0, 7);
+    const nodes = [{ x: cx0, y: cy0, r: 14, label: 'Mi Nave', pal: TEAL_PAL, isCenter: true, pct: null }];
+    safeN.forEach((n, i) => {
+      const arc = Math.PI * 0.85;
+      const startA = -Math.PI / 2 - arc / 2;
+      const angle = safeN.length === 1 ? -Math.PI / 2 : startA + arc * (i / (safeN.length - 1));
+      const rDist = Math.min(W, H) * 0.36;
+      nodes.push({
+        x: cx0 + Math.cos(angle) * rDist,
+        y: cy0 + Math.sin(angle) * rDist * 0.72,
+        r: 7.5 + (n.complementarity || 55) / 20,
+        label: (n.name || n.sector || '').split(' ')[0].slice(0, 10),
+        pal: SECTOR_PAL[n.sector] || SECTOR_PAL.other,
+        isCenter: false,
+        pct: n.complementarity || null,
+        angle,
+      });
     });
 
-    let tick = 0;
-    // Paquetes de energía por línea (uno por vecino)
-    const packets = safeNeighbors.map((_, i) => ({
-      nodeIdx: i + 1,
-      phase: i / Math.max(safeNeighbors.length, 1), // fase escalonada
+    const packets = safeN.map((_, i) => ({
+      ni: i + 1,
+      t: i / Math.max(safeN.length, 1),
+      speed: 0.006 + Math.random() * 0.002,
     }));
+
+    let tick = 0;
+
+    // Draw subtle hex grid background
+    function drawGrid() {
+      const s = 22; // hex side
+      ctx.strokeStyle = 'rgba(0,212,170,0.04)';
+      ctx.lineWidth = 0.5;
+      const rows = Math.ceil(H / (s * 1.5)) + 1;
+      const cols = Math.ceil(W / (s * Math.sqrt(3))) + 1;
+      for (let row = -1; row < rows; row++) {
+        for (let col = -1; col < cols; col++) {
+          const xOff = col * s * Math.sqrt(3) + (row % 2 === 0 ? 0 : s * Math.sqrt(3) / 2);
+          const yOff = row * s * 1.5;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 180) * (60 * k - 30);
+            const hx = xOff + s * Math.cos(a);
+            const hy = yOff + s * Math.sin(a);
+            k === 0 ? ctx.moveTo(hx, hy) : ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Bezier control point (adds subtle curve to each connection)
+    function bezierCP(x1, y1, x2, y2) {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const dx = x2 - x1, dy = y2 - y1;
+      const bend = 0.18;
+      return { cpx: mx - dy * bend, cpy: my + dx * bend };
+    }
+
+    // Point along bezier at t ∈ [0,1]
+    function bezierPt(x1, y1, cpx, cpy, x2, y2, t) {
+      const mt = 1 - t;
+      return {
+        x: mt * mt * x1 + 2 * mt * t * cpx + t * t * x2,
+        y: mt * mt * y1 + 2 * mt * t * cpy + t * t * y2,
+      };
+    }
+
+    function drawNode(nd, i) {
+      const { x, y, r, pal, isCenter, pct } = nd;
+      const breathe = 1 + 0.04 * Math.sin(tick * 0.035 + i * 1.1);
+
+      // Outer glow ring (animated)
+      const outerR = r * breathe + 7;
+      const grd = ctx.createRadialGradient(x, y, r * 0.6, x, y, outerR + 6);
+      grd.addColorStop(0, pal.glow);
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath(); ctx.arc(x, y, outerR + 6, 0, Math.PI * 2);
+      ctx.fillStyle = grd; ctx.fill();
+
+      // Outer ring (spinning for center)
+      if (isCenter) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tick * 0.012);
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 5, 0, Math.PI * 1.6);
+        ctx.strokeStyle = 'rgba(0,212,170,0.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Mid ring
+      ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.base + '55'; ctx.lineWidth = 1; ctx.stroke();
+
+      // Node fill (dark inside with radial light)
+      const fill = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
+      fill.addColorStop(0, isCenter ? '#00d4aa' : pal.base + 'ee');
+      fill.addColorStop(0.55, isCenter ? '#006e5a' : pal.base + '88');
+      fill.addColorStop(1, '#0a0e1a');
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.shadowColor = pal.base; ctx.shadowBlur = isCenter ? 14 : 8;
+      ctx.fill(); ctx.shadowBlur = 0;
+
+      // Outer crisp border
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.base; ctx.lineWidth = isCenter ? 1.8 : 1.2; ctx.stroke();
+
+      // Center icon (hexagon for HQ, dot for neighbors)
+      if (isCenter) {
+        ctx.save(); ctx.translate(x, y);
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 180) * (60 * k - 30);
+          const hx = 5.5 * Math.cos(a), hy = 5.5 * Math.sin(a);
+          k === 0 ? ctx.moveTo(hx, hy) : ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      } else if (pct !== null) {
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold 6.5px 'SF Mono',monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${pct}%`, x, y);
+        ctx.textBaseline = 'alphabetic';
+      }
+
+      // Label below/above node
+      const labelY = isCenter ? y + r + 12 : (nd.angle !== undefined && nd.angle > 0 ? y + r + 11 : y - r - 5);
+      ctx.fillStyle = isCenter ? '#00d4aa' : '#c8c4bc';
+      ctx.font = `${isCenter ? '700' : '500'} ${isCenter ? 9 : 8}px 'SF Mono',monospace,system-ui`;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+      ctx.fillText(nd.label, x, labelY);
+      ctx.shadowBlur = 0;
+    }
 
     function frame() {
       tick++;
       ctx.clearRect(0, 0, W, H);
 
-      // Fondo
-      ctx.fillStyle = '#0d1117';
-      ctx.fillRect(0, 0, W, H);
+      // Background
+      const bgGrad = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W, H) * 0.7);
+      bgGrad.addColorStop(0, '#0f1520');
+      bgGrad.addColorStop(1, '#070a10');
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
 
-      // Anillos concéntricos de distancia (decorativo)
+      drawGrid();
+
+      // Distance rings
       for (let ring = 1; ring <= 3; ring++) {
         ctx.beginPath();
-        ctx.arc(W / 2, H / 2, ring * (Math.min(W, H) * 0.12), 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(7,128,128,${0.06 - ring * 0.015})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.arc(cx0, cy0, ring * (Math.min(W, H) * 0.118), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0,212,170,${0.055 - ring * 0.013})`; ctx.lineWidth = 0.8; ctx.stroke();
       }
 
-      // Líneas de conexión + paquetes de energía
+      // Connections + packets
       for (let p = 0; p < packets.length; p++) {
         const pkt = packets[p];
-        const nd = nodes[pkt.nodeIdx];
-        if (!nd) continue;
-        const cx = nodes[0].x, cy = nodes[0].y;
+        const nd  = nodes[pkt.ni]; if (!nd) continue;
+        const { cpx, cpy } = bezierCP(cx0, cy0, nd.x, nd.y);
 
-        // Línea base
-        const grad = ctx.createLinearGradient(cx, cy, nd.x, nd.y);
-        grad.addColorStop(0, 'rgba(7,128,128,0.25)');
-        grad.addColorStop(1, `${nd.color}22`);
+        // Connection line (gradient)
+        const lineGrad = ctx.createLinearGradient(cx0, cy0, nd.x, nd.y);
+        lineGrad.addColorStop(0, 'rgba(0,212,170,0.22)');
+        lineGrad.addColorStop(1, nd.pal.base + '18');
+        ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.quadraticCurveTo(cpx, cpy, nd.x, nd.y);
+        ctx.strokeStyle = lineGrad; ctx.lineWidth = 1.1; ctx.stroke();
+
+        // Packet (diamond shape)
+        pkt.t = (pkt.t + pkt.speed) % 1;
+        const ease = pkt.t < 0.5 ? 2 * pkt.t * pkt.t : 1 - 2 * (1 - pkt.t) ** 2;
+        const pp = bezierPt(cx0, cy0, cpx, cpy, nd.x, nd.y, ease);
+        const pColor = ease < 0.5 ? '#00d4aa' : nd.pal.base;
+
+        ctx.save();
+        ctx.translate(pp.x, pp.y);
+        ctx.rotate(Math.PI / 4);
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(nd.x, nd.y);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.rect(-2.2, -2.2, 4.4, 4.4);
+        ctx.fillStyle = pColor;
+        ctx.shadowColor = pColor; ctx.shadowBlur = 8;
+        ctx.fill(); ctx.shadowBlur = 0;
+        ctx.restore();
 
-        // Paquete viajando
-        const t = ((tick * 0.007 + pkt.phase) % 1);
-        const px = cx + (nd.x - cx) * t;
-        const py = cy + (nd.y - cy) * t;
-        ctx.beginPath();
-        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = t < 0.5 ? '#078080' : nd.color;
-        ctx.shadowColor = t < 0.5 ? '#078080' : nd.color;
-        ctx.shadowBlur = 6;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        // Trail
+        for (let tr = 1; tr <= 4; tr++) {
+          const tBack = Math.max(pkt.t - tr * 0.025, 0);
+          const easeB = tBack < 0.5 ? 2 * tBack * tBack : 1 - 2 * (1 - tBack) ** 2;
+          const pb = bezierPt(cx0, cy0, cpx, cpy, nd.x, nd.y, easeB);
+          ctx.beginPath(); ctx.arc(pb.x, pb.y, 1.2 - tr * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = `${pColor}${(70 - tr * 15).toString(16).padStart(2,'0')}`; ctx.fill();
+        }
 
-        // Pulso en nodo destino cuando llega el paquete
-        if (t > 0.92) {
-          const pulseR = nd.r + (t - 0.92) * 40;
-          const alpha = (1 - t) * 8;
-          ctx.beginPath();
-          ctx.arc(nd.x, nd.y, pulseR, 0, Math.PI * 2);
-          ctx.strokeStyle = `${nd.color}${Math.round(alpha * 255).toString(16).padStart(2,'0')}`;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+        // Arrival pulse
+        if (pkt.t > 0.88) {
+          const pulseT = (pkt.t - 0.88) / 0.12;
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r + pulseT * 14, 0, Math.PI * 2);
+          ctx.strokeStyle = `${nd.pal.base}${Math.round((1 - pulseT) * 50).toString(16).padStart(2,'0')}`;
+          ctx.lineWidth = 1.5; ctx.stroke();
         }
       }
 
-      // Nodos
-      nodes.forEach((nd, i) => {
-        // Halo/aura
-        const haloR = nd.r + 5 + Math.sin(tick * 0.04 + i) * 2;
-        const haloGrad = ctx.createRadialGradient(nd.x, nd.y, nd.r * 0.5, nd.x, nd.y, haloR + 4);
-        haloGrad.addColorStop(0, `${nd.color}33`);
-        haloGrad.addColorStop(1, `${nd.color}00`);
-        ctx.beginPath();
-        ctx.arc(nd.x, nd.y, haloR + 4, 0, Math.PI * 2);
-        ctx.fillStyle = haloGrad;
-        ctx.fill();
-
-        // Círculo del nodo
-        ctx.beginPath();
-        ctx.arc(nd.x, nd.y, nd.r, 0, Math.PI * 2);
-        ctx.fillStyle = nd.isCenter ? '#078080' : nd.color + 'cc';
-        if (nd.isCenter) {
-          ctx.shadowColor = '#078080';
-          ctx.shadowBlur = 12;
-        }
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Borde
-        ctx.beginPath();
-        ctx.arc(nd.x, nd.y, nd.r, 0, Math.PI * 2);
-        ctx.strokeStyle = nd.color;
-        ctx.lineWidth = nd.isCenter ? 2 : 1;
-        ctx.stroke();
-
-        // Label
-        ctx.fillStyle = '#e8e4dc';
-        ctx.font = `${nd.isCenter ? 'bold ' : ''}${nd.isCenter ? 9 : 8}px system-ui,sans-serif`;
-        ctx.textAlign = 'center';
-        const labelY = nd.isCenter ? nd.y + nd.r + 11 : nd.y - nd.r - 5;
-        ctx.fillText(nd.label.slice(0, 12), nd.x, labelY);
-      });
+      // Nodes (center last so it renders on top)
+      nodes.slice(1).forEach((nd, i) => drawNode(nd, i + 1));
+      drawNode(nodes[0], 0);
 
       _networkAnimId = requestAnimationFrame(frame);
     }

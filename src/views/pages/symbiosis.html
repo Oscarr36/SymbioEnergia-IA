@@ -10,7 +10,7 @@
 
   <header class="agent-header" data-aos="fade-up">
     <span class="agent-header__badge" data-aos="fade-right" data-aos-delay="60">Red Polígono · Simbiosis</span>
-    <h1 class="agent-header__title" data-aos="fade-up" data-aos-delay="120">Red Energética del Polígono</h1>
+    <h1 class="agent-header__title" data-aos="fade-up" data-aos-delay="120">Red Energética del <em class="symbiosis-title-accent">Polígono</em></h1>
     <p class="agent-header__subtitle" data-aos="fade-up" data-aos-delay="200">Detecta empresas vecinas en radio de 5 km, calcula el potencial de autosuficiencia colectiva y diseña la arquitectura de comunidad energética conforme al RD-ley 7/2026. Incluye evaluación HRIA obligatoria.</p>
     <span class="agent-header__coords" id="coords-display"></span>
   </header>
@@ -52,6 +52,12 @@
         <div class="autosuf-display">
           <div class="autosuf-ring" id="autosuf-ring">
             <svg viewBox="0 0 120 120" class="autosuf-ring__svg">
+              <defs>
+                <linearGradient id="autosuf-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4cc9f0"/>
+                  <stop offset="100%" stop-color="#078080"/>
+                </linearGradient>
+              </defs>
               <circle cx="60" cy="60" r="50" class="autosuf-ring__bg"/>
               <circle cx="60" cy="60" r="50" class="autosuf-ring__fill" id="autosuf-ring-fill" style="stroke-dashoffset: 314.16;"/>
             </svg>
