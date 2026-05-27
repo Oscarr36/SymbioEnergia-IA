@@ -1015,27 +1015,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `<div class="ai-conclusion">${report.conclusion}</div>`
       : '';
 
-    const titulo = report.titulo || 'Informe IA';
     return `
       <div class="ai-report">
         <div class="ai-report__header">
-          <span class="ai-report__titulo">${titulo}</span>
-          <div class="ai-report__header-right">
-            <span class="ai-report__nivel ai-nivel--${nivelClass}">${nivel}</span>
-            <button class="ai-report__toggle" aria-label="Minimizar informe">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="ai-report__body">
-          <div class="ai-report__sections">${seccionesHtml}</div>
-          ${conclusionHtml}
-        </div>
-        <div class="ai-report__collapsed-hint">
-          <span class="ai-report__collapsed-title">${titulo}</span>
+          <span class="ai-report__titulo">${report.titulo || 'Informe IA'}</span>
           <span class="ai-report__nivel ai-nivel--${nivelClass}">${nivel}</span>
-          <span class="ai-report__collapsed-cta">Toca para leer el informe completo</span>
         </div>
+        <div class="ai-report__sections">${seccionesHtml}</div>
+        ${conclusionHtml}
       </div>`;
   }
 
@@ -1080,16 +1067,6 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.disabled = false;
       btn.textContent = 'Regenerar informe IA';
     }
-  });
-
-  // ── Toggle minimizar/expandir informe IA ─────────────────────────────────
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('.ai-report__toggle');
-    if (!btn) return;
-    const report = btn.closest('.ai-report');
-    if (!report) return;
-    const collapsed = report.classList.toggle('ai-report--collapsed');
-    btn.setAttribute('aria-label', collapsed ? 'Expandir informe' : 'Minimizar informe');
   });
 
   // ── Persistencia localStorage — "Mi Empresa" ──────────────────────────────
