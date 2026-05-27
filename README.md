@@ -525,8 +525,8 @@ Declaración conforme a la sección 11 de los Términos y Condiciones del hackat
 
 | Persona | Rol |
 |---------|-----|
-| Óscar Blasco Armengod | Backend · IA · arquitectura · BD · seguridad |
-| Lucía Claver Bolea | Frontend · UX/UI · diseño · viewer 3D · normativa |
+| [Óscar Blasco Armengod](https://www.linkedin.com/in/oscar-blasco-armengod/) | Backend · IA · arquitectura · BD · seguridad |
+| [Lucía Claver Bolea](https://www.linkedin.com/in/lucia-claver-bolea-023403407/) | Frontend · UX/UI · diseño · viewer 3D · normativa |
 
 Hackathon IA Responsable y Abierta en Industria · SEDIA · AESIA · EDIH Aragón · ITA · Universidad de Zaragoza · Mayo 2026
 
