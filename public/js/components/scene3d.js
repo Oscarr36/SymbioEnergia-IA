@@ -633,6 +633,19 @@ export class SymbioScene {
     const stepX = PANEL_W + GAP_X;
     const stepZ = PANEL_D + GAP_Z;
 
+    // ── Centrado de la rejilla en el área disponible ──────────────────────
+    // Número de columnas y filas que caben dentro del área con margen
+    const availW = maxX - minX;
+    const availD = maxZ - minZ;
+    const nCols  = Math.max(1, Math.floor((availW + GAP_X) / stepX));
+    const nRows  = Math.max(1, Math.floor((availD + GAP_Z) / stepZ));
+    // Espacio real que ocupa la rejilla completa
+    const gridW  = nCols * stepX - GAP_X;
+    const gridD  = nRows * stepZ - GAP_Z;
+    // Origen desplazado para que la rejilla quede centrada en el área
+    const startX = minX + (availW - gridW) / 2;
+    const startZ = minZ + (availD - gridD) / 2;
+
     // Inclinación: el panel se eleva por el lado norte y apoya por el sur.
     // Con tilt 15°, el extremo norte sube: sin(15°) × PANEL_D / 2 ≈ 0.13 m
     const tiltRad = (TILT_DEG * Math.PI) / 180;
@@ -643,14 +656,13 @@ export class SymbioScene {
 
     let placed = 0;
 
-    for (let z = minZ; z + PANEL_D <= maxZ && placed < maxPanels; z += stepZ) {
-      for (let x = minX; x + PANEL_W <= maxX && placed < maxPanels; x += stepX) {
+    for (let row = 0; row < nRows && placed < maxPanels; row++) {
+      for (let col = 0; col < nCols && placed < maxPanels; col++) {
         // Centro del panel en XZ
-        const cx = x + PANEL_W / 2;
-        const cz = z + PANEL_D / 2;
+        const cx = startX + col * stepX + PANEL_W / 2;
+        const cz = startZ + row * stepZ + PANEL_D / 2;
 
-        // Verificar que el centro está dentro del polígono (punto-en-polígono 2D).
-        // cz está en espacio 3D; el shape usa coordenadas donde shapeY = -3D.z, de ahí -cz.
+        // shape.y = -3D.z tras rotateX(-π/2), por eso se invierte cz
         if (!this._pointInShape(shape, cx, -cz)) continue;
 
         // ── Geometría del panel ────────────────────────────────────────────
@@ -673,9 +685,9 @@ export class SymbioScene {
         group.position.set(cx, yBase, cz);
 
         // ── Inclinación hacia el sur ───────────────────────────────────────
-        // Rotamos alrededor del eje X del grupo.
-        // tiltRad positivo eleva el lado norte (z más negativo = norte en nuestro sistema).
-        group.rotation.x = -tiltRad;
+        // rotateX(+tiltRad): eleva el lado norte (-Z) y baja el sur (+Z)
+        // → cara del panel apunta al Sur (+Z) — óptimo para España
+        group.rotation.x = tiltRad;
 
         // ── Orientación del tejado ─────────────────────────────────────────
         if (Math.abs(panelRotY) > 0.01) {

@@ -566,13 +566,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Viewer 3D con paneles solares restaurados; ficheros scene3d.js y estudio.js reemplazados por versiones descargadas por Lucía.
+Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Paneles solares centrados y orientados al sur correctamente en el viewer 3D.
 
 ### Contexto
-Sesión 2026-05-27 tarde (Lucía): reemplazo completo de `scene3d.js` y `estudio.js` con versiones descargadas. La nueva `scene3d.js` restaura los paneles solares (`_placeSolarPanels`, `panelsGroup`, `updateSolarPanels`) que se habían eliminado en la sesión anterior, pero mantiene el viewer limpio — los métodos decorativos `_addRoofTopDetails` y `_addFacadeWindows` existen como métodos pero NO se llaman desde `buildFromFootprint`.
+Sesión 2026-05-27 noche (Lucía): corrección de dos bugs críticos en `_placeSolarPanels` de `scene3d.js`. (1) El test point-in-polygon usaba `cz` en lugar de `-cz`, ignorando que `rotateX(-π/2)` convierte `shape.y → -3D.z`; los paneles se salían del tejado. (2) `rotation.x = -tiltRad` hacía que los paneles mirasen al Norte; el signo correcto es `+tiltRad` para que miren al Sur (+Z). Además se centró la rejilla calculando cuántas filas/columnas caben y desplazando el origen para repartir el margen sobrante a ambos lados.
 
 ### Último paso tomado
-Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js/pages/estudio.js` con los ficheros descargados por Lucía desde `C:\Users\clave\Downloads\`.
+Corregidos bugs en `_placeSolarPanels` en `public/js/components/scene3d.js`: `_pointInShape(shape, cx, -cz)` (coordenada invertida) y `rotation.x = tiltRad` (orientación sur).
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -635,6 +635,9 @@ Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js
 | 2026-05-25 | kwp propagado via URL param en toda la cadena: Company.solar_capacity_kwp → context_processor → navbar → URL → estudio.js → /api/symbiosis | Solo en BD, sin propagar al cliente | El agente Simbiosis necesita el kWp del edificio para calcular el balance mensual "Bizum energético"; si no viene en la URL, el agente calcula con un valor estimado inferior |
 | 2026-05-26 | Footprint real de Mapbox (streets-v8) para el viewer 3D via localStorage | Usar solo footprint del agente Geo (Overpass backend) | queryRenderedFeatures sobre buildings-hit devuelve el polígono exacto del vector tile con height real; más preciso y disponible antes que la respuesta de la API |
 | 2026-05-26 | Eliminación completa de paneles solares del viewer 3D | Mantenerlos o hacer toggle | Los paneles genéricos procedurales no aportan valor visual real; el viewer es más limpio como maqueta arquitectónica pura |
+| 2026-05-27 | Centrado de rejilla de paneles calculando nCols/nRows y desplazando startX/startZ | Rellenar desde esquina (anterior) | La rejilla pegada a una esquina es visualmente incorrecta; el centrado reparte el margen sobrante a ambos lados |
+| 2026-05-27 | _pointInShape recibe -cz en lugar de cz | Usar cz directamente | rotateX(-π/2) convierte shape.y → -3D.z; sin negar, el PIP test fallaba en cubiertas asimétricas y colocaba paneles fuera del tejado |
+| 2026-05-27 | rotation.x = tiltRad (positivo) para inclinación sur | rotation.x = -tiltRad (anterior) | Con signo negativo los paneles miraban al Norte (-Z); el signo positivo eleva el lado norte y orienta la cara al Sur (+Z), óptimo para España |
 
 ---
 
@@ -664,6 +667,7 @@ Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js
 | #20 | closed | Agentes /estudio mostraban "Error de conexión" al intentar cargar datos | — | 3 procesos Flask stale (sin threaded=True) bloqueaban el puerto 5000; los fetch paralelos de Promise.all se bloqueaban entre sí. Solución: `Stop-Process -Id <pids> -Force` + reiniciar Flask. run.py ya tenía threaded=True. |
 | #21 | closed | Wizard "Actualizar consumo" no se abría — el panel nunca aparecía | — | Al re-adjuntar el wizard al DOM con `appendChild`, el browser no re-dispara la animación CSS `fade-in`. Fix en `openWizard()`: `wizard.style.animation='none'` → `appendChild` → `requestAnimationFrame(() => { wizard.style.animation=''; })` |
 | #22 | closed | Todos los agentes (/geo, /clima, /simbiosis, /normativa, /financiero) siempre analizaban coords fijas 40.364/-1.102 independientemente del edificio activo | — | Implementado `inject_active_building` context processor + `_redirect_to_active_building` helper + navbar dinámico con coords del edificio activo |
+| #23 | closed | Paneles solares se salían de los bordes del tejado y orientación incorrecta | — | Bug 1: `_pointInShape(shape, cx, cz)` → `_pointInShape(shape, cx, -cz)` (shape.y = -3D.z tras rotateX). Bug 2: `rotation.x = -tiltRad` → `+tiltRad` (panels miraban Norte; +tiltRad orienta al Sur +Z). Bug 3: rejilla no centrada → cálculo nCols/nRows + startX/startZ centrado. |
 
 ---
 
@@ -793,6 +797,7 @@ Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js
 ### Completado esta sesión (Lucía, 2026-05-27)
 - [x] 2026-05-27 — scene3d.js: eliminadas llamadas a `_addRoofTopDetails` y `_addFacadeWindows` de `buildFromFootprint` — el viewer 3D muestra solo el volumen puro del edificio sin cajas HVAC, skylights ni ventanas
 - [x] 2026-05-27 — scene3d.js y estudio.js reemplazados por versiones descargadas: scene3d.js restaura paneles solares funcionales (`_placeSolarPanels`, `updateSolarPanels`, HUD solar animado), viewer sigue limpio (decorativos no invocados desde buildFromFootprint)
+- [x] 2026-05-27 — Fix paneles solares: rejilla centrada en cubierta (nCols/nRows/startX/startZ), _pointInShape corregido a -cz (shape.y = -3D.z tras rotateX(-π/2)), rotation.x = +tiltRad para orientación sur correcta
 
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
@@ -897,3 +902,4 @@ Reemplazado contenido completo de `public/js/components/scene3d.js` y `public/js
 | 2026-05-26 | Lucía/AI | Viewer 3D: footprint real del edificio Mapbox (streets-v8) capturado al clic → localStorage → renderizado inmediato en Three.js antes de respuesta API. Paneles solares eliminados completamente del viewer (métodos, grupos, modo paneles, parámetros). |
 | 2026-05-27 | Lucía/AI | scene3d.js: eliminados elementos decorativos restantes del viewer 3D — `_addRoofTopDetails` y `_addFacadeWindows` suprimidos de `buildFromFootprint`. Edificio 3D ahora es volumen puro sin cajas HVAC, skylights azules ni ventanas. |
 | 2026-05-27 | Lucía/AI | Reemplazo completo de scene3d.js y estudio.js con versiones descargadas. scene3d.js restaura paneles solares (`_placeSolarPanels`, `updateSolarPanels`, `panelsGroup`) eliminados en sesión anterior; métodos decorativos existen pero no se invocan desde `buildFromFootprint`. |
+| 2026-05-27 | Lucía/AI | Fix paneles solares viewer 3D: (1) rejilla centrada en cubierta (nCols/nRows + startX/startZ), (2) _pointInShape corregido con -cz (shape.y = -3D.z tras rotateX), (3) rotation.x = +tiltRad para orientación sur correcta en España. |
