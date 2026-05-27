@@ -237,57 +237,91 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Helper: dibujar mapa de calor solar sobre canvas
-  function _drawSolarHeatmap(irradiation, slopeRad, orientationDeg) {
+  function _drawSolarHeatmap(irradiation, slopeRad, orientationDeg, monthlyProfile) {
     const canvas = document.getElementById('solar-heatmap');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
-
-    // Fondo base: cielo claro
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#f8f5ee';
-    ctx.fillRect(0, 0, W, H);
 
-    // Calcular intensidad normalizada (referencia: 2000 kWh/m² = muy alta)
-    const intensity = Math.min(1, (irradiation || 1200) / 2000);
+    const months = Array.isArray(monthlyProfile) && monthlyProfile.length === 12 ? monthlyProfile : null;
 
-    // Gradiente radial centrado en la dirección del sol
-    const orientRad = ((orientationDeg || 180) - 180) * Math.PI / 180;
-    const cx = W / 2 + Math.sin(orientRad) * W * 0.15;
-    const cy = H * 0.45 - Math.cos(Math.abs(orientRad)) * H * 0.15;
+    if (months) {
+      // ── Gráfico de barras mensuales con datos PVGIS reales ──
+      ctx.fillStyle = '#f8f5ee';
+      ctx.fillRect(0, 0, W, H);
 
-    const grad = ctx.createRadialGradient(cx, cy, W * 0.05, cx, cy, W * 0.65);
-    const alpha = 0.35 + intensity * 0.5;
-    grad.addColorStop(0,   `rgba(255, 200, 50, ${alpha})`);
-    grad.addColorStop(0.4, `rgba(244, 130, 40, ${alpha * 0.85})`);
-    grad.addColorStop(0.75,`rgba(200, 60, 20, ${alpha * 0.5})`);
-    grad.addColorStop(1,   'rgba(180, 40, 10, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+      const maxVal = Math.max(...months, 1);
+      const LABELS  = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+      const padL = 8, padR = 8, padTop = 22, padBot = 18;
+      const areaW = W - padL - padR;
+      const areaH = H - padTop - padBot;
+      const barW  = areaW / 12;
 
-    // Silueta del tejado (octágono simplificado)
-    const pad = 18, slope = Math.tan(slopeRad || 0.21) * H * 0.3;
-    ctx.beginPath();
-    ctx.moveTo(pad + 12, H - pad);
-    ctx.lineTo(W - pad - 12, H - pad);
-    ctx.lineTo(W - pad, H - pad - 20);
-    ctx.lineTo(W - pad, pad + slope);
-    ctx.lineTo(W / 2, pad);
-    ctx.lineTo(pad, pad + slope);
-    ctx.lineTo(pad, H - pad - 20);
-    ctx.closePath();
-    ctx.strokeStyle = 'rgba(60,40,20,0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.fill();
+      months.forEach((val, i) => {
+        const barH = (val / maxVal) * areaH * 0.9;
+        const x    = padL + i * barW;
+        const y    = padTop + areaH - barH;
 
-    // Etiqueta de valor
-    const label = irradiation ? `${Math.round(irradiation)} kWh/m²` : '--';
-    ctx.fillStyle = 'rgba(40,30,20,0.7)';
-    ctx.font = 'bold 11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, W / 2, H - 6);
+        // Degradado frío (invierno teal) → cálido (verano ámbar)
+        const t = i <= 5 ? i / 5 : (11 - i) / 5;
+        const r = Math.round(7   + t * (245 - 7));
+        const g = Math.round(128 + t * (158 - 128));
+        const b = Math.round(128 * (1 - t * 0.9));
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+
+        const bx = x + 2, bw = barW - 4;
+        if (ctx.roundRect) {
+          ctx.beginPath(); ctx.roundRect(bx, y, bw, barH, [2, 2, 0, 0]); ctx.fill();
+        } else {
+          ctx.fillRect(bx, y, bw, barH);
+        }
+
+        // Etiqueta mes
+        ctx.fillStyle = 'rgba(60,50,40,0.5)';
+        ctx.font = '7px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(LABELS[i], x + barW / 2, H - 4);
+      });
+
+      // Valor anual en la esquina superior derecha
+      if (irradiation) {
+        ctx.fillStyle = 'rgba(40,30,20,0.72)';
+        ctx.font = 'bold 10px system-ui,sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(irradiation)} kWh/m²`, W - 5, 14);
+      }
+
+      // Línea de media
+      const avg = months.reduce((a, b) => a + b, 0) / 12;
+      const avgY = padTop + areaH - (avg / maxVal) * areaH * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(padL, avgY); ctx.lineTo(W - padR, avgY);
+      ctx.strokeStyle = 'rgba(40,30,20,0.18)';
+      ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke();
+      ctx.setLineDash([]);
+
+    } else {
+      // ── Fallback procedural si no hay datos ──
+      ctx.fillStyle = '#f8f5ee';
+      ctx.fillRect(0, 0, W, H);
+      const intensity = Math.min(1, (irradiation || 1200) / 2000);
+      const orientRad = ((orientationDeg || 180) - 180) * Math.PI / 180;
+      const cx = W / 2 + Math.sin(orientRad) * W * 0.15;
+      const cy = H * 0.45 - Math.cos(Math.abs(orientRad)) * H * 0.15;
+      const grad = ctx.createRadialGradient(cx, cy, W * 0.05, cx, cy, W * 0.65);
+      const alpha = 0.35 + intensity * 0.5;
+      grad.addColorStop(0,    `rgba(255,200,50,${alpha})`);
+      grad.addColorStop(0.4,  `rgba(244,130,40,${alpha * 0.85})`);
+      grad.addColorStop(0.75, `rgba(200,60,20,${alpha * 0.5})`);
+      grad.addColorStop(1,    'rgba(180,40,10,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(40,30,20,0.7)';
+      ctx.font = 'bold 11px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(irradiation ? `${Math.round(irradiation)} kWh/m²` : '--', W / 2, H - 6);
+    }
   }
 
   // Helper: dibujar mapa de relieve procedural
@@ -835,12 +869,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Dibujar mapas una vez que tenemos todos los datos
-        _drawSolarHeatmap(solar.irradiation_kwh_m2, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180);
+        _drawSolarHeatmap(solar.irradiation_kwh_m2, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180, solar.monthly_profile);
         _drawTerrainMap(solar.elevation_m, geo.roof_slope_deg || 10, geo.roof_orientation_deg || 180);
       } else {
         _setAgentStatus('renovables', 'error');
-        // Dibujar con datos estimados si renovables falla
-        _drawSolarHeatmap(null, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180);
+        _drawSolarHeatmap(null, (geo.roof_slope_deg || 10) * Math.PI / 180, geo.roof_orientation_deg || 180, null);
         _drawTerrainMap(null, geo.roof_slope_deg || 10, geo.roof_orientation_deg || 180);
       }
 
