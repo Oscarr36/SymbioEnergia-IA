@@ -112,10 +112,17 @@ La plataforma no se queda en el diagnóstico — genera documentos y respuestas 
 
 ## Capturas de pantalla
 
+### Landing Page · Polígonos Industriales Autosostenibles
+> Propuesta de valor · Acceso directo al mapa 3D · Vista de escritorio
+
+![Landing Page SymbioEnergia IA](docs/img/FireShot%20Capture%20070%20-%20SymbioEnergia%20IA%20·%20Polígonos%20Industriales%20Autosostenibles%20-%20%5B127.0.0.1%5D.png)
+
+---
+
 ### Mapa de la Red Energética
 > Mapbox GL JS Standard style · Edificios extruidos con altura real (Overpass API/OSM) · Vista crepuscular con sombras físicas reales · Búsqueda M3 con Nominatim
 
-![Mapa 3D Red Energética](docs/img/FireShot%20Capture%20054%20-%20Mapa%20de%20la%20Red%20Energética%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Mapa 3D Red Energética](docs/img/FireShot%20Capture%20063%20-%20Mapa%20de%20la%20Red%20Energética%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 Haz clic en cualquier nave del polígono → footprint real capturado desde Mapbox streets-v8 → análisis instantáneo.
 
@@ -124,14 +131,14 @@ Haz clic en cualquier nave del polígono → footprint real capturado desde Mapb
 ### Viewer 3D · Estudio del Edificio
 > Three.js · Footprint real del edificio desde Mapbox streets-v8 · Modos: General, Solar, Sombras, Paneles, LiDAR · HUD de generación solar animado en tiempo real
 
-![Estudio 3D LiDAR](docs/img/FireShot%20Capture%20062%20-%20Estudio%20LiDAR%20y%20Simbiosis%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Estudio 3D LiDAR](docs/img/FireShot%20Capture%20064%20-%20Estudio%20LiDAR%20y%20Simbiosis%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 ---
 
 ### Agente Geo-Scanner · Análisis LiDAR de Cubierta
 > Geometría del edificio calculada desde **Overpass API (OSM)** · Nube de puntos **LiDAR procedimental** inspirada en datos PNOA-IGN · Área útil, capacidad máxima kWp, pendiente y orientación del tejado
 
-![Geo-Scanner LiDAR](docs/img/FireShot%20Capture%20051%20-%20Mapa%20de%20la%20Red%20Energética%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Geo-Scanner LiDAR](docs/img/FireShot%20Capture%20066%20-%20Agente%20Geo-Scanner%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 | Dato mostrado | Fuente | Nivel confianza |
 |---------------|--------|-----------------|
@@ -146,7 +153,7 @@ Haz clic en cualquier nave del polígono → footprint real capturado desde Mapb
 ### Agente Clima · Potencial Solar y Climático
 > Irradiación solar real: **PVGIS (Joint Research Centre, Comisión Europea)** · Temperatura y viento: **Open-Meteo ERA5 (ECMWF)** · Producción mensual desglosada
 
-![Agente Clima PVGIS](docs/img/FireShot%20Capture%20053%20-%20Agente%20Clima%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Agente Clima PVGIS](docs/img/FireShot%20Capture%20065%20-%20Agente%20Clima%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 **Por qué PVGIS y no otra fuente:** el JRC es el organismo científico de la Comisión Europea para energía renovable. Sus datos son la referencia institucional de la UE para proyectos fotovoltaicos, con calibración satelital desde 2005. Confianza máxima declarada en la UI.
 
@@ -155,7 +162,7 @@ Haz clic en cualquier nave del polígono → footprint real capturado desde Mapb
 ### Agente Simbiosis · Red Energética del Polígono
 > Matching de empresas vecinas en radio **5 km** (RD-ley 7/2026) · **"Bizum energético"** — balance mensual kWh · Contrato CE auto-generado · Evaluación HRIA integrada
 
-![Red Polígono Simbiosis](docs/img/FireShot%20Capture%20056%20-%20Red%20Polígono%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Red Polígono Simbiosis](docs/img/FireShot%20Capture%20067%20-%20Red%20Polígono%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 El agente verifica **antes de recomendar**: ruido de aerogeneradores en zonas residenciales, sombras sobre vecinos, barreras digitales para PYMES. HRIA score: 0–100. Si los datos son insuficientes, el sistema lo declara explícitamente.
 
@@ -164,7 +171,7 @@ El agente verifica **antes de recomendar**: ruido de aerogeneradores en zonas re
 ### Agente Normativa · Subvenciones Aplicables
 > Convocatorias actualizadas desde **BOE, BOA (Aragón), IDAE** y programas europeos (Horizon, LIFE, FEDER/PREAR, InvestEU, REPowerEU)
 
-![Agente Normativa Subvenciones](docs/img/FireShot%20Capture%20057%20-%20Agente%20Normativa%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Agente Normativa Subvenciones](docs/img/FireShot%20Capture%20068%20-%20Agente%20Normativa%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 | Programa | Importe máx. | Fuente |
 |----------|-------------|--------|
@@ -179,7 +186,7 @@ El agente verifica **antes de recomendar**: ruido de aerogeneradores en zonas re
 ### Agente Financiero · Viabilidad Económica
 > ROI, payback, VAN a 15 años y TIR · Sizing óptimo de instalación · Precios eléctricos **pool OMIE** (mercado ibérico) · Escenario de financiación bancaria incluido
 
-![Agente Financiero ROI](docs/img/FireShot%20Capture%20058%20-%20Agente%20Financiero%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+![Agente Financiero ROI](docs/img/FireShot%20Capture%20069%20-%20Agente%20Financiero%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 Ejemplo real (Polígono Industrial Teruel Norte, 185.000 kWh/año):
 
@@ -193,11 +200,6 @@ Ejemplo real (Polígono Industrial Teruel Norte, 185.000 kWh/año):
 | Ahorro neto/año | **12.662 €** | — |
 
 ---
-
-### Panel Mi Empresa · Perfil Autenticado
-> Historial de análisis · Proyección de ahorro acumulado a 25 años · Anonimización PII (AI Act compliant) · IA local disponible (datos sin salir del servidor)
-
-![Panel Mi Empresa](docs/img/FireShot%20Capture%20060%20-%20Mi%20Empresa%20·%20Oscar%20Bussines%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 ---
 
