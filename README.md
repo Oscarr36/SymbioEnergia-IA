@@ -47,7 +47,7 @@ Mientras tanto, todos los datos necesarios para ese análisis son **públicos y 
 
 <p align="center">
   <strong>Cada nave industrial es una central energética esperando ser activada.</strong><br>
-  SymbioEnergia IA la convierte en un activo rentable — con ROI calculado, subvenciones identificadas,<br>
+  SymbioEnergia IA la convierte en un activo rentable — ROI calculado, subvenciones identificadas,<br>
   contrato de comunidad energética generado y cifras listas para el banco.<br><br>
   <strong>30 segundos · Sin visita técnica · Sin consultoría · Sin coste</strong>
 </p>
@@ -58,24 +58,12 @@ Mientras tanto, todos los datos necesarios para ese análisis son **públicos y 
 <tr>
 <td width="50%" valign="top">
 
-### Qué es
-
-Una **plataforma de IA agéntica end-to-end**: das unas coordenadas GPS y obtienes un plan de acción energético completo — documentos listos para firmar, cifras listas para presentar a un banco, y una comunidad energética con tus vecinos de polígono ya diseñada.
-
-**Sin visita técnica · Sin consultoría · Sin coste**
+**Qué es:** una plataforma de IA agéntica que orquesta 6 agentes especializados en paralelo. Das unas coordenadas GPS y obtienes un plan de acción completo con documentos listos para usar.
 
 </td>
 <td width="50%" valign="top">
 
-### Por qué es diferente
-
-Primera herramienta open source que combina:
-
-- 📡 LiDAR de cubierta desde datos OSM + PNOA-IGN
-- ☀️ Irradiación PVGIS real (JRC, Comisión Europea)
-- 🤝 Comunidades energéticas RD-ley 7/2026 (radio 5 km)
-- 💶 Subvenciones BOE · BOA · IDAE · 5 programas UE
-- ⚖️ HRIA integrada en el algoritmo — no como trámite final
+**Por qué es diferente:** primera herramienta open source que combina LiDAR de cubierta + PVGIS (JRC, UE) + comunidades energéticas RD-ley 7/2026 + subvenciones en tiempo real + **HRIA integrada en el algoritmo** — no como trámite final.
 
 </td>
 </tr>
@@ -110,86 +98,15 @@ Primera herramienta open source que combina:
 
 ---
 
-### De las coordenadas al plan de acción en 30 segundos
-
-```
-Haz clic en tu nave industrial en el mapa 3D
-              │
-              ▼
-  6 Agentes IA en paralelo — 18 segundos
-  ┌────────────────────────────────────────────────────────────┐
-  │  Agente Geo-Scanner  → LiDAR cubierta · kWp máx · tejado  │
-  │  Agente Clima        → PVGIS JRC · producción mes a mes    │
-  │  Agente Simbiosis    → Vecinos RD-ley 7/2026 · 5 km       │
-  │  Agente Normativa    → BOE · BOA · IDAE · 5 prog. UE      │
-  │  Agente Financiero   → ROI · payback · VAN · TIR · OMIE   │
-  │  Agente Renovables   → Solar · eólica · biomasa · hidro    │
-  └────────────────────────────────────────────────────────────┘
-              │
-              ▼
-  Informe IA ejecutivo estructurado (LLaMA-3.3-70b)
-              │
-              ▼
-  Documentos listos: contrato CE · factura mensual · informe PDF
-```
-
----
-
-### 6 Agentes especializados — qué entrega cada uno
-
-| Agente | Fuente de datos | Qué entrega |
-|--------|----------------|-------------|
-| **Geo-Scanner** | Overpass API (OSM) · Estimación PNOA-IGN | Área útil m² · kWp máximo instalable · pendiente y orientación del tejado · nube de puntos LiDAR procedimental |
-| **Clima** | PVGIS (JRC, Comisión Europea) · Open-Meteo ERA5 | Producción solar mes a mes · horas de sol · temperatura y viento históricos (20 años de datos satelitales) |
-| **Simbiosis** | BD propia + OSM Overpass | Empresas vecinas compatibles en radio 5 km · coeficientes de reparto · "Bizum energético" mensual (producción vs. consumo en €) · score HRIA 0-100 |
-| **Normativa** | BOE · BOA (Aragón) · IDAE · CORDIS (UE) | Subvenciones aplicables con importe máximo · porcentaje a fondo perdido · estado (abierta/activa) · enlace oficial |
-| **Financiero** | Pool OMIE (mercado ibérico) | Sizing óptimo kWp · inversión total · payback con y sin subvención · VAN 15 años · TIR · escenario de financiación bancaria |
-| **Renovables** | Open-Meteo ERA5 · datos geográficos | Mix óptimo: solar fotovoltaica · eólica · biomasa · mini-hidráulica · comparativa de viabilidad por tecnología |
-
----
-
 ### Más allá del análisis: herramientas de acción directa
 
-La plataforma no se queda en el diagnóstico. Genera documentos listos para usar:
+La plataforma no se queda en el diagnóstico — genera documentos y respuestas accionables:
 
-#### Contrato de Comunidad Energética auto-generado
-El Agente Simbiosis identifica los vecinos compatibles, calcula los coeficientes de reparto y **genera automáticamente el borrador de estatutos** conforme al RD-ley 7/2026 — con todas las cláusulas legales, firmantes y condiciones de incorporación. Listo para imprimir y llevar al notario.
-
-#### Factura mensual "Bizum energético"
-Cuando hay comunidad energética activa, la plataforma calcula el **balance mensual real** (producción vs. consumo de cada participante) y genera la liquidación en formato de factura imprimible — con tabla de 12 meses, totales anuales y desglose en euros a precio de pool OMIE.
-
-#### Análisis inteligente de tu factura eléctrica
-Sube el PDF de tu factura actual → la IA extrae kWh anuales, coste y tarifa contratada → los agentes recalculan el análisis con tus datos reales. Sin formularios, sin teclear cifras. El modelo detecta NIF, IBAN y datos sensibles y los anonimiza antes de procesarlos.
-
-#### Informe ejecutivo IA estructurado
-Un clic genera un informe completo con: nivel de oportunidad (ALTO/MEDIO/BAJO), diagnóstico energético, plan financiero, subvenciones aplicables, riesgos detectados y conclusión accionable. Formato estructurado, imprimible, presentable a inversores o directivos.
-
-#### SymbioBot — consultor IA en tiempo real
-Pregunta en lenguaje natural sobre cualquier aspecto del análisis: "¿Qué pasa si pido financiación al ICO?", "¿Puedo unirme a la comunidad energética del vecino?", "¿Qué subvención es compatible con la instalación que propones?". Respuesta inmediata, con los datos de tu nave como contexto.
-
----
-
-### Privacidad y seguridad por diseño — no como anexo
-
-| Capa | Qué hace |
-|------|----------|
-| **Anonimización PII (AI Act)** | Presidio (NLP) + regex detectan y eliminan NIF, IBAN, emails, teléfonos antes de cada llamada al LLM. Trazabilidad completa: el usuario ve qué fue anonimizado |
-| **IA local con Ollama** | Prioridad 1: el LLM corre en `localhost`. Los datos nunca salen del servidor. Sin cloud obligatorio |
-| **Cadena de fallback** | Ollama local → GROQ (datos ya anonimizados) → informe estructurado local. La app siempre responde aunque no haya internet |
-| **Rate limiting sin Redis** | 5 endpoints protegidos, thread-safe, sin dependencias externas |
-| **Security headers** | `X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`, `Referrer-Policy`, `Permissions-Policy` en cada respuesta |
-| **HRIA integrada** | Evaluación de impacto en derechos humanos ejecutada por el Agente Simbiosis antes de proponer nada. No es trámite final: es condición de recomendación |
-
----
-
-### Una plataforma, no un prototipo
-
-- **56 tests unitarios** — 100% passing: cálculos financieros, Haversine, anonimización PII, rate limiting, subvenciones
-- **Mapa 3D interactivo** con edificios extruidos a altura real (Overpass API), vista crepuscular con sombras físicas, búsqueda M3 con Nominatim
-- **Viewer 3D del edificio** con footprint real capturado desde Mapbox: modos General, Solar, Sombras, Paneles solares, LiDAR — HUD animado de generación en tiempo real
-- **Historial de análisis** por usuario: panel "Mi Empresa" con proyección de ahorro acumulado a 25 años
-- **Base de datos MySQL real** — 10 tablas con FK y cascades, transacciones ACID, anonimización de PII antes de persistir
-- **Open source desde el primer commit** — Apache 2.0. Reproducible y adaptable a cualquier comunidad autónoma o país europeo cambiando un único fichero de configuración
+- 📝 **Contrato CE auto-generado** — borrador de estatutos RD-ley 7/2026 con cláusulas legales, coeficientes de reparto y firmantes. Listo para imprimir y llevar al notario.
+- 💸 **Factura "Bizum energético"** — liquidación mensual real de la comunidad energética: producción vs. consumo por participante, desglosada en € a precio de pool OMIE.
+- 📊 **Sube tu factura PDF** — la IA extrae kWh, coste y tarifa contratada y recalcula el análisis con tus datos reales. Sin formularios. Datos sensibles anonimizados antes de procesarse.
+- 📋 **Informe ejecutivo estructurado** — nivel de oportunidad (ALTO/MEDIO/BAJO), plan financiero, subvenciones aplicables, riesgos HRIA y conclusión accionable. Imprimible, presentable a inversores.
+- 🤖 **SymbioBot** — pregunta en lenguaje natural sobre cualquier aspecto del análisis y obtén respuesta inmediata con los datos de tu nave como contexto.
 
 ---
 
