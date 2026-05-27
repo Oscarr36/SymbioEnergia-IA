@@ -283,7 +283,7 @@ Todas las fuentes son públicas, gratuitas y con fallback si no están disponibl
 | Subvenciones Aragón | BOA | Datos abiertos | BD interna |
 | Programas europeos | CORDIS / Horizon / LIFE | Datos abiertos | BD interna |
 | Geocodificación | Nominatim (OSM) | ODbL | Google Geocoding (opt.) |
-| Mapa base 3D | Mapbox GL JS | Mapbox ToS | — |
+| Mapa base 3D | Mapbox GL JS / [MapLibre GL JS](https://github.com/Oscarr36/SymbioEnergia-IA/tree/maplibre) | Mapbox ToS / BSD-2 | — |
 
 ---
 
