@@ -102,6 +102,7 @@
 }
 
 .floating-panel > * { position: relative; z-index: 1; }
+.floating-panel .search-m3 { z-index: 20; }
 
 .floating-panel__brand {
   display: flex;
@@ -691,6 +692,23 @@
 
 .building-popup__badge--free    { background: rgba(7,128,128,0.10); color: var(--leaf, #078080); }
 .building-popup__badge--claimed { background: rgba(244,93,72,0.10); color: var(--coral, #f45d48); }
+
+.building-popup__ods {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.building-popup__ods-badge {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 20px;
+  border: 1.5px solid;
+  background: transparent;
+  white-space: nowrap;
+}
 
 .building-popup__footer {
   border-top: 1px solid rgba(35, 35, 35, 0.06);

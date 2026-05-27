@@ -191,48 +191,77 @@
 
     <!-- Pestañas de los 6 Agentes de IA -->
     <nav class="agent-tabs">
-      <button class="tab-btn active" data-tab="geo">Geo<span class="tab-btn__sub" id="tab-sub-geo"></span></button>
+      <button class="tab-btn active" data-tab="renovables">Renovables<span class="tab-btn__sub" id="tab-sub-renovables"></span></button>
+      <button class="tab-btn" data-tab="geo">Geo<span class="tab-btn__sub" id="tab-sub-geo"></span></button>
       <button class="tab-btn" data-tab="clima">Clima<span class="tab-btn__sub" id="tab-sub-clima"></span></button>
       <button class="tab-btn" data-tab="simbiosis">Simbiosis<span class="tab-btn__sub" id="tab-sub-simbiosis"></span></button>
       <button class="tab-btn" data-tab="normativa">Normas<span class="tab-btn__sub" id="tab-sub-normativa"></span></button>
       <button class="tab-btn" data-tab="financiero">Finanzas<span class="tab-btn__sub" id="tab-sub-financiero"></span></button>
-      <button class="tab-btn" data-tab="renovables">Renovables<span class="tab-btn__sub" id="tab-sub-renovables"></span></button>
     </nav>
 
     <!-- Contenedor de Contenidos de Pestañas -->
     <div class="tab-content-container">
       
       <!-- Pestaña 1: Agente Geo-Scanner -->
-      <section class="tab-pane active" id="pane-geo">
-        <h3 class="pane-title">Análisis Geométrico de Cubierta</h3>
-        <div class="kpi-grid">
+      <section class="tab-pane" id="pane-geo">
+
+        <!-- Header escaneado -->
+        <div class="geo-scan-hero">
+          <div class="geo-scan-hero__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
+          </div>
+          <div class="geo-scan-hero__body">
+            <span class="geo-scan-hero__overline">Agente Geo-Scanner · IA</span>
+            <span class="geo-scan-hero__title">Análisis de Cubierta Industrial</span>
+          </div>
+          <div class="geo-scan-hero__badge">
+            <span class="geo-scan-hero__dot"></span>
+            Escaneado
+          </div>
+        </div>
+
+        <!-- KPIs principales (3 hero) -->
+        <div class="geo-hero-grid">
+          <div class="kpi-item kpi-item--hero kpi-item--primary">
+            <span class="kpi-item__icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </span>
+            <span class="kpi-label">Superficie Útil</span>
+            <span class="kpi-value kpi-value--hero" id="geo-usable-area">-- m²</span>
+          </div>
+          <div class="kpi-item kpi-item--hero">
+            <span class="kpi-item__icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            </span>
+            <span class="kpi-label">Capacidad Solar</span>
+            <span class="kpi-value kpi-value--hero" id="geo-capacity">-- kWp</span>
+          </div>
+          <div class="kpi-item kpi-item--hero">
+            <span class="kpi-item__icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span class="kpi-label">Irradiación Anual</span>
+            <span class="kpi-value kpi-value--hero" id="geo-irrad">-- kWh/m²</span>
+          </div>
+        </div>
+
+        <!-- KPIs secundarios (3 col) -->
+        <div class="geo-secondary-grid">
           <div class="kpi-item">
             <span class="kpi-label">Superficie Total</span>
             <span class="kpi-value" id="geo-total-area">-- m²</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Superficie Útil (82%)</span>
-            <span class="kpi-value" id="geo-usable-area">-- m²</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">Pendiente Media</span>
             <span class="kpi-value" id="geo-slope">--°</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-label">Capacidad Solar Estimada</span>
-            <span class="kpi-value" id="geo-capacity">-- kWp</span>
-          </div>
-          <div class="kpi-item">
             <span class="kpi-label">Altitud</span>
             <span class="kpi-value" id="geo-elevation">-- m</span>
           </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Irradiación anual</span>
-            <span class="kpi-value" id="geo-irrad">-- kWh/m²</span>
-          </div>
         </div>
 
-        <!-- Mapa de ubicación real + impacto solar -->
+        <!-- Mapas -->
         <div class="geo-maps-row">
           <div class="geo-map-card">
             <div class="geo-map-card__header">
@@ -275,14 +304,29 @@
           </div>
         </div>
 
-        <div class="details-card">
-          <h4>Detalles del escaneo LiDAR procedimental:</h4>
-          <ul>
-            <li>Altura del alero: <span id="geo-height">--</span> metros.</li>
-            <li>Orientación del tejado: <span id="geo-orientation">--</span> (Sur óptimo).</li>
-            <li>Densidad de puntos LiDAR simulados: <b>8 puntos/m²</b>.</li>
-          </ul>
+        <!-- Metadatos del escaneo -->
+        <div class="geo-meta-strip">
+          <div class="geo-meta-strip__item">
+            <span class="geo-meta-strip__label">Altura alero</span>
+            <span class="geo-meta-strip__value"><span id="geo-height">--</span> m</span>
+          </div>
+          <div class="geo-meta-strip__sep"></div>
+          <div class="geo-meta-strip__item">
+            <span class="geo-meta-strip__label">Orientación</span>
+            <span class="geo-meta-strip__value" id="geo-orientation">--</span>
+          </div>
+          <div class="geo-meta-strip__sep"></div>
+          <div class="geo-meta-strip__item">
+            <span class="geo-meta-strip__label">Densidad LiDAR</span>
+            <span class="geo-meta-strip__value">8 pt/m²</span>
+          </div>
+          <div class="geo-meta-strip__sep"></div>
+          <div class="geo-meta-strip__item">
+            <span class="geo-meta-strip__label">Fuente</span>
+            <span class="geo-meta-strip__value">OSM · Open-Meteo</span>
+          </div>
         </div>
+
         <div class="llm-trigger-card">
           <div class="llm-trigger-card__header">
             <span class="llm-trigger-card__label">Informe Ejecutivo IA</span>
@@ -480,7 +524,7 @@
       </section>
 
       <!-- Pestaña 6: Agente Renovables -->
-      <section class="tab-pane" id="pane-renovables">
+      <section class="tab-pane active" id="pane-renovables">
         <h3 class="pane-title">Potencial Multi-Renovable</h3>
 
         <!-- Solar PVGIS -->

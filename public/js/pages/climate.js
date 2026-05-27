@@ -2,37 +2,82 @@
 
 const LAT_DEFAULT = 40.364;
 const LON_DEFAULT = -1.102;
-const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-const PEAK_MONTHS = new Set([4, 5, 6, 7, 8]);
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const PEAK_IDX = new Set([4,5,6,7,8]);
 
 const urlParams = new URLSearchParams(location.search);
 const lat = parseFloat(urlParams.get('lat') || LAT_DEFAULT);
 const lon = parseFloat(urlParams.get('lon') || LON_DEFAULT);
 
-document.getElementById('coords-display').textContent = `📍 ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+document.getElementById('coords-display').textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 
-function fmt(val, decimals = 1) {
-  return val != null ? Number(val).toFixed(decimals) : '--';
+function fmt(val, d = 1) { return val != null ? Number(val).toFixed(d) : '--'; }
+
+// Clasifica la producción anual solar de España (800–1800 kWh/kWp)
+function solarClassify(kwh) {
+  if (kwh >= 1700) return { label: 'Excelente',   color: '#f97316', bg: 'rgba(249,115,22,0.12)' };
+  if (kwh >= 1500) return { label: 'Muy buena',   color: '#f9a825', bg: 'rgba(249,168,37,0.12)' };
+  if (kwh >= 1200) return { label: 'Buena',        color: '#4ade80', bg: 'rgba(74,222,128,0.12)' };
+  if (kwh >= 1000) return { label: 'Media',        color: '#4cc9f0', bg: 'rgba(76,201,240,0.12)' };
+  return                   { label: 'Baja',         color: '#94a3b8', bg: 'rgba(148,163,184,0.12)' };
+}
+
+// Icono SVG según nubosidad
+function skyIcon(cloudPct) {
+  if (cloudPct <= 20) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f9a825" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  if (cloudPct <= 60) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
+  return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
 }
 
 function renderChart(monthly) {
   const ctx = document.getElementById('solar-chart').getContext('2d');
+
+  // Color per bar: cool → warm based on value
+  const max  = Math.max(...monthly);
+  const avg  = monthly.reduce((a, b) => a + b, 0) / monthly.length;
+
+  const barColors = monthly.map(v => {
+    const t = max > 0 ? v / max : 0;
+    const r = Math.round(76  + t * (249 - 76));
+    const g = Math.round(201 + t * (168 - 201));
+    const b = Math.round(240 + t * (37  - 240));
+    return `rgba(${r},${g},${b},${0.5 + t * 0.45})`;
+  });
+
+  const borderColors = monthly.map(v => {
+    const t = max > 0 ? v / max : 0;
+    const r = Math.round(76  + t * (249 - 76));
+    const g = Math.round(201 + t * (168 - 201));
+    const b = Math.round(240 + t * (37  - 240));
+    return `rgba(${r},${g},${b},1)`;
+  });
+
   new Chart(ctx, {
     type: 'bar',
     data: {
       labels: MONTHS,
-      datasets: [{
-        label: 'kWh/kWp',
-        data: monthly,
-        backgroundColor: monthly.map((_, i) =>
-          PEAK_MONTHS.has(i) ? 'rgba(245,158,11,0.7)' : 'rgba(0,212,255,0.4)'
-        ),
-        borderColor: monthly.map((_, i) =>
-          PEAK_MONTHS.has(i) ? 'rgba(245,158,11,1)' : 'rgba(0,212,255,0.8)'
-        ),
-        borderWidth: 1,
-        borderRadius: 4,
-      }],
+      datasets: [
+        {
+          label: 'kWh/kWp',
+          data: monthly,
+          backgroundColor: barColors,
+          borderColor: borderColors,
+          borderWidth: 1,
+          borderRadius: 4,
+          order: 1,
+        },
+        {
+          label: 'Media',
+          data: Array(12).fill(avg),
+          type: 'line',
+          borderColor: 'rgba(255,255,255,0.2)',
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          fill: false,
+          order: 0,
+        },
+      ],
     },
     options: {
       responsive: true,
@@ -40,41 +85,91 @@ function renderChart(monthly) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          callbacks: { label: ctx => `${ctx.parsed.y.toFixed(1)} kWh/kWp` },
+          backgroundColor: 'rgba(13,17,23,0.92)',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#94a3b8',
+          bodyColor: '#f1f5f9',
+          callbacks: {
+            label: c => c.dataset.label === 'Media'
+              ? `Media: ${c.parsed.y.toFixed(1)} kWh/kWp`
+              : `${c.parsed.y.toFixed(1)} kWh/kWp`,
+          },
         },
       },
       scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
-        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94a3b8', font: { size: 11 } }, beginAtZero: true },
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+          ticks: { color: '#64748b', font: { size: 10, family: 'monospace' } },
+          border: { display: false },
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.06)', drawBorder: false },
+          ticks: { color: '#64748b', font: { size: 10, family: 'monospace' } },
+          border: { display: false },
+          beginAtZero: true,
+        },
       },
     },
   });
 }
 
-function renderFooter(data) {
+function renderHoursVisual(annualHours) {
+  const wrap = document.getElementById('clima-hours-visual');
+  if (!wrap) return;
+  // Distribución aproximada mensual (% del total)
+  const dist = [0.05,0.06,0.08,0.09,0.10,0.11,0.12,0.11,0.09,0.08,0.06,0.05];
+  const maxH  = dist[6] * annualHours;
+  wrap.innerHTML = dist.map((p, i) => {
+    const h = Math.round((p * annualHours / maxH) * 100);
+    const isPeak = PEAK_IDX.has(i);
+    return `<div class="clima-month-bar${isPeak ? ' clima-month-bar--peak' : ''}" style="height:${h}%" title="${MONTHS[i]}"></div>`;
+  }).join('');
+}
+
+function renderResults(data) {
+  const annual = data.solar_annual_kwh_per_kwp ?? 0;
+  document.getElementById('solar-annual').textContent = fmt(annual, 0);
+  document.getElementById('hours-sun').textContent    = fmt(data.annual_hours_sun, 0);
+  document.getElementById('avg-temp').textContent     = `${fmt(data.avg_temp_c)} °C`;
+  document.getElementById('rain-days').textContent    = `${data.precipitation_days ?? '--'} días`;
+  document.getElementById('wind-speed').textContent   = `${fmt(data.wind_speed_m_s)} m/s`;
+
+  // Classification badge
+  const cls = solarClassify(annual);
+  const badge = document.getElementById('solar-classification');
+  if (badge) {
+    badge.textContent = cls.label;
+    badge.style.color       = cls.color;
+    badge.style.borderColor = cls.color;
+    badge.style.background  = cls.bg;
+  }
+
+  // Solar meter (range 800–1800)
+  const meterFill = document.getElementById('solar-meter-fill');
+  if (meterFill) {
+    const pct = Math.min(Math.max((annual - 800) / (1800 - 800) * 100, 0), 100);
+    requestAnimationFrame(() => { meterFill.style.width = `${pct}%`; });
+  }
+
+  // Hours visual mini-bars
+  if (data.annual_hours_sun) renderHoursVisual(data.annual_hours_sun);
+
+  document.getElementById('results').classList.remove('hidden');
+
+  // Footer
   const confClass = data.confidence_level?.startsWith('alta') ? 'alta' : 'media';
   document.getElementById('data-footer').innerHTML = `
     <span class="agent-badge agent-badge--source">📡 ${data.data_source}</span>
     <span class="agent-badge agent-badge--${confClass}">Confianza: ${data.confidence_level}</span>
   `;
-}
 
-function renderResults(data) {
-  document.getElementById('solar-annual').textContent = fmt(data.solar_annual_kwh_per_kwp, 0);
-  document.getElementById('hours-sun').textContent = fmt(data.annual_hours_sun, 0);
-  document.getElementById('avg-temp').textContent = fmt(data.avg_temp_c);
-  document.getElementById('rain-days').textContent = data.precipitation_days ?? '--';
-  document.getElementById('wind-speed').textContent = fmt(data.wind_speed_m_s);
-
-  document.getElementById('results').classList.remove('hidden');
-  renderFooter(data);
   renderChart(data.solar_monthly_kwh_per_kwp || []);
 }
 
 function showError(msg) {
-  const el = document.getElementById('error');
-  el.textContent = `Error al obtener datos: ${msg}`;
-  el.classList.remove('hidden');
+  document.getElementById('error').textContent = `Error: ${msg}`;
+  document.getElementById('error').classList.remove('hidden');
 }
 
 async function loadAnalysis() {
@@ -96,13 +191,17 @@ async function loadWeather() {
     const data = await res.json();
     const c = data.current;
     if (!c) return;
-    const fmt = (v, d = 1) => v != null ? parseFloat(v).toFixed(d) : '--';
-    document.getElementById('w-temp').textContent      = fmt(c.temperature_2m);
+
+    document.getElementById('w-temp').textContent      = fmt(c.temperature_2m, 0);
     document.getElementById('w-humidity').textContent  = c.relative_humidity_2m ?? '--';
     document.getElementById('w-cloud').textContent     = c.cloud_cover ?? '--';
     document.getElementById('w-radiation').textContent = fmt(c.direct_radiation, 0);
     document.getElementById('w-wind').textContent      = fmt(c.wind_speed_10m);
     document.getElementById('w-description').textContent = c.weather_description ?? '';
+
+    const iconEl = document.getElementById('w-sky-icon');
+    if (iconEl) iconEl.innerHTML = skyIcon(c.cloud_cover ?? 50);
+
     document.getElementById('weather-widget').classList.remove('hidden');
   } catch (_) {}
 }

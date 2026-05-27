@@ -99,6 +99,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Formatters declarados antes del check del wizard para evitar TDZ
+  // si wizard.remove() lanza un error antes de que se declaren más abajo
+  const eurFormatter = new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0
+  });
+  const numFormatter = new Intl.NumberFormat('es-ES');
+
   // Si ya hay datos previos del wizard, saltar directamente al análisis
   const _prevWizard = _loadWizardData();
   if (_prevWizard?.kwh) {
@@ -129,10 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Subir factura PDF → analizar con IA
-  const invoiceFile = document.getElementById('wizard-invoice-file');
-  const uploadArea  = document.getElementById('wizard-upload-area');
-  const statusEl    = document.getElementById('wizard-invoice-status');
-  const resultEl    = document.getElementById('wizard-invoice-result');
+  // Usar wizard.querySelector en lugar de document.getElementById porque el wizard
+  // puede haber sido retirado del DOM (wizard.remove()) pero sigue en memoria
+  const invoiceFile = wizard.querySelector('#wizard-invoice-file');
+  const uploadArea  = wizard.querySelector('#wizard-upload-area');
+  const statusEl    = wizard.querySelector('#wizard-invoice-status');
+  const resultEl    = wizard.querySelector('#wizard-invoice-result');
 
   let extractedKwh = null;
 
@@ -147,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     statusEl.classList.remove('hidden');
     resultEl.classList.add('hidden');
-    document.getElementById('wizard-invoice-msg').textContent = 'Analizando factura con IA...';
+    wizard.querySelector('#wizard-invoice-msg').textContent = 'Analizando factura con IA...';
 
     const form = new FormData();
     form.append('invoice', file);
@@ -189,13 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  document.getElementById('wizard-skip').addEventListener('click', () => closeWizard(null));
+  wizard.querySelector('#wizard-skip').addEventListener('click', () => closeWizard(null));
 
-  document.getElementById('wizard-submit').addEventListener('click', () => {
+  wizard.querySelector('#wizard-submit').addEventListener('click', () => {
     const activeTab = document.querySelector('.wizard-tab.active')?.dataset?.wizardTab;
     let kwh = null;
     if (activeTab === 'manual') {
-      const raw = parseFloat(document.getElementById('wizard-kwh').value);
+      const raw = parseFloat(wizard.querySelector('#wizard-kwh').value);
       kwh = !isNaN(raw) && raw > 0 ? raw : null;
     } else {
       kwh = extractedKwh;
@@ -203,16 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
     closeWizard(kwh);
   });
   // ──────────────────────────────────────────────────────────────────────────
-
-  // Helper de formateo de moneda en Euros
-  const eurFormatter = new Intl.NumberFormat('es-ES', {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0
-  });
-
-  // Helper de formateo de números genéricos
-  const numFormatter = new Intl.NumberFormat('es-ES');
 
   // Dibujar placeholders inmediatamente (antes de que lleguen los datos de la API)
   // — se actualizan con valores reales cuando el agente de renovables responde

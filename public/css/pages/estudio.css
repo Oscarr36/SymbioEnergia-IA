@@ -2266,6 +2266,143 @@
   .geo-territory { grid-template-columns: 1fr 1fr; }
 }
 
+/* ── Geo Scan Hero ── */
+.geo-scan-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, var(--bg-warm) 0%, rgba(7,128,128,0.06) 100%);
+  border: 1px solid rgba(7,128,128,0.22);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+.geo-scan-hero__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(7,128,128,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--leaf);
+  flex-shrink: 0;
+}
+.geo-scan-hero__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.geo-scan-hero__overline {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--leaf);
+  font-weight: 600;
+}
+.geo-scan-hero__title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.geo-scan-hero__badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--leaf);
+  padding: 4px 9px;
+  border: 1px solid rgba(7,128,128,0.3);
+  border-radius: 20px;
+  background: rgba(7,128,128,0.08);
+  white-space: nowrap;
+}
+.geo-scan-hero__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--leaf);
+  animation: geo-dot-pulse 2s ease-in-out infinite;
+}
+@keyframes geo-dot-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(7,128,128,0.5); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 4px rgba(7,128,128,0); }
+}
+
+/* ── Geo hero + secondary grids ── */
+.geo-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+.geo-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 12px;
+}
+.kpi-item--hero {
+  padding: 0.9rem 1rem 0.85rem;
+}
+.kpi-item--hero .kpi-value {
+  font-size: 1.45rem;
+}
+.kpi-item--primary::before { background: var(--leaf); }
+.kpi-item--primary .kpi-value { color: var(--leaf); }
+.kpi-item__icon {
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+/* ── Geo meta strip ── */
+.geo-meta-strip {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.geo-meta-strip__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+.geo-meta-strip__sep {
+  width: 1px;
+  background: var(--line);
+  align-self: stretch;
+}
+.geo-meta-strip__label {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.geo-meta-strip__value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ── IA Gestora de Trámites ── */
 .ia-tramites {
   margin-top: 16px;

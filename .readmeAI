@@ -428,6 +428,15 @@ SymbioEnergia-IA/
 | `is_rate_limited(key, max_per_window, window_seconds)` | `src/services/rate_limiter.py` | Thread-safe; buckets en memoria; devuelve True si se supera el límite |
 | `get_client_ip()` | `src/services/rate_limiter.py` | Lee X-Forwarded-For o request.remote_addr |
 | `_claimBuilding(lat, lng)` | `public/js/pages/dashboard.js` | AJAX POST /api/companies desde popup; muestra badge o error inline |
+| `drawTerrain(slopeDeg, orientDeg)` | `public/js/pages/geo.js` | Canvas: brújula SVG (N/S/E/O, arco óptimo sur, flecha coloreada por eficiencia) + cross-section pendiente con línea óptima 32° |
+| `azimutToText(deg)` | `public/js/pages/geo.js` | Convierte azimut 0-360° a texto de punto cardinal (16 sectores) |
+| `solarEfficiency(orientDeg, slopeDeg)` | `public/js/pages/geo.js` | Calcula % eficiencia solar vs. óptimo (Sur 180°, 33°); devuelve {pct, label, color} |
+| `solarClassify(kwh)` | `public/js/pages/climate.js` | Clasifica producción anual en Excelente/Muy buena/Buena/Media/Baja dentro del rango España 800-1800 kWh/kWp |
+| `skyIcon(cloudPct)` | `public/js/pages/climate.js` | Devuelve SVG inline de sol/parcialmente nublado/nublado según % nubosidad |
+| `renderHoursVisual(annualHours)` | `public/js/pages/climate.js` | Rellena 12 mini-barras proporcionales a horas de sol mensuales estimadas |
+| `paybackClassify(years)` | `public/js/pages/financial.js` | Clasifica payback en Excelente/Muy bueno/Bueno/Aceptable/Revisar con color y badge |
+| `tirClassify(pct)` | `public/js/pages/financial.js` | Clasifica TIR (>15% Excelente, >10% Muy buena, >7% Buena) |
+| `renderTimeline(paybackNet, paybackGross)` | `public/js/pages/financial.js` | Anima timeline CSS 0-20 años: recovery ámbar hasta payback neto, profit verde desde payback hasta 20a, marcas net/gross |
 | `_security_headers(response)` | `src/__init__.py` (after_request) | X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy |
 | `inject_active_building()` | `src/__init__.py` (context_processor) | Inyecta active_lat, active_lon, active_kwp, active_building_name en TODOS los templates via active_company_id de session |
 | `_redirect_to_active_building(endpoint)` | `src/routes/web_routes.py` | Si no hay lat/lon en URL y hay edificio activo en session, redirige al endpoint con coords del edificio; devuelve None si no aplica |
@@ -566,13 +575,13 @@ SymbioEnergia-IA/
 ## 🎯 CURRENT SESSION STATE
 
 ### Objetivo activo
-Preparar demo vídeo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo). Paneles solares centrados y orientados al sur correctamente en el viewer 3D.
+Rediseño visual completo de las páginas de agentes standalone (/geo, /clima, /financiero) + mejoras UX en el dashboard y en la tab Geo de /estudio. Todas las páginas rediseñadas; pendiente vídeo demo y HRIA.
 
 ### Contexto
-Sesión 2026-05-27 noche (Lucía): corrección de dos bugs críticos en `_placeSolarPanels` de `scene3d.js`. (1) El test point-in-polygon usaba `cz` en lugar de `-cz`, ignorando que `rotateX(-π/2)` convierte `shape.y → -3D.z`; los paneles se salían del tejado. (2) `rotation.x = -tiltRad` hacía que los paneles mirasen al Norte; el signo correcto es `+tiltRad` para que miren al Sur (+Z). Además se centró la rejilla calculando cuántas filas/columnas caben y desplazando el origen para repartir el margen sobrante a ambos lados.
+Sesión 2026-05-27 (Óscar): rediseño UX/UI completo de las páginas de agentes. Se aplicó un patrón coherente en todos: loading animado temático (rings dual), hero row con KPIs grandes + clasificaciones, visualizaciones canvas custom (brújula, perfil de pendiente, timeline de payback), y correcciones de z-index en el panel del mapa. Se hizo Renovables la pestaña por defecto en /estudio y se rediseñó la tab Geo con hero scan header + KPI grid 3+3.
 
 ### Último paso tomado
-Resuelto conflicto de rebase en `public/js/components/scene3d.js` (conflicto era solo un comentario duplicado en `_placeSolarPanels`); push exitoso a `origin/main` (commit `d7997ca`).
+Rediseño completo de `/financiero`: payback hero con timeline animado 0-20 años (zona recuperación ámbar + zona beneficio verde), 3 KPI cards (VAN/TIR/Ahorro), instalación con barra de desglose subvención/inversión neta, y card de financiación bancaria con split visual 70%/30%.
 
 ### Próximo paso inmediato
 1. Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -638,6 +647,11 @@ Resuelto conflicto de rebase en `public/js/components/scene3d.js` (conflicto era
 | 2026-05-27 | Centrado de rejilla de paneles calculando nCols/nRows y desplazando startX/startZ | Rellenar desde esquina (anterior) | La rejilla pegada a una esquina es visualmente incorrecta; el centrado reparte el margen sobrante a ambos lados |
 | 2026-05-27 | _pointInShape recibe -cz en lugar de cz | Usar cz directamente | rotateX(-π/2) convierte shape.y → -3D.z; sin negar, el PIP test fallaba en cubiertas asimétricas y colocaba paneles fuera del tejado |
 | 2026-05-27 | rotation.x = tiltRad (positivo) para inclinación sur | rotation.x = -tiltRad (anterior) | Con signo negativo los paneles miraban al Norte (-Z); el signo positivo eleva el lado norte y orienta la cara al Sur (+Z), óptimo para España |
+| 2026-05-27 | Renovables como primera pestaña activa en /estudio | Geo como primera pestaña (anterior) | Renovables es el dato más impactante para el pitch (clasificación solar + PVGIS); abrir en Geo era técnico/secundario |
+| 2026-05-27 | Terrain analysis canvas next to LiDAR en /geo | LiDAR full-width único | Añadir valor analítico visible: brújula de orientación + perfil de pendiente + eficiencia solar calculada sin petición extra al servidor |
+| 2026-05-27 | Weather hero card en /clima con condiciones actuales en tiempo real | KPIs planos dentro de grid general | La temperatura y nubosidad actuales dan contexto inmediato al usuario; el widget solo aparece si /api/weather responde correctamente |
+| 2026-05-27 | Payback hero full-width como primera sección en /financiero | Payback en grid general junto a otros KPIs | El payback es el único número que importa a un responsable de operaciones; hacerlo protagonista antes de cualquier otro dato mejora el impacto del pitch |
+| 2026-05-27 | Timeline visual CSS (recovery ámbar + profit verde) en /financiero | Gráfico Chart.js de flujo de caja | Sin añadir dependencia externa; la timeline CSS animada transmite el mismo mensaje (cuándo se recupera la inversión) con menor complejidad |
 
 ---
 
@@ -799,6 +813,17 @@ Resuelto conflicto de rebase en `public/js/components/scene3d.js` (conflicto era
 - [x] 2026-05-27 — scene3d.js y estudio.js reemplazados por versiones descargadas: scene3d.js restaura paneles solares funcionales (`_placeSolarPanels`, `updateSolarPanels`, HUD solar animado), viewer sigue limpio (decorativos no invocados desde buildFromFootprint)
 - [x] 2026-05-27 — Fix paneles solares: rejilla centrada en cubierta (nCols/nRows/startX/startZ), _pointInShape corregido a -cz (shape.y = -3D.z tras rotateX(-π/2)), rotation.x = +tiltRad para orientación sur correcta
 
+### Completado esta sesión (Óscar, 2026-05-27 tarde)
+- [x] 2026-05-27 — Fix z-index search dropdown en dashboard: `.floating-panel .search-m3 { z-index: 20 }` — resultados ya no se ocultan bajo stats-row/steps-section
+- [x] 2026-05-27 — Pestaña Renovables como primera y activa por defecto en /estudio (HTML: tab-btn active + pane active movidos)
+- [x] 2026-05-27 — Redesign pane-geo en /estudio: geo-scan-hero animado + geo-hero-grid (3 KPIs grandes con iconos) + geo-secondary-grid (3 KPIs) + geo-meta-strip (altura/orientación/densidad/fuente)
+- [x] 2026-05-27 — Redesign /geo completo: loading dual-rings teal, hero-row 3 cards (edificio/área útil/capacidad), geo-canvas-row 2 col (LiDAR + terrain analysis), terrain canvas con brújula SVG animada + perfil de pendiente + eficiencia solar calculada
+- [x] 2026-05-27 — geo.js: drawTerrain() con compass rose (norte/sur/este/oeste, arco teal óptimo sur), arrow orientación coloreada según eficiencia, slope cross-section con línea óptima 32° discontinua; azimutToText(); solarEfficiency()
+- [x] 2026-05-27 — Redesign /clima completo: loading sun dual-rings ámbar, weather hero card (temp grande + icono sky dinámico + 4 pills), 3 hero cards (solar annual + solar meter 800-1800, hours + mini-bars mensuales, condiciones), chart mejorado (fondo dark, colores cool-to-warm, línea media discontinua, labels estaciones)
+- [x] 2026-05-27 — climate.js: solarClassify(), skyIcon(), renderHoursVisual(), solar meter animado, chart con gradiente cool-to-warm y dataset media
+- [x] 2026-05-27 — Redesign /financiero completo: loading €-rings verdes, payback hero full-width con timeline 0-20a (recovery ámbar → profit verde, marcas net/gross), 3 KPI cards (VAN/TIR+badge/ahorro), detail row 2 col (instalación con barra desglose subvención + financiación con split visual 70/30)
+- [x] 2026-05-27 — financial.js: paybackClassify(), tirClassify(), renderTimeline() con profit div animado
+
 ### Backlog
 - [ ] Release v0.3.0 en GitHub (tag ya en GitHub, falta `gh auth login` → `gh release create`)
 - [ ] Vídeo demo con datos reales Polígono Industrial Teruel Norte (deadline 29 mayo 2026)
@@ -860,6 +885,10 @@ Resuelto conflicto de rebase en `public/js/components/scene3d.js` (conflicto era
 2026-05-24 — Registro empresa AJAX desde popup: _claimBuilding(lat, lng) está en el scope global de dashboard.js (no en módulo ES) para que el onclick inline del HTML generado pueda encontrarla. No mover a módulo sin adaptar el handler del botón.
 
 2026-05-24 — gh CLI instalada con scoop pero necesita `gh auth login` para crear releases. Una vez autenticada: `git tag v0.3.0 && git push origin v0.3.0 && gh release create v0.3.0 --title "v0.3.0 — BD real, rate limiting, seguridad" --notes "..."` en PowerShell.
+
+2026-05-27 — Patrón de rediseño de páginas de agentes: loading dual-rings (CSS border-top-color + animation, NO spinner genérico) → hero-row 3 cards → visualización canvas custom (sin Chart.js donde no es necesario). Las clasificaciones (payback/solar/TIR) devuelven {label, color, bg} para colorear badges inline. El canvas de terrain en /geo usa shadowBlur para el efecto glow de la flecha; las barras CSS de timeline en /financiero se animan vía requestAnimationFrame al cambiar style.width (CSS transition hace el resto).
+
+2026-05-27 — z-index en .floating-panel: `.floating-panel > * { z-index: 1 }` aplica a TODOS los hijos directos. Para que el dropdown de búsqueda aparezca por encima, se necesita un selector más específico: `.floating-panel .search-m3 { z-index: 20 }`. El overflow-y: auto del panel NO crea un stacking context nuevo (no tiene position:fixed/sticky), así que z-index funciona correctamente entre hermanos.
 
 2026-05-24 — Jinja2 auto-escapa HTML dentro de bloques `<script>` igual que en HTML normal. El patrón seguro para inyectar valores Python en JS es usar siempre `| tojson` (que produce JSON válido y marca el resultado como Markup seguro). Nunca usar strings literales con comillas como `'""'` — Jinja2 los convierte a `&#34;&#34;`. Regla: todo valor en `window.__SYMBIOSIS` debe pasar por `| tojson`.
 

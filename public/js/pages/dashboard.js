@@ -12,6 +12,22 @@ const BUILDING_HEIGHT   = 10;
 
 mapboxgl.accessToken = window.__SYMBIOSIS.mapboxToken;
 
+// Calcula el área en m² de un anillo GeoJSON [[lon,lat],...] con corrección Mercator
+function _calcAreaM2(ring, refLat) {
+  const cosLat = Math.cos(refLat * Math.PI / 180);
+  let area = 0;
+  const n = ring.length;
+  for (let i = 0; i < n; i++) {
+    const j  = (i + 1) % n;
+    const xi = ring[i][0] * cosLat * 111320;
+    const yi = ring[i][1] * 111320;
+    const xj = ring[j][0] * cosLat * 111320;
+    const yj = ring[j][1] * 111320;
+    area += xi * yj - xj * yi;
+  }
+  return Math.abs(area) / 2;
+}
+
 const map = new mapboxgl.Map({
   container:    'map',
   style:        'mapbox://styles/mapbox/standard',
@@ -159,24 +175,22 @@ function _addIndustrialLayers() {
     e.preventDefault();
     const props = e.features[0].properties;
     const geom  = e.features[0].geometry;
+    let areaM2 = null;
+    const heightM = Number(props.height) || Number(props.render_height) || 10;
     if (geom?.coordinates?.[0]?.length >= 3) {
       let ring = geom.coordinates[0];
-      // Remove closing duplicate point if polygon is explicitly closed
       if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
         ring = ring.slice(0, -1);
       }
+      areaM2 = _calcAreaM2(ring, e.lngLat.lat);
       const footprint = ring.map(c => ({ lat: c[1], lon: c[0] }));
-      const shape = {
-        footprint,
-        height:     Number(props.height)     || 10,
-        min_height: Number(props.min_height) || 0,
-      };
+      const shape = { footprint, height: heightM, min_height: Number(props.min_height) || 0 };
       try {
         localStorage.setItem('symbio_building_shape', JSON.stringify(shape));
         sessionStorage.setItem('symbio_footprint', JSON.stringify(footprint));
       } catch {}
     }
-    openBuildingPopup(e.lngLat.lat, e.lngLat.lng, props.name, props.claimed);
+    openBuildingPopup(e.lngLat.lat, e.lngLat.lng, props.name, props.claimed, areaM2, heightM);
   });
 }
 
@@ -341,22 +355,24 @@ function _handleMapClick(e) {
 
   // Capture real building polygon from Mapbox vector tile and persist for the 3D viewer
   const geom = feature.geometry;
+  let areaM2 = null;
+  const heightM = Number(feature.properties?.height) || Number(feature.properties?.render_height) || 10;
   if (geom?.coordinates?.[0]?.length >= 3) {
     let ring = geom.coordinates[0];
-    // Remove closing duplicate point if polygon is explicitly closed
     if (ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) {
       ring = ring.slice(0, -1);
     }
+    areaM2 = _calcAreaM2(ring, e.lngLat.lat);
     const shape = {
       footprint:  ring.map(c => ({ lat: c[1], lon: c[0] })),
-      height:     Number(feature.properties?.height)     || Number(feature.properties?.render_height) || 10,
+      height:     heightM,
       min_height: Number(feature.properties?.min_height) || 0,
     };
     try { localStorage.setItem('symbio_building_shape', JSON.stringify(shape)); } catch {}
   }
 
   const name = feature.properties?.name || null;
-  openBuildingPopup(e.lngLat.lat, e.lngLat.lng, name, false);
+  openBuildingPopup(e.lngLat.lat, e.lngLat.lng, name, false, areaM2, heightM);
 }
 
 // ── Registro AJAX de empresa desde popup ──────────────────────────────────────
@@ -392,21 +408,26 @@ async function _claimBuilding(lat, lng) {
 }
 
 // ── Popup de edificio ─────────────────────────────────────────────────────────
-function openBuildingPopup(lat, lng, name, claimed) {
-  const latStr      = lat.toFixed(6);
-  const lonStr      = lng.toFixed(6);
-  const displayName = name || 'Edificio';
+function openBuildingPopup(lat, lng, name, claimed, areaM2 = null, heightM = null) {
+  const latStr = lat.toFixed(6);
+  const lonStr = lng.toFixed(6);
 
   popup.setLngLat([lng, lat]).setHTML(`
     <div class="building-popup">
       <div class="building-popup__loading">
         <div class="building-popup__spinner"></div>
         <span class="building-popup__loading-label">SymbioEnergia IA</span>
-        <span class="building-popup__loading-sub">Analizando cubierta y potencial solar…</span>
+        <span class="building-popup__loading-sub">Calculando potencial solar real…</span>
       </div>
     </div>`).addTo(map);
 
-  fetch(`/api/building-summary?lat=${latStr}&lon=${lonStr}`)
+  // Pasar área y altura reales del vector tile para que la API no use simulación
+  let apiUrl = `/api/building-summary?lat=${latStr}&lon=${lonStr}`;
+  if (areaM2 && areaM2 > 10) apiUrl += `&area_m2=${Math.round(areaM2)}`;
+  if (heightM)               apiUrl += `&height_m=${Math.round(heightM)}`;
+  if (name)                  apiUrl += `&name=${encodeURIComponent(name)}`;
+
+  fetch(apiUrl)
     .then(r => r.json())
     .then(data => {
       if (data.error) throw new Error(data.error);
@@ -424,11 +445,18 @@ function openBuildingPopup(lat, lng, name, claimed) {
           ? `<button onclick="_claimBuilding(${lat},${lng})" id="btn-claim" class="building-popup__cta building-popup__cta--claim">Registrar mi empresa aquí →</button>`
           : `<a href="/registro" class="building-popup__cta building-popup__cta--claim">¿Tu empresa aquí? Regístrate →</a>`;
 
+      const odsHtml = (data.ods || []).map(o =>
+        `<span class="building-popup__ods-badge" style="border-color:${o.color};color:${o.color}" title="${o.label}">${o.num}</span>`
+      ).join('');
+
+      // Área: usar la del vector tile si está disponible (más precisa)
+      const displayArea = areaM2 && areaM2 > 10 ? Math.round(areaM2) : Math.round(data.total_area_m2);
+
       popup.setHTML(`
         <div class="building-popup">
           <div class="building-popup__header">
             <span class="building-popup__name">${data.building_name}</span>
-            <span class="building-popup__area">${fmt(Math.round(data.total_area_m2))} m²</span>
+            <span class="building-popup__area">${fmt(displayArea)} m²</span>
           </div>
           ${statusBadge}
           <div class="building-popup__metrics">
@@ -449,6 +477,7 @@ function openBuildingPopup(lat, lng, name, claimed) {
               <span class="building-popup__metric-value">${fmtEur(data.subsidy_max_eur)}</span>
             </div>
           </div>
+          ${odsHtml ? `<div class="building-popup__ods">${odsHtml}</div>` : ''}
           <div class="building-popup__footer">
             <a href="/estudio?lat=${latStr}&lon=${lonStr}" class="building-popup__cta">Ver análisis completo →</a>
             ${claimCta}
