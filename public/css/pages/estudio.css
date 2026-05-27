@@ -2433,6 +2433,266 @@
   text-overflow: ellipsis;
 }
 
+/* ══════════════════════════════════════════════
+   PANE SCAN HERO — header bicolor reutilizable
+   (Simbiosis + Normativa)
+   ══════════════════════════════════════════════ */
+.pane-scan-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.pane-scan-hero--simbiosis {
+  background: linear-gradient(135deg, var(--bg-warm) 0%, rgba(7,128,128,0.06) 100%);
+  border: 1px solid rgba(7,128,128,0.22);
+}
+
+.pane-scan-hero--normativa {
+  background: linear-gradient(135deg, var(--bg-warm) 0%, rgba(245,158,11,0.06) 100%);
+  border: 1px solid rgba(245,158,11,0.22);
+}
+
+.pane-scan-hero__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pane-scan-hero--simbiosis .pane-scan-hero__icon {
+  background: rgba(7,128,128,0.12);
+  color: var(--leaf);
+}
+
+.pane-scan-hero--normativa .pane-scan-hero__icon {
+  background: rgba(245,158,11,0.12);
+  color: #d97706;
+}
+
+.pane-scan-hero__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pane-scan-hero__overline {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+
+.pane-scan-hero--simbiosis .pane-scan-hero__overline { color: var(--leaf); }
+.pane-scan-hero--normativa .pane-scan-hero__overline { color: #d97706; }
+
+.pane-scan-hero__title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  font-style: normal;
+}
+
+/* Palabra de color dentro del título */
+.pane-accent {
+  font-style: normal;
+}
+.pane-accent--teal  { color: var(--leaf); }
+.pane-accent--amber { color: #d97706; }
+.pane-accent--coral { color: var(--coral); }
+
+.pane-scan-hero__badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.pane-scan-hero--simbiosis .pane-scan-hero__badge {
+  color: var(--leaf);
+  border: 1px solid rgba(7,128,128,0.3);
+  background: rgba(7,128,128,0.08);
+}
+
+.pane-scan-hero__badge--amber {
+  color: #d97706 !important;
+  border: 1px solid rgba(245,158,11,0.3) !important;
+  background: rgba(245,158,11,0.08) !important;
+}
+
+.pane-scan-hero__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pane-scan-hero__dot--teal {
+  background: var(--leaf);
+  animation: geo-dot-pulse 2s ease-in-out infinite;
+}
+
+.pane-scan-hero__dot--amber {
+  background: #d97706;
+  animation: norm-dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes norm-dot-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245,158,11,0.5); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 4px rgba(245,158,11,0); }
+}
+
+/* ══════════════════════════════════════════════
+   SIMBIOSIS — Canvas de red animada
+   ══════════════════════════════════════════════ */
+.symbiosis-network-wrap {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  background: #0d1117;
+  position: relative;
+}
+
+.symbiosis-network-canvas {
+  width: 100%;
+  aspect-ratio: 400 / 210;
+  display: block;
+}
+
+/* ══════════════════════════════════════════════
+   NORMATIVA — KPI row doble
+   ══════════════════════════════════════════════ */
+.norm-kpi-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.norm-kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.norm-kpi-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #d97706;
+}
+
+.norm-kpi-card--highlight {
+  background: linear-gradient(135deg, rgba(245,158,11,0.06) 0%, var(--surface) 100%);
+  border-color: rgba(245,158,11,0.22);
+}
+
+.norm-kpi-card--highlight::before { background: #f59e0b; }
+
+.norm-kpi-card__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.norm-kpi-card__value {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.norm-kpi-card__value--big {
+  font-size: 1.4rem;
+  color: #d97706;
+}
+
+/* Subsidies section header */
+.subsidies-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.subsidies-section__header h4 {
+  margin-bottom: 0;
+}
+
+.subsidies-section__count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245,158,11,0.1);
+  color: #d97706;
+  letter-spacing: 0.08em;
+}
+
+/* Subsidy cards with amber accent + progress bar */
+.subsidy-card {
+  position: relative;
+  overflow: hidden;
+  border-left: 3px solid #f59e0b !important;
+  transition: box-shadow 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.subsidy-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-float);
+}
+
+.subsidy-card__pct-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #f59e0b, #fbbf24);
+  margin-top: 6px;
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+
+.subsidy-card__badge--open {
+  background: rgba(16,185,129,0.1);
+  color: #065f46;
+}
+
+.subsidy-card__badge--closed {
+  background: rgba(244,93,72,0.1);
+  color: var(--coral);
+}
+
 /* ── IA Gestora de Trámites ── */
 .ia-tramites {
   margin-top: 16px;

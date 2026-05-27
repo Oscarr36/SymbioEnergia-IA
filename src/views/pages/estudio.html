@@ -370,9 +370,27 @@
 
       <!-- Pestaña 3: Agente Simbiosis (Comunidades Energéticas + HRIA) -->
       <section class="tab-pane" id="pane-simbiosis">
-        <h3 class="pane-title">Comunidades Energéticas Compartidas</h3>
-        <p class="pane-description">Según el <b>RD-ley 7/2026</b>, puedes compartir energía sobrante con naves industriales en un radio de hasta <b>5 km</b>.</p>
-        
+
+        <!-- Hero header -->
+        <div class="pane-scan-hero pane-scan-hero--simbiosis">
+          <div class="pane-scan-hero__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M10 17l2-6 2 6M7 17l-2 2M17 17l2 2"/></svg>
+          </div>
+          <div class="pane-scan-hero__body">
+            <span class="pane-scan-hero__overline">Agente Simbiosis · IA</span>
+            <span class="pane-scan-hero__title">Red <em class="pane-accent pane-accent--teal">Polígono</em></span>
+          </div>
+          <div class="pane-scan-hero__badge">
+            <span class="pane-scan-hero__dot pane-scan-hero__dot--teal"></span>
+            RD-ley 7/2026
+          </div>
+        </div>
+
+        <!-- Canvas de red animada de empresas -->
+        <div class="symbiosis-network-wrap">
+          <canvas id="symbiosis-network-canvas" class="symbiosis-network-canvas" width="400" height="210"></canvas>
+        </div>
+
         <div class="mini-kpi-bar glassmorphic">
           <span>Potencial de Compartición Anual:</span>
           <strong id="simbiosis-shared-potential">-- kWh</strong>
@@ -402,19 +420,39 @@
 
       <!-- Pestaña 4: Agente Normativo (Subvenciones) -->
       <section class="tab-pane" id="pane-normativa">
-        <h3 class="pane-title">Subvenciones y Marco Normativo</h3>
-        <div class="mini-kpi-bar glassmorphic">
-          <span>CCAA Detectada:</span>
-          <strong id="regulatory-status">--</strong>
+
+        <!-- Hero header -->
+        <div class="pane-scan-hero pane-scan-hero--normativa">
+          <div class="pane-scan-hero__icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="pane-scan-hero__body">
+            <span class="pane-scan-hero__overline">Agente Normativo · IA</span>
+            <span class="pane-scan-hero__title">Marco <em class="pane-accent pane-accent--amber">Normativo</em></span>
+          </div>
+          <div class="pane-scan-hero__badge pane-scan-hero__badge--amber">
+            <span class="pane-scan-hero__dot pane-scan-hero__dot--amber"></span>
+            Ayudas activas
+          </div>
         </div>
-        
-        <div class="details-card">
-          <h4>Tope máximo de ayudas estimadas:</h4>
-          <h2 class="subsidy-amount" id="regulatory-max-cap">-- €</h2>
+
+        <!-- KPI doble: CCAA + cap máximo -->
+        <div class="norm-kpi-row">
+          <div class="norm-kpi-card">
+            <span class="norm-kpi-card__label">CCAA Detectada</span>
+            <span class="norm-kpi-card__value" id="regulatory-status">--</span>
+          </div>
+          <div class="norm-kpi-card norm-kpi-card--highlight">
+            <span class="norm-kpi-card__label">Tope máximo de ayudas</span>
+            <span class="norm-kpi-card__value norm-kpi-card__value--big" id="regulatory-max-cap">-- €</span>
+          </div>
         </div>
 
         <div class="subsidies-section">
-          <h4>Convocatorias activas y compatibles:</h4>
+          <div class="subsidies-section__header">
+            <h4>Convocatorias activas y compatibles</h4>
+            <span class="subsidies-section__count" id="subsidies-count"></span>
+          </div>
           <div id="subsidies-list" class="subsidies-list">
             <!-- Rellenado dinámicamente -->
           </div>

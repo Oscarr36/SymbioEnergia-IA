@@ -242,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     _drawSolarHeatmap(null, 0.21, 180);
     _drawTerrainMap(null, 12, 180);
+    _drawSimbiosisNetwork([]);
   }, 0);
 
   // Helper: actualizar subtítulo de pestaña
@@ -483,6 +484,148 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     _shadowAnimId = requestAnimationFrame(frame);
+  }
+
+  // Helper: canvas de red de empresas del polígono (Simbiosis)
+  let _networkAnimId = null;
+  function _drawSimbiosisNetwork(neighbors) {
+    const canvas = document.getElementById('symbiosis-network-canvas');
+    if (!canvas) return;
+    if (_networkAnimId) { cancelAnimationFrame(_networkAnimId); _networkAnimId = null; }
+
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const SECTOR_COLORS = {
+      manufacturing: '#f45d48', logistics: '#f59e0b', food: '#22d3ee',
+      construction: '#94a3b8', automotive: '#a78bfa', other: '#078080',
+    };
+
+    const nodes = [];
+    // Nodo central: mi nave
+    nodes.push({ x: W / 2, y: H / 2, r: 13, label: 'Mi Nave', color: '#078080', isCenter: true, pulse: 0 });
+
+    // Nodos vecinos dispuestos en arco inferior (evitamos parte superior ocupada por labels)
+    const safeNeighbors = (neighbors || []).slice(0, 7);
+    safeNeighbors.forEach((n, i) => {
+      const totalAngle = Math.PI * 0.9;
+      const startAngle = -Math.PI * 0.45 - Math.PI / 2; // empezar arriba-izquierda
+      const angle = startAngle + totalAngle * (i / Math.max(safeNeighbors.length - 1, 1));
+      const radius = Math.min(W, H) * 0.34;
+      const x = W / 2 + Math.cos(angle) * radius;
+      const y = H / 2 + Math.sin(angle) * radius * 0.75;
+      const color = SECTOR_COLORS[n.sector] || SECTOR_COLORS.other;
+      nodes.push({ x, y, r: 7 + (n.complementarity || 50) / 25, label: n.name?.split(' ')[0] || n.sector, color, pulse: 0, dist: n.distance_km || 1 });
+    });
+
+    let tick = 0;
+    // Paquetes de energía por línea (uno por vecino)
+    const packets = safeNeighbors.map((_, i) => ({
+      nodeIdx: i + 1,
+      phase: i / Math.max(safeNeighbors.length, 1), // fase escalonada
+    }));
+
+    function frame() {
+      tick++;
+      ctx.clearRect(0, 0, W, H);
+
+      // Fondo
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, W, H);
+
+      // Anillos concéntricos de distancia (decorativo)
+      for (let ring = 1; ring <= 3; ring++) {
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, ring * (Math.min(W, H) * 0.12), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(7,128,128,${0.06 - ring * 0.015})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Líneas de conexión + paquetes de energía
+      for (let p = 0; p < packets.length; p++) {
+        const pkt = packets[p];
+        const nd = nodes[pkt.nodeIdx];
+        if (!nd) continue;
+        const cx = nodes[0].x, cy = nodes[0].y;
+
+        // Línea base
+        const grad = ctx.createLinearGradient(cx, cy, nd.x, nd.y);
+        grad.addColorStop(0, 'rgba(7,128,128,0.25)');
+        grad.addColorStop(1, `${nd.color}22`);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(nd.x, nd.y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Paquete viajando
+        const t = ((tick * 0.007 + pkt.phase) % 1);
+        const px = cx + (nd.x - cx) * t;
+        const py = cy + (nd.y - cy) * t;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = t < 0.5 ? '#078080' : nd.color;
+        ctx.shadowColor = t < 0.5 ? '#078080' : nd.color;
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Pulso en nodo destino cuando llega el paquete
+        if (t > 0.92) {
+          const pulseR = nd.r + (t - 0.92) * 40;
+          const alpha = (1 - t) * 8;
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = `${nd.color}${Math.round(alpha * 255).toString(16).padStart(2,'0')}`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Nodos
+      nodes.forEach((nd, i) => {
+        // Halo/aura
+        const haloR = nd.r + 5 + Math.sin(tick * 0.04 + i) * 2;
+        const haloGrad = ctx.createRadialGradient(nd.x, nd.y, nd.r * 0.5, nd.x, nd.y, haloR + 4);
+        haloGrad.addColorStop(0, `${nd.color}33`);
+        haloGrad.addColorStop(1, `${nd.color}00`);
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, haloR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = haloGrad;
+        ctx.fill();
+
+        // Círculo del nodo
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, nd.r, 0, Math.PI * 2);
+        ctx.fillStyle = nd.isCenter ? '#078080' : nd.color + 'cc';
+        if (nd.isCenter) {
+          ctx.shadowColor = '#078080';
+          ctx.shadowBlur = 12;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Borde
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, nd.r, 0, Math.PI * 2);
+        ctx.strokeStyle = nd.color;
+        ctx.lineWidth = nd.isCenter ? 2 : 1;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#e8e4dc';
+        ctx.font = `${nd.isCenter ? 'bold ' : ''}${nd.isCenter ? 9 : 8}px system-ui,sans-serif`;
+        ctx.textAlign = 'center';
+        const labelY = nd.isCenter ? nd.y + nd.r + 11 : nd.y - nd.r - 5;
+        ctx.fillText(nd.label.slice(0, 12), nd.x, labelY);
+      });
+
+      _networkAnimId = requestAnimationFrame(frame);
+    }
+
+    _networkAnimId = requestAnimationFrame(frame);
   }
 
   // Helper: actualizar status de agente + contador de la cabecera IA
@@ -790,6 +933,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (symbiosis.status !== 'error') {
         document.getElementById('simbiosis-shared-potential').textContent = `${numFormatter.format(symbiosis.shared_annual_potential_kwh)} kWh/año`;
 
+        // Guardar vecinos y dibujar canvas de red
+        window._lastSimbiosisNeighbors = symbiosis.matching_neighbors || [];
+        _drawSimbiosisNetwork(window._lastSimbiosisNeighbors);
+
         // Cargar lista de vecinos
         const neighborsList = document.getElementById('neighbors-list');
         neighborsList.innerHTML = '';
@@ -812,6 +959,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         } else {
           neighborsList.innerHTML = `<p class="empty-message">No se encontraron naves en un radio de ${symbiosis.max_radius_km} km con perfiles compatibles.</p>`;
+          _drawSimbiosisNetwork([]);
         }
 
         // Cargar score e informe HRIA
@@ -863,21 +1011,26 @@ document.addEventListener('DOMContentLoaded', () => {
         // Listar convocatorias nacionales/regionales
         const subsidiesList = document.getElementById('subsidies-list');
         subsidiesList.innerHTML = '';
+        const countEl = document.getElementById('subsidies-count');
         if (regulatory.eligible_subsidies && regulatory.eligible_subsidies.length > 0) {
+          if (countEl) countEl.textContent = `${regulatory.eligible_subsidies.length} activas`;
           regulatory.eligible_subsidies.forEach(s => {
             const card = document.createElement('div');
             card.className = 'subsidy-card glassmorphic';
             const limitText = s.importe_max ? eurFormatter.format(s.importe_max) : 'Sin límite';
+            const openBadge = (s.estado || '').toLowerCase().includes('cerr') ? 'closed' : 'open';
+            const pctW = Math.min(s.porcentaje_max || 0, 100);
             card.innerHTML = `
               <div class="subsidy-card__header">
                 <span class="subsidy-card__title">${s.nombre}</span>
-                <span class="subsidy-card__badge subsidy-card__badge--open">${s.estado}</span>
+                <span class="subsidy-card__badge subsidy-card__badge--${openBadge}">${s.estado}</span>
               </div>
               <p class="subsidy-card__desc">${s.descripcion}</p>
               <div class="subsidy-card__footer">
-                <span>Cob.: <b>${s.porcentaje_max}%</b> | Tope: <b>${limitText}</b></span>
+                <span>Cobertura: <b>${s.porcentaje_max}%</b> | Tope: <b>${limitText}</b></span>
                 <span class="subsidy-card__source">${s.fuente}</span>
               </div>
+              <div class="subsidy-card__pct-bar" style="width:${pctW}%"></div>
             `;
             subsidiesList.appendChild(card);
           });
@@ -1461,6 +1614,13 @@ Atentamente,
           if (window._geoMapPending && window._initGeoMap) window._initGeoMap();
           else if (window._geoLeafletMap) window._geoLeafletMap.invalidateSize();
         });
+      }
+
+      // Red polígono: pausar animación fuera del tab, reanudar al entrar
+      if (targetTab === 'simbiosis') {
+        if (!_networkAnimId) _drawSimbiosisNetwork(window._lastSimbiosisNeighbors || []);
+      } else {
+        if (_networkAnimId) { cancelAnimationFrame(_networkAnimId); _networkAnimId = null; }
       }
     });
   });
