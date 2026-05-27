@@ -8,6 +8,7 @@ const PEAK_IDX = new Set([4,5,6,7,8]);
 const urlParams = new URLSearchParams(location.search);
 const lat = parseFloat(urlParams.get('lat') || LAT_DEFAULT);
 const lon = parseFloat(urlParams.get('lon') || LON_DEFAULT);
+const KWP_DEFAULT = parseFloat(urlParams.get('kwp') || 50);
 
 document.getElementById('coords-display').textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 
@@ -15,11 +16,11 @@ function fmt(val, d = 1) { return val != null ? Number(val).toFixed(d) : '--'; }
 
 // Clasifica la producción anual solar de España (800–1800 kWh/kWp)
 function solarClassify(kwh) {
-  if (kwh >= 1700) return { label: 'Excelente',   color: '#f97316', bg: 'rgba(249,115,22,0.12)' };
-  if (kwh >= 1500) return { label: 'Muy buena',   color: '#f9a825', bg: 'rgba(249,168,37,0.12)' };
-  if (kwh >= 1200) return { label: 'Buena',        color: '#4ade80', bg: 'rgba(74,222,128,0.12)' };
-  if (kwh >= 1000) return { label: 'Media',        color: '#4cc9f0', bg: 'rgba(76,201,240,0.12)' };
-  return                   { label: 'Baja',         color: '#94a3b8', bg: 'rgba(148,163,184,0.12)' };
+  if (kwh >= 1700) return { label: 'Excelente',   color: '#d97706', bg: 'rgba(217,119,6,0.1)' };
+  if (kwh >= 1500) return { label: 'Muy buena',   color: '#f9a825', bg: 'rgba(249,168,37,0.1)' };
+  if (kwh >= 1200) return { label: 'Buena',        color: '#078080', bg: 'rgba(7,128,128,0.1)' };
+  if (kwh >= 1000) return { label: 'Media',        color: '#5a6070', bg: 'rgba(90,96,112,0.1)' };
+  return                   { label: 'Baja',         color: '#94a3b8', bg: 'rgba(148,163,184,0.1)' };
 }
 
 // Icono SVG según nubosidad
@@ -70,7 +71,7 @@ function renderChart(monthly) {
           label: 'Media',
           data: Array(12).fill(avg),
           type: 'line',
-          borderColor: 'rgba(255,255,255,0.2)',
+          borderColor: 'rgba(0,0,0,0.18)',
           borderWidth: 1.5,
           borderDash: [4, 4],
           pointRadius: 0,
@@ -85,10 +86,10 @@ function renderChart(monthly) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: 'rgba(13,17,23,0.92)',
-          borderColor: 'rgba(255,255,255,0.1)',
+          backgroundColor: 'rgba(35,35,35,0.92)',
+          borderColor: 'rgba(0,0,0,0.12)',
           borderWidth: 1,
-          titleColor: '#94a3b8',
+          titleColor: '#c0b8b0',
           bodyColor: '#f1f5f9',
           callbacks: {
             label: c => c.dataset.label === 'Media'
@@ -99,13 +100,13 @@ function renderChart(monthly) {
       },
       scales: {
         x: {
-          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
-          ticks: { color: '#64748b', font: { size: 10, family: 'monospace' } },
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { color: '#8a8070', font: { size: 10, family: 'monospace' } },
           border: { display: false },
         },
         y: {
-          grid: { color: 'rgba(255,255,255,0.06)', drawBorder: false },
-          ticks: { color: '#64748b', font: { size: 10, family: 'monospace' } },
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { color: '#8a8070', font: { size: 10, family: 'monospace' } },
           border: { display: false },
           beginAtZero: true,
         },
@@ -203,12 +204,31 @@ async function loadWeather() {
     if (iconEl) iconEl.innerHTML = skyIcon(c.cloud_cover ?? 50);
 
     document.getElementById('weather-widget').classList.remove('hidden');
-    // Start animation after widget is visible so offsetHeight is correct
-    requestAnimationFrame(() => startWeatherAnim(c.cloud_cover ?? 50, c.temperature_2m ?? 20, c.wind_speed_10m ?? 2, c.direct_radiation ?? 0));
+    renderInstantPower(c.direct_radiation ?? 0, KWP_DEFAULT);
   } catch (_) {}
 }
 
-// ── Weather background animation ─────────────────────────────────────────
+// ── Instant generation estimate ──────────────────────────────────────────
+
+function renderInstantPower(radiationW, kwp) {
+  const peakSunHours = 5.5;
+  const pr = 0.82;
+  const instantKw = (radiationW / 1000) * kwp * pr;
+  const dailyKwh   = (radiationW / 1000) * kwp * pr * peakSunHours;
+  const pct        = Math.min((radiationW / 1000) * 100, 100);
+
+  const valEl  = document.getElementById('w-gen-kw');
+  const barEl  = document.getElementById('w-gen-bar');
+  const subEl  = document.getElementById('w-gen-sub');
+  const peakEl = document.getElementById('w-gen-peak-label');
+
+  if (valEl)  valEl.textContent  = instantKw.toFixed(1);
+  if (peakEl) peakEl.textContent = `${kwp} kWp pico`;
+  if (subEl)  subEl.textContent  = `~${dailyKwh.toFixed(0)} kWh estimados hoy`;
+  requestAnimationFrame(() => { if (barEl) barEl.style.width = `${pct}%`; });
+}
+
+// ── Weather background animation (disabled) ───────────────────────────────
 
 let _weatherAnimId = null;
 

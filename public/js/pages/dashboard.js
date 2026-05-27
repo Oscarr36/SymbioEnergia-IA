@@ -2,8 +2,8 @@
    Flujo: init → dusk preset → buildings-hit invisible → industrial/empresas →
           búsqueda geocode → click edificio → popup → /estudio */
 
-const DEFAULT_LAT = 41.6488;
-const DEFAULT_LON = -0.8913;
+const DEFAULT_LAT = 40.3456;
+const DEFAULT_LON = -1.1065;
 const DEFAULT_ZOOM = 16.2;
 const PITCH_3D    = 52;
 const BEARING_3D  = -18;
