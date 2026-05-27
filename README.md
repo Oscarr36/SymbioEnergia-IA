@@ -62,6 +62,13 @@ Haz clic en cualquier nave del polígono → footprint real capturado desde Mapb
 
 ---
 
+### Viewer 3D · Estudio del Edificio
+> Three.js · Footprint real del edificio desde Mapbox streets-v8 · Modos: General, Solar, Sombras, Paneles, LiDAR · HUD de generación solar animado en tiempo real
+
+![Estudio 3D LiDAR](docs/img/FireShot%20Capture%20062%20-%20Estudio%20LiDAR%20y%20Simbiosis%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
+
+---
+
 ### Agente Geo-Scanner · Análisis LiDAR de Cubierta
 > Geometría del edificio calculada desde **Overpass API (OSM)** · Nube de puntos **LiDAR procedimental** inspirada en datos PNOA-IGN · Área útil, capacidad máxima kWp, pendiente y orientación del tejado
 
@@ -132,13 +139,6 @@ Ejemplo real (Polígono Industrial Teruel Norte, 185.000 kWh/año):
 > Historial de análisis · Proyección de ahorro acumulado a 25 años · Anonimización PII (AI Act compliant) · IA local disponible (datos sin salir del servidor)
 
 ![Panel Mi Empresa](docs/img/FireShot%20Capture%20060%20-%20Mi%20Empresa%20·%20Oscar%20Bussines%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
-
----
-
-### Viewer 3D · Estudio del Edificio
-> Three.js · Footprint real del edificio desde Mapbox streets-v8 · Modos: General, Solar, Sombras, Paneles, LiDAR · HUD de generación solar animado en tiempo real
-
-![Estudio 3D LiDAR](docs/img/FireShot%20Capture%20062%20-%20Estudio%20LiDAR%20y%20Simbiosis%20·%20SymbioEnergia%20IA%20-%20%5B127.0.0.1%5D.png)
 
 ---
 
