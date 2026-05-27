@@ -114,6 +114,75 @@
 .ai-nivel--medio { background: rgba(245, 158, 11, 0.12); color: #92400e; }
 .ai-nivel--bajo  { background: rgba(244, 93, 72, 0.12);  color: #9a1b0f; }
 
+/* ── Header right: nivel badge + toggle ── */
+.ai-report__header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-report__toggle {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: color 0.15s, background 0.15s, transform 0.2s;
+}
+.ai-report__toggle:hover {
+  color: var(--leaf);
+  background: var(--leaf-light);
+  border-color: var(--leaf);
+}
+.ai-report__toggle svg {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Hint visible solo cuando está colapsado ── */
+.ai-report__collapsed-hint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+
+.ai-report__collapsed-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ai-report__collapsed-cta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  flex-basis: 100%;
+}
+
+/* ── Estado colapsado ── */
+.ai-report--collapsed .ai-report__body {
+  display: none;
+}
+.ai-report--collapsed .ai-report__collapsed-hint {
+  display: flex;
+}
+.ai-report--collapsed .ai-report__toggle svg {
+  transform: rotate(180deg);
+}
+.ai-report--collapsed .ai-report__header {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
 .ai-report__sections {
   display: flex;
   flex-direction: column;
