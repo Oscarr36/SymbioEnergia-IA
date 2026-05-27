@@ -250,6 +250,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.textContent = text;
   }
 
+  // Paleta heatmap: azul(0) → cian → verde → amarillo → naranja → rojo(1)
+  function _heatColor(t) {
+    const stops = [
+      [0,   [48, 80, 180]],
+      [0.2, [20, 170, 200]],
+      [0.45,[60, 210, 120]],
+      [0.6, [230, 220, 30]],
+      [0.78,[240, 130, 20]],
+      [1,   [210,  30, 20]],
+    ];
+    let lo = stops[0], hi = stops[stops.length - 1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i][0] && t <= stops[i + 1][0]) { lo = stops[i]; hi = stops[i + 1]; break; }
+    }
+    const f = lo[0] === hi[0] ? 0 : (t - lo[0]) / (hi[0] - lo[0]);
+    const r = Math.round(lo[1][0] + f * (hi[1][0] - lo[1][0]));
+    const g = Math.round(lo[1][1] + f * (hi[1][1] - lo[1][1]));
+    const b = Math.round(lo[1][2] + f * (hi[1][2] - lo[1][2]));
+    return [r, g, b];
+  }
+
   // Helper: dibujar mapa de calor solar sobre canvas
   function _drawSolarHeatmap(irradiation, slopeRad, orientationDeg, monthlyProfile) {
     const canvas = document.getElementById('solar-heatmap');
@@ -258,84 +279,71 @@ document.addEventListener('DOMContentLoaded', () => {
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
+    // Intensidad base normalizada (referencia: 2000 kWh/m²)
+    const baseIntensity = Math.min(1, Math.max(0.05, (irradiation || 1100) / 2000));
+
+    // Rango de variación mensual: si tenemos perfil PVGIS, la variación pixel a pixel
+    // refleja el cociente mes_min/mes_max como escala de contraste del mapa
     const months = Array.isArray(monthlyProfile) && monthlyProfile.length === 12 ? monthlyProfile : null;
+    const contrast = months
+      ? Math.min(0.55, (Math.max(...months) - Math.min(...months)) / Math.max(...months))
+      : 0.38;
 
-    if (months) {
-      // ── Gráfico de barras mensuales con datos PVGIS reales ──
-      ctx.fillStyle = '#f8f5ee';
-      ctx.fillRect(0, 0, W, H);
+    // Dirección del sol: sur=0, este=+, oeste=-  (en coordenadas del canvas: sur=abajo)
+    const orientRad  = ((orientationDeg || 180) - 180) * Math.PI / 180;
+    const sunDirX    = Math.sin(orientRad);   // +1=este, -1=oeste
+    const sunDirY    = Math.cos(orientRad);   // +1=sur (abajo), -1=norte (arriba)
+    const slopeFactor = Math.min(0.6, Math.tan(slopeRad || 0.17));
 
-      const maxVal = Math.max(...months, 1);
-      const LABELS  = ['E','F','M','A','M','J','J','A','S','O','N','D'];
-      const padL = 8, padR = 8, padTop = 22, padBot = 18;
-      const areaW = W - padL - padR;
-      const areaH = H - padTop - padBot;
-      const barW  = areaW / 12;
+    // Dibujar heatmap píxel a píxel (celda 4×4 para rendimiento)
+    const CELL = 4;
+    const imgData = ctx.createImageData(W, H);
+    const px = imgData.data;
 
-      months.forEach((val, i) => {
-        const barH = (val / maxVal) * areaH * 0.9;
-        const x    = padL + i * barW;
-        const y    = padTop + areaH - barH;
+    for (let cy = 0; cy < H; cy += CELL) {
+      for (let cx2 = 0; cx2 < W; cx2 += CELL) {
+        // Posición normalizada –1..+1 (0,0 = centro del tejado)
+        const nx = (cx2 / W) * 2 - 1;
+        const ny = (cy / H) * 2 - 1;
 
-        // Degradado frío (invierno teal) → cálido (verano ámbar)
-        const t = i <= 5 ? i / 5 : (11 - i) / 5;
-        const r = Math.round(7   + t * (245 - 7));
-        const g = Math.round(128 + t * (158 - 128));
-        const b = Math.round(128 * (1 - t * 0.9));
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        // Componente de orientación: cuánto mira este punto hacia el sol
+        const align = (nx * sunDirX + ny * sunDirY) * slopeFactor;
 
-        const bx = x + 2, bw = barW - 4;
-        if (ctx.roundRect) {
-          ctx.beginPath(); ctx.roundRect(bx, y, bw, barH, [2, 2, 0, 0]); ctx.fill();
-        } else {
-          ctx.fillRect(bx, y, bw, barH);
+        // Intensidad local = base ± variación por orientación
+        const local = Math.min(1, Math.max(0, baseIntensity + align * contrast));
+
+        const [r, g, b] = _heatColor(local);
+
+        for (let dy = 0; dy < CELL && cy + dy < H; dy++) {
+          for (let dx = 0; dx < CELL && cx2 + dx < W; dx++) {
+            const idx = ((cy + dy) * W + (cx2 + dx)) * 4;
+            px[idx] = r; px[idx + 1] = g; px[idx + 2] = b; px[idx + 3] = 255;
+          }
         }
-
-        // Etiqueta mes
-        ctx.fillStyle = 'rgba(60,50,40,0.5)';
-        ctx.font = '7px system-ui,sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(LABELS[i], x + barW / 2, H - 4);
-      });
-
-      // Valor anual en la esquina superior derecha
-      if (irradiation) {
-        ctx.fillStyle = 'rgba(40,30,20,0.72)';
-        ctx.font = 'bold 10px system-ui,sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${Math.round(irradiation)} kWh/m²`, W - 5, 14);
       }
-
-      // Línea de media
-      const avg = months.reduce((a, b) => a + b, 0) / 12;
-      const avgY = padTop + areaH - (avg / maxVal) * areaH * 0.9;
-      ctx.beginPath();
-      ctx.moveTo(padL, avgY); ctx.lineTo(W - padR, avgY);
-      ctx.strokeStyle = 'rgba(40,30,20,0.18)';
-      ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke();
-      ctx.setLineDash([]);
-
-    } else {
-      // ── Fallback procedural si no hay datos ──
-      ctx.fillStyle = '#f8f5ee';
-      ctx.fillRect(0, 0, W, H);
-      const intensity = Math.min(1, (irradiation || 1200) / 2000);
-      const orientRad = ((orientationDeg || 180) - 180) * Math.PI / 180;
-      const cx = W / 2 + Math.sin(orientRad) * W * 0.15;
-      const cy = H * 0.45 - Math.cos(Math.abs(orientRad)) * H * 0.15;
-      const grad = ctx.createRadialGradient(cx, cy, W * 0.05, cx, cy, W * 0.65);
-      const alpha = 0.35 + intensity * 0.5;
-      grad.addColorStop(0,    `rgba(255,200,50,${alpha})`);
-      grad.addColorStop(0.4,  `rgba(244,130,40,${alpha * 0.85})`);
-      grad.addColorStop(0.75, `rgba(200,60,20,${alpha * 0.5})`);
-      grad.addColorStop(1,    'rgba(180,40,10,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(40,30,20,0.7)';
-      ctx.font = 'bold 11px system-ui,sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(irradiation ? `${Math.round(irradiation)} kWh/m²` : '--', W / 2, H - 6);
     }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Contorno del tejado (rectángulo con perspectiva ligera)
+    const pad = 14, persp = 8;
+    ctx.beginPath();
+    ctx.moveTo(pad + persp, pad);
+    ctx.lineTo(W - pad - persp, pad);
+    ctx.lineTo(W - pad, H - pad);
+    ctx.lineTo(pad, H - pad);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Etiqueta valor real
+    const label = irradiation ? `${Math.round(irradiation)} kWh/m²` : '--';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(W / 2 - 38, H - 18, 76, 14);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, W / 2, H - 7);
   }
 
   // Helper: dibujar mapa de relieve procedural
